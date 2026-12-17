@@ -72,13 +72,17 @@ struct WordDetailView: View {
                             .italic()
                     }
                     
-                    if let url = viewModel.word.wiktionaryURL {
-                        Link("View on Wiktionary", destination: url)
-                            .foregroundColor(.blue)
-                            .underline()
-                    } else {
-                        Text("Wiktionary URL not available.")
-                            .foregroundColor(.gray)
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let url = viewModel.word.wiktionaryURL {
+                            Link("View on Wiktionary", destination: url)
+                                .foregroundColor(.blue)
+                                .underline()
+                        } else {
+                            Text("Wiktionary URL not available.")
+                                .foregroundColor(.gray)
+                        }
+
+                        WiktionaryAttributionNoticeView(entryURL: viewModel.word.wiktionaryURL)
                     }
                 }
                 
