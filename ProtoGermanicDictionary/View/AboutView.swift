@@ -36,11 +36,14 @@ struct AboutView: View {
                     Text(WiktionaryAttribution.aboutSummary)
                         .foregroundColor(.secondary)
 
-                    Link(destination: WiktionaryAttribution.sourceURL) {
+                    Text(WiktionaryAttribution.warrantyDisclaimer)
+                        .foregroundColor(.secondary)
+
+                    Link(destination: WiktionaryAttribution.wiktionaryURL) {
                         Label("Visit English Wiktionary", systemImage: "safari")
                     }
 
-                    Link(destination: WiktionaryAttribution.licenseURL) {
+                    Link(destination: WiktionaryAttribution.ccBySaURL) {
                         Label("CC BY-SA 4.0 License", systemImage: "doc.text")
                     }
                 }
@@ -64,7 +67,7 @@ struct AboutView: View {
             }
         }
         #if os(macOS)
-        .frame(minWidth: 420, minHeight: 380)
+        .frame(minWidth: 420, minHeight: 400)
         #endif
     }
 }

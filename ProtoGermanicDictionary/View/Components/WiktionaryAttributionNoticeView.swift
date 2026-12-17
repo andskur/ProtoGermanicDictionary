@@ -7,14 +7,20 @@
 
 import SwiftUI
 
-/// Displays a compact Wiktionary attribution and CC BY-SA 4.0 licence notice with clickable links.
+/// Displays a compact Wiktionary attribution and CC BY-SA 4.0 licence notice with separate links.
 struct WiktionaryAttributionNoticeView: View {
-    let entryURL: URL?
-
     var body: some View {
-        Text(WiktionaryAttribution.entryNoticeAttributedString(entryURL: entryURL))
+        VStack(alignment: .leading, spacing: 4) {
+            Text(WiktionaryAttribution.entryNoticeText)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 12) {
+                Link(WiktionaryAttribution.wiktionaryName, destination: WiktionaryAttribution.wiktionaryURL)
+                Link(WiktionaryAttribution.licenseShortName, destination: WiktionaryAttribution.ccBySaURL)
+            }
             .font(.caption)
-            .foregroundColor(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

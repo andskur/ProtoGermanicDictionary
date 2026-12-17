@@ -82,7 +82,7 @@ struct WordDetailView: View {
                                 .foregroundColor(.gray)
                         }
 
-                        WiktionaryAttributionNoticeView(entryURL: viewModel.word.wiktionaryURL)
+                        WiktionaryAttributionNoticeView()
                     }
                 }
                 
