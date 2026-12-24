@@ -43,10 +43,23 @@
 		710000000000000000000002 /* CompareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720000000000000000000002 /* CompareView.swift */; };
 		710000000000000000000003 /* DraftEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720000000000000000000003 /* DraftEditorView.swift */; };
 		730000000000000000000001 /* PartGTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 740000000000000000000001 /* PartGTests.swift */; };
+		810000000000000000000001 /* IssueReportURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820000000000000000000001 /* IssueReportURL.swift */; };
+		810000000000000000000002 /* InscriptionsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820000000000000000000002 /* InscriptionsListView.swift */; };
+		810000000000000000000003 /* LabelsGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820000000000000000000003 /* LabelsGuideView.swift */; };
+		810000000000000000000004 /* DataLicencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820000000000000000000004 /* DataLicencesView.swift */; };
+		830000000000000000000001 /* PartHTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 840000000000000000000001 /* PartHTests.swift */; };
+		980000000000000000000001 /* AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990000000000000000000001 /* AppUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		AE0000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AB0000000000000000000001;
+			remoteInfo = ProtoGermanicDictionary;
+		};
+		950000000000000000000002 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AA0000000000000000000001 /* Project object */;
 			proxyType = 1;
@@ -92,6 +105,13 @@
 		720000000000000000000002 /* CompareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CompareView.swift; path = ProtoGermanicDictionary/Views/Saved/CompareView.swift; sourceTree = SOURCE_ROOT; };
 		720000000000000000000003 /* DraftEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DraftEditorView.swift; path = ProtoGermanicDictionary/Views/Saved/DraftEditorView.swift; sourceTree = SOURCE_ROOT; };
 		740000000000000000000001 /* PartGTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PartGTests.swift; path = ProtoGermanicDictionaryTests/PartGTests.swift; sourceTree = SOURCE_ROOT; };
+		820000000000000000000001 /* IssueReportURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IssueReportURL.swift; path = ProtoGermanicDictionary/Services/IssueReportURL.swift; sourceTree = SOURCE_ROOT; };
+		820000000000000000000002 /* InscriptionsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InscriptionsListView.swift; path = ProtoGermanicDictionary/Views/More/InscriptionsListView.swift; sourceTree = SOURCE_ROOT; };
+		820000000000000000000003 /* LabelsGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LabelsGuideView.swift; path = ProtoGermanicDictionary/Views/More/LabelsGuideView.swift; sourceTree = SOURCE_ROOT; };
+		820000000000000000000004 /* DataLicencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DataLicencesView.swift; path = ProtoGermanicDictionary/Views/More/DataLicencesView.swift; sourceTree = SOURCE_ROOT; };
+		840000000000000000000001 /* PartHTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PartHTests.swift; path = ProtoGermanicDictionaryTests/PartHTests.swift; sourceTree = SOURCE_ROOT; };
+		920000000000000000000001 /* ProtoGermanicDictionaryUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ProtoGermanicDictionaryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		990000000000000000000001 /* AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -112,12 +132,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		940000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		AA0000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				820000000000000000000001 /* IssueReportURL.swift */,
+				820000000000000000000002 /* InscriptionsListView.swift */,
+				820000000000000000000003 /* LabelsGuideView.swift */,
+				820000000000000000000004 /* DataLicencesView.swift */,
+				840000000000000000000001 /* PartHTests.swift */,
+				930000000000000000000001 /* ProtoGermanicDictionaryUITests */,
 				720000000000000000000001 /* SavedDataStore.swift */,
 				720000000000000000000002 /* CompareView.swift */,
 				720000000000000000000003 /* DraftEditorView.swift */,
@@ -177,8 +210,17 @@
 			children = (
 				AC0000000000000000000001 /* ProtoGermanicDictionary.app */,
 				AC0000000000000000000002 /* ProtoGermanicDictionaryTests.xctest */,
+				920000000000000000000001 /* ProtoGermanicDictionaryUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		930000000000000000000001 /* ProtoGermanicDictionaryUITests */ = {
+			isa = PBXGroup;
+			children = (
+				990000000000000000000001 /* AppUITests.swift */,
+			);
+			path = ProtoGermanicDictionaryUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -225,6 +267,24 @@
 			productReference = AC0000000000000000000002 /* ProtoGermanicDictionaryTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		910000000000000000000001 /* ProtoGermanicDictionaryUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 960000000000000000000001 /* Build configuration list for PBXNativeTarget "ProtoGermanicDictionaryUITests" */;
+			buildPhases = (
+				940000000000000000000001 /* Sources */,
+				940000000000000000000002 /* Frameworks */,
+				940000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				950000000000000000000001 /* PBXTargetDependency */,
+			);
+			name = ProtoGermanicDictionaryUITests;
+			productName = ProtoGermanicDictionaryUITests;
+			productReference = 920000000000000000000001 /* ProtoGermanicDictionaryUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -238,6 +298,10 @@
 						CreatedOnToolsVersion = 27.0;
 					};
 					AB0000000000000000000002 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = AB0000000000000000000001;
+					};
+					910000000000000000000001 = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = AB0000000000000000000001;
 					};
@@ -262,6 +326,7 @@
 			targets = (
 				AB0000000000000000000001 /* ProtoGermanicDictionary */,
 				AB0000000000000000000002 /* ProtoGermanicDictionaryTests */,
+				910000000000000000000001 /* ProtoGermanicDictionaryUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -276,6 +341,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AD0000000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		940000000000000000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -332,6 +404,10 @@
 				710000000000000000000001 /* SavedDataStore.swift in Sources */,
 				710000000000000000000002 /* CompareView.swift in Sources */,
 				710000000000000000000003 /* DraftEditorView.swift in Sources */,
+				810000000000000000000001 /* IssueReportURL.swift in Sources */,
+				810000000000000000000002 /* InscriptionsListView.swift in Sources */,
+				810000000000000000000003 /* LabelsGuideView.swift in Sources */,
+				810000000000000000000004 /* DataLicencesView.swift in Sources */,
 				B2000000000000000000000C /* MoreTabView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -346,6 +422,15 @@
 				E30000000000000000000001 /* PartETests.swift in Sources */,
 				F30000000000000000000001 /* PartFTests.swift in Sources */,
 				730000000000000000000001 /* PartGTests.swift in Sources */,
+				830000000000000000000001 /* PartHTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		940000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				980000000000000000000001 /* AppUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -356,6 +441,11 @@
 			isa = PBXTargetDependency;
 			target = AB0000000000000000000001 /* ProtoGermanicDictionary */;
 			targetProxy = AE0000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		950000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AB0000000000000000000001 /* ProtoGermanicDictionary */;
+			targetProxy = 950000000000000000000002 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -494,6 +584,44 @@
 			};
 			name = Release;
 		};
+		970000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionaryUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ProtoGermanicDictionary;
+			};
+			name = Debug;
+		};
+		970000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionaryUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ProtoGermanicDictionary;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -520,6 +648,15 @@
 			buildConfigurations = (
 				D20000000000000000000001 /* Debug */,
 				D20000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		960000000000000000000001 /* Build configuration list for PBXNativeTarget "ProtoGermanicDictionaryUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				970000000000000000000001 /* Debug */,
+				970000000000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
