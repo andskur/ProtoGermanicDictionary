@@ -14,7 +14,7 @@ public struct RootTabView: View {
 
     public var body: some View {
         TabView(selection: $appState.selectedTab) {
-            SearchTabView(metadata: metadata)
+            SearchTabView(appState: appState, metadata: metadata)
                 .tabItem {
                     Label(WurdaTab.search.rawValue, systemImage: WurdaTab.search.systemImage)
                 }
