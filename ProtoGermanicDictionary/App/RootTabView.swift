@@ -32,7 +32,7 @@ public struct RootTabView: View {
                 }
                 .tag(WurdaTab.verse)
 
-            SavedTabView()
+            SavedTabView(appState: appState)
                 .tabItem {
                     Label(WurdaTab.saved.rawValue, systemImage: WurdaTab.saved.systemImage)
                 }
