@@ -1,7 +1,7 @@
 Version 2.0 rebuilds Proto-Germanic Dictionary completely offline with signed data packs powered by the Wurda engine.
 
 - 5,764 Proto-Germanic words with meanings, inflection tables, etymologies, and Wiktionary links.
-- Clear attested and reconstructed labels on every word, form, and rune spelling.
+- Clear labels: attested or reconstructed words, and reconstructed forms and rune spellings.
 - Interactive descendants tree with full language names and Latin spellings beside runes, Gothic, and other non-Latin scripts.
 - 278 early runic inscriptions from Rundata (ODbL) linked to dictionary words.
 - Elder Futhark Write, Read (with rune keyboard), and Name Builder tools.

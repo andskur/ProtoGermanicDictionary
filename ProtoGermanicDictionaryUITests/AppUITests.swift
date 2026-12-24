@@ -90,6 +90,25 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "The app does not check grammar")).firstMatch.waitForExistence(timeout: 10))
     }
 
+    private func returnToMoreRoot(_ app: XCUIApplication) {
+        let navBack = app.navigationBars.buttons.firstMatch
+        if navBack.waitForExistence(timeout: 2), navBack.isHittable {
+            navBack.tap()
+        } else if app.buttons["Back"].firstMatch.exists, app.buttons["Back"].firstMatch.isHittable {
+            app.buttons["Back"].firstMatch.tap()
+        } else {
+            tapTab(app, "More")
+        }
+
+        if !app.staticTexts["More"].waitForExistence(timeout: 3) {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+
+        XCTAssertTrue(app.staticTexts["More"].waitForExistence(timeout: 5), "Expected to return to More root view")
+    }
+
     func testMoreInscriptionsLabelsAndLicencesPath() {
         let app = launchApp()
         tapTab(app, "More")
@@ -101,13 +120,13 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(inscriptionsRow.waitForExistence(timeout: 5))
         inscriptionsRow.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "278")).firstMatch.waitForExistence(timeout: 10))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        returnToMoreRoot(app)
 
         let labelsRow = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "How to read the labels")).firstMatch
         XCTAssertTrue(labelsRow.waitForExistence(timeout: 5))
         labelsRow.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Word labels")).firstMatch.waitForExistence(timeout: 5))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        returnToMoreRoot(app)
 
         let licencesRow = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Data and licences")).firstMatch
         XCTAssertTrue(licencesRow.waitForExistence(timeout: 5))
