@@ -1,0 +1,15 @@
+{
+  "originHash" : "9d84752f76b6fc0ae987a54e06edd1bb0cd49402eaf35c45778b6015d71c11f8",
+  "pins" : [
+    {
+      "identity" : "wurda-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/andskur/wurda-swift.git",
+      "state" : {
+        "revision" : "edb9bd37053a3e00ee9384e5b3ce93e8b81de712",
+        "version" : "0.6.0"
+      }
+    }
+  ],
+  "version" : 3
+}

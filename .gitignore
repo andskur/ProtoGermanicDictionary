@@ -1,21 +1,24 @@
-# macOS
-.DS_Store
-
-# Xcode
-build/
+# Build artifacts and Xcode user state
+.build/
 DerivedData/
-*.xcworkspace/
+build/
+xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.ipa
+*.xcarchive
+*.dSYM.zip
+*.dSYM
 
-# Swift Package Manager
-/*.swiftpm/
-/Packages/
-/.build/
+# Downloaded signed data packs and generated word index (never committed)
+Resources/Packs/
+ProtoGermanicDictionary/Resources/Packs/
+*.wpk
+*.wpk.minisig
+word-index.json
 
-# Generated files
-/Sources/*/Generated/
-
-# Other
-/.env
-/.vscode
-
-/Products/
+# macOS and editor files
+.DS_Store
+*.swp
+*~

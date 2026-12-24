@@ -1,0 +1,45 @@
+import SwiftUI
+import WurdaDesign
+import WurdaDesignUI
+
+@main
+struct ProtoGermanicDictionaryApp: App {
+    @State private var appState = AppState()
+
+    init() {
+        WurdaFonts.registerAll()
+        WurdaNavigationAppearance.apply()
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            Group {
+                switch appState.phase {
+                case .loading:
+                    VStack(spacing: 12) {
+                        ProgressView()
+                            .tint(WurdaColor.accent)
+                        Text("Opening dictionary...")
+                            .font(WurdaTypography.body)
+                            .foregroundStyle(WurdaColor.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(WurdaColor.bgPage.ignoresSafeArea())
+
+                case .ready(let metadata):
+                    RootTabView(appState: appState, metadata: metadata)
+
+                case .failed(let error):
+                    PackErrorView(error: error) {
+                        Task {
+                            await appState.loadPacks()
+                        }
+                    }
+                }
+            }
+            .task {
+                await appState.startIfNeeded()
+            }
+        }
+    }
+}

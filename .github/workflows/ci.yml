@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: Hygiene Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check for tracker ids
+        run: |
+          # Split pattern with '' so this file does not match itself.
+          tracker_pattern='\bS''F-[0-9]+\b'
+          if git grep -nIE "$tracker_pattern" -- .; then
+            echo "::error::Tracked files contain tracker ids. Remove them before merging." >&2
+            exit 1
+          fi
+
+      - name: Check for personal names
+        run: |
+          # Split pattern with '' so this file does not match itself.
+          # Only LICENSE and PrivacyPolicy.md are exempt from this check.
+          name_pattern='\bAndre''w\b|\bAndre''y\b|\bSkurlato''v\b'
+          if git grep -nIE "$name_pattern" -- . ':!LICENSE' ':!PrivacyPolicy.md'; then
+            echo "::error::Tracked files contain personal names outside LICENSE and PrivacyPolicy.md. Remove them before merging." >&2
+            exit 1
+          fi
+
+      - name: Check no xcuserdata files are committed
+        run: |
+          if git ls-files | grep -E 'xcuserdata/'; then
+            echo "::error::Xcode user state files (xcuserdata/) must never be committed." >&2
+            exit 1
+          fi
+
+      - name: Check no packs or word index are committed
+        run: |
+          if git ls-files | grep -E '(\.wpk(\.minisig)?$|word-index\.json$)'; then
+            echo "::error::Data packs and generated word-index.json must never be committed." >&2
+            exit 1
+          fi
+
+      - name: Check no metre checker references exist
+        run: |
+          if git grep -inE '\bmetre\b|\bmeter checker\b' -- ProtoGermanicDictionary ProtoGermanicDictionaryTests; then
+            echo "::error::The iOS app must not include or mention a metre checker." >&2
+            exit 1
+          fi
+
+  ios-build-and-test:
+    name: iOS Build and Tests
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check Xcode and SDK versions
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Fetch signed data packs
+        run: ./scripts/fetch-packs.sh
+
+      - name: Generate word index from signed packs
+        run: ./scripts/build-word-index.sh
+
+      - name: Build and run unit tests on iPhone Simulator
+        run: |
+          sim_id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          for rt, devs in sorted(data.items(), reverse=True):
+              if "iOS" not in rt:
+                  continue
+              for d in devs:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      print(d["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          ')
+          xcodebuild test \
+            -project ProtoGermanicDictionary.xcodeproj \
+            -scheme ProtoGermanicDictionary \
+            -destination "id=${sim_id}" \
+            CODE_SIGNING_ALLOWED=NO

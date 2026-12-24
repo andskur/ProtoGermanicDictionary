@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "1620"
+   LastUpgradeVersion = "2700"
    version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
-      buildImplicitDependencies = "YES"
-      buildArchitectures = "Automatic">
+      buildImplicitDependencies = "YES">
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"
@@ -15,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "A12CDCDD2CD5801900EAC681"
+               BlueprintIdentifier = "AB0000000000000000000001"
                BuildableName = "ProtoGermanicDictionary.app"
                BlueprintName = "ProtoGermanicDictionary"
                ReferencedContainer = "container:ProtoGermanicDictionary.xcodeproj">
@@ -27,28 +26,15 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES"
-      shouldAutocreateTestPlan = "YES">
+      shouldUseLaunchSchemeArgsEnv = "YES">
       <Testables>
          <TestableReference
-            skipped = "NO"
-            parallelizable = "YES">
+            skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "A12CDCF32CD5801A00EAC681"
+               BlueprintIdentifier = "AB0000000000000000000002"
                BuildableName = "ProtoGermanicDictionaryTests.xctest"
                BlueprintName = "ProtoGermanicDictionaryTests"
-               ReferencedContainer = "container:ProtoGermanicDictionary.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "A12CDCFD2CD5801A00EAC681"
-               BuildableName = "ProtoGermanicDictionaryUITests.xctest"
-               BlueprintName = "ProtoGermanicDictionaryUITests"
                ReferencedContainer = "container:ProtoGermanicDictionary.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -68,42 +54,11 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "A12CDCDD2CD5801900EAC681"
+            BlueprintIdentifier = "AB0000000000000000000001"
             BuildableName = "ProtoGermanicDictionary.app"
             BlueprintName = "ProtoGermanicDictionary"
             ReferencedContainer = "container:ProtoGermanicDictionary.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <EnvironmentVariables>
-         <EnvironmentVariable
-            key = "CG_NUMERICS_SHOW_BACKTRACE"
-            value = "1"
-            isEnabled = "NO">
-         </EnvironmentVariable>
-      </EnvironmentVariables>
    </LaunchAction>
-   <ProfileAction
-      buildConfiguration = "Release"
-      shouldUseLaunchSchemeArgsEnv = "YES"
-      savedToolIdentifier = ""
-      useCustomWorkingDirectory = "NO"
-      debugDocumentVersioning = "YES">
-      <BuildableProductRunnable
-         runnableDebuggingMode = "0">
-         <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "A12CDCDD2CD5801900EAC681"
-            BuildableName = "ProtoGermanicDictionary.app"
-            BlueprintName = "ProtoGermanicDictionary"
-            ReferencedContainer = "container:ProtoGermanicDictionary.xcodeproj">
-         </BuildableReference>
-      </BuildableProductRunnable>
-   </ProfileAction>
-   <AnalyzeAction
-      buildConfiguration = "Debug">
-   </AnalyzeAction>
-   <ArchiveAction
-      buildConfiguration = "Release"
-      revealArchiveInOrganizer = "YES">
-   </ArchiveAction>
 </Scheme>

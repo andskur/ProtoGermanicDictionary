@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Downloads the signed Proto-Germanic lexicon and inscriptions packs with their
+# detached .minisig signatures into ProtoGermanicDictionary/Resources/Packs/ and
+# verifies every SHA-256 digest. Packs are gitignored and never committed.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+OUT_DIR="${WURDA_PACKS_DIR:-${REPO_ROOT}/ProtoGermanicDictionary/Resources/Packs}"
+
+LEXICON_TAG="2026.10.01-3"
+LEXICON_BASE="https://github.com/andskur/wurda-lexicon-data/releases/download/${LEXICON_TAG}"
+LEXICON_WPK="wurda-lexicon-gem-pro-2026.10.01-3.wpk"
+LEXICON_WPK_SHA256="31629cc663c1408b14a251d6878e9f76ee0de342876592b913d2a5574c0179bd"
+LEXICON_SIG="wurda-lexicon-gem-pro-2026.10.01-3.wpk.minisig"
+LEXICON_SIG_SHA256="7c655ee7384f1cb84a58a0a83541c89b168ab28951e7a4a29be21df9058fa36b"
+
+INSCRIPTIONS_TAG="2026.12.20-1"
+INSCRIPTIONS_BASE="https://github.com/andskur/wurda-inscriptions/releases/download/${INSCRIPTIONS_TAG}"
+INSCRIPTIONS_WPK="wurda-inscriptions-2026.12.20-1.wpk"
+INSCRIPTIONS_WPK_SHA256="feba121100ad2f19f04de0b075d487cb2fadbbfdeb17504368597ad439cea375"
+INSCRIPTIONS_SIG="wurda-inscriptions-2026.12.20-1.wpk.minisig"
+INSCRIPTIONS_SIG_SHA256="014483e588625b644b0c3015b723ee4d3ee7b93243a17d3d4246f86b76ea8b59"
+
+mkdir -p "${OUT_DIR}"
+
+download_and_verify() {
+  local url="$1"
+  local file="$2"
+  local expected_sha="$3"
+  local dest="${OUT_DIR}/${file}"
+
+  if [[ -f "${dest}" ]]; then
+    local existing_sha
+    existing_sha="$(shasum -a 256 "${dest}" | awk '{print $1}')"
+    if [[ "${existing_sha}" == "${expected_sha}" ]]; then
+      echo "ok (cached): ${file}"
+      return 0
+    fi
+  fi
+
+  echo "downloading: ${file}"
+  curl --fail --location --silent --show-error --output "${dest}.tmp" "${url}"
+  echo "${expected_sha}  ${dest}.tmp" | shasum -a 256 -c -
+  mv "${dest}.tmp" "${dest}"
+}
+
+download_and_verify "${LEXICON_BASE}/${LEXICON_WPK}" "${LEXICON_WPK}" "${LEXICON_WPK_SHA256}"
+download_and_verify "${LEXICON_BASE}/${LEXICON_SIG}" "${LEXICON_SIG}" "${LEXICON_SIG_SHA256}"
+download_and_verify "${INSCRIPTIONS_BASE}/${INSCRIPTIONS_WPK}" "${INSCRIPTIONS_WPK}" "${INSCRIPTIONS_WPK_SHA256}"
+download_and_verify "${INSCRIPTIONS_BASE}/${INSCRIPTIONS_SIG}" "${INSCRIPTIONS_SIG}" "${INSCRIPTIONS_SIG_SHA256}"
+
+echo "Verified packs ready in ${OUT_DIR}"
