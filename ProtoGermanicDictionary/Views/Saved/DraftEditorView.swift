@@ -41,6 +41,10 @@ public struct DraftEditorView: View {
                     )
                     .font(WurdaTypography.title)
                     .foregroundStyle(WurdaColor.textPrimary)
+                    .submitLabel(.done)
+                    .onSubmit {
+                        KeyboardDismissal.dismiss()
+                    }
 
                     RunePanel(
                         runes: renderedRunes.isEmpty ? "\u{2013}" : renderedRunes,
@@ -148,6 +152,8 @@ public struct DraftEditorView: View {
             .frame(maxWidth: .infinity, alignment: .center)
         }
         .background(WurdaColor.bgPage.ignoresSafeArea())
+        .scrollDismissesKeyboard(.immediately)
+        .dismissKeyboardOnBackgroundTap()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let current = draft, !renderedRunes.isEmpty {
@@ -168,6 +174,9 @@ public struct DraftEditorView: View {
                 draft = existing
                 await recompute(existing)
             }
+        }
+        .onDisappear {
+            KeyboardDismissal.dismiss()
         }
     }
 
@@ -242,9 +251,14 @@ public struct DraftEditorView: View {
                         TextField("Proto-Germanic word", text: $freeText)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .onSubmit {
+                                KeyboardDismissal.dismiss()
+                            }
                         Button("Add") {
                             let cleaned = freeText.trimmingCharacters(in: .whitespacesAndNewlines)
                             guard !cleaned.isEmpty else { return }
+                            KeyboardDismissal.dismiss()
                             appendItem(.free(id: "item-\(UUID().uuidString.lowercased())", text: cleaned, lineBreakAfter: false))
                             showAddSheet = false
                         }
@@ -283,12 +297,18 @@ public struct DraftEditorView: View {
                     }
                 }
             }
-            .searchable(text: $addQuery, prompt: "Search dictionary")
+            .searchable(text: $addQuery, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search dictionary")
+            .onSubmit(of: .search) { KeyboardDismissal.dismiss() }
+            .scrollDismissesKeyboard(.immediately)
+            .dismissKeyboardOnBackgroundTap()
             .navigationTitle("Add a word")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showAddSheet = false }
+                    Button("Cancel") {
+                        KeyboardDismissal.dismiss()
+                        showAddSheet = false
+                    }
                 }
             }
         }

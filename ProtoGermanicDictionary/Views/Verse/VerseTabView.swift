@@ -49,8 +49,12 @@ public struct VerseTabView: View {
                     SearchField(
                         text: $query,
                         prompt: "Enter a Proto-Germanic word",
-                        onSubmit: { runLookup() }
+                        onSubmit: {
+                            KeyboardDismissal.dismiss()
+                            runLookup(immediate: true)
+                        }
                     )
+                    .submitLabel(.search)
 
                     if trimmedQuery.isEmpty {
                         exampleChips
@@ -72,6 +76,8 @@ public struct VerseTabView: View {
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .background(WurdaColor.bgPage.ignoresSafeArea())
+            .scrollDismissesKeyboard(.immediately)
+            .dismissKeyboardOnBackgroundTap()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: WordRoute.self) { route in
                 WordDetailView(appState: appState, entryIDOrLemma: route.idOrLemma)
@@ -90,7 +96,13 @@ public struct VerseTabView: View {
             }
             .onAppear { runLookup() }
             .onChange(of: query) { _, _ in runLookup() }
-            .onChange(of: mode) { _, _ in runLookup() }
+            .onChange(of: mode) { _, _ in
+                KeyboardDismissal.dismiss()
+                runLookup()
+            }
+            .onDisappear {
+                KeyboardDismissal.dismiss()
+            }
         }
     }
 
@@ -101,6 +113,7 @@ public struct VerseTabView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: WurdaSpace.s2)], spacing: WurdaSpace.s2) {
                 ForEach(examples, id: \.self) { word in
                     Button {
+                        KeyboardDismissal.dismiss()
                         query = word
                     } label: {
                         Text(WurdaTypography.lemmaDisplayString(word))
@@ -161,7 +174,7 @@ public struct VerseTabView: View {
         }
     }
 
-    private func runLookup() {
+    private func runLookup(immediate: Bool = false) {
         workTask?.cancel()
         let word = trimmedQuery
         guard !word.isEmpty else {
@@ -176,7 +189,9 @@ public struct VerseTabView: View {
         isLoading = true
         errorMessage = nil
         workTask = Task {
-            try? await Task.sleep(for: .milliseconds(120))
+            if !immediate {
+                try? await Task.sleep(for: .milliseconds(120))
+            }
             guard !Task.isCancelled else { return }
             do {
                 switch mode {

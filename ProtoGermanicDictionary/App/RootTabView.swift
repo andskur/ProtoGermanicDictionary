@@ -14,40 +14,43 @@ public struct RootTabView: View {
 
     public var body: some View {
         TabView(selection: $appState.selectedTab) {
-            SearchTabView(appState: appState, metadata: metadata)
+            WordsTabView(appState: appState, metadata: metadata)
                 .tabItem {
-                    Label(WurdaTab.search.rawValue, systemImage: WurdaTab.search.systemImage)
+                    Label(AppTab.words.rawValue, systemImage: AppTab.words.systemImage)
                 }
-                .tag(WurdaTab.search)
+                .tag(AppTab.words)
 
             RunesTabView(appState: appState)
                 .tabItem {
                     Label {
-                        Text(WurdaTab.runes.rawValue)
+                        Text(AppTab.runes.rawValue)
                     } icon: {
                         Image("TabRunes")
                     }
                 }
-                .tag(WurdaTab.runes)
+                .tag(AppTab.runes)
 
             VerseTabView(appState: appState)
                 .tabItem {
-                    Label(WurdaTab.verse.rawValue, systemImage: WurdaTab.verse.systemImage)
+                    Label(AppTab.verse.rawValue, systemImage: AppTab.verse.systemImage)
                 }
-                .tag(WurdaTab.verse)
+                .tag(AppTab.verse)
 
             SavedTabView(appState: appState)
                 .tabItem {
-                    Label(WurdaTab.saved.rawValue, systemImage: WurdaTab.saved.systemImage)
+                    Label(AppTab.saved.rawValue, systemImage: AppTab.saved.systemImage)
                 }
-                .tag(WurdaTab.saved)
+                .tag(AppTab.saved)
 
             MoreTabView(appState: appState, metadata: metadata)
                 .tabItem {
-                    Label(WurdaTab.more.rawValue, systemImage: WurdaTab.more.systemImage)
+                    Label(AppTab.more.rawValue, systemImage: AppTab.more.systemImage)
                 }
-                .tag(WurdaTab.more)
+                .tag(AppTab.more)
         }
         .tint(WurdaColor.accent)
+        .onChange(of: appState.selectedTab) { _, _ in
+            KeyboardDismissal.dismiss()
+        }
     }
 }

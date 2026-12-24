@@ -71,6 +71,9 @@ public struct WordDetailView: View {
         .task(id: entryIDOrLemma) {
             await loadWord()
         }
+        .onAppear {
+            KeyboardDismissal.dismiss()
+        }
     }
 
     private var ambiguousList: some View {

@@ -26,6 +26,11 @@ public struct RunesReadView: View {
                     .wurdaRunicFont(baseSize: WurdaFontMetrics.headingSize, relativeTo: .title3)
                     .foregroundStyle(WurdaColor.textPrimary)
                     .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .onSubmit {
+                        KeyboardDismissal.dismiss()
+                        runRead(immediate: true)
+                    }
                     .padding(.horizontal, WurdaSpace.s3)
                     .frame(minHeight: WurdaLayout.minTouchTarget + 4)
                     .background(
@@ -154,7 +159,7 @@ public struct RunesReadView: View {
         .contentShape(Rectangle())
     }
 
-    private func runRead() {
+    private func runRead(immediate: Bool = false) {
         workTask?.cancel()
         let query = trimmedRunes
         guard !query.isEmpty else {
@@ -165,7 +170,9 @@ public struct RunesReadView: View {
         guard let engine = appState.engine else { return }
 
         workTask = Task {
-            try? await Task.sleep(for: .milliseconds(100))
+            if !immediate {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
             guard !Task.isCancelled else { return }
             do {
                 let res = try await engine.read(ReadRequest(

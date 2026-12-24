@@ -42,8 +42,11 @@ public struct InscriptionsListView: View {
                 SearchField(
                     text: $query,
                     prompt: "Search signum, place, object or runes",
-                    onSubmit: {}
+                    onSubmit: {
+                        KeyboardDismissal.dismiss()
+                    }
                 )
+                .submitLabel(.search)
 
                 Text("\(AppFormatting.formatCount(filteredInscriptions.count)) of \(AppFormatting.formatCount(allInscriptions.isEmpty ? metadata.inscriptionCount : allInscriptions.count)) inscriptions")
                     .font(WurdaTypography.small)
@@ -90,10 +93,15 @@ public struct InscriptionsListView: View {
             .frame(maxWidth: .infinity, alignment: .center)
         }
         .background(WurdaColor.bgPage.ignoresSafeArea())
+        .scrollDismissesKeyboard(.immediately)
+        .dismissKeyboardOnBackgroundTap()
         .navigationTitle("Inscriptions")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await loadInscriptions()
+        }
+        .onDisappear {
+            KeyboardDismissal.dismiss()
         }
     }
 
