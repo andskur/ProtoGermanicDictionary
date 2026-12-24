@@ -42,6 +42,9 @@ public struct InscriptionDetailView: View {
         .task(id: idOrSignum) {
             await loadInscription()
         }
+        .onAppear {
+            KeyboardDismissal.dismiss()
+        }
     }
 
     @ViewBuilder

@@ -201,6 +201,7 @@ public struct NameBuilderView: View {
         return NavigationStack {
             List(items, id: \.entryId) { item in
                 Button {
+                    KeyboardDismissal.dismiss()
                     firstSelection = item.forms.first ?? item.lemma.replacingOccurrences(of: "*", with: "")
                     showFirstPicker = false
                 } label: {
@@ -215,12 +216,18 @@ public struct NameBuilderView: View {
                     .frame(minHeight: WurdaLayout.minTouchTarget, alignment: .leading)
                 }
             }
-            .searchable(text: $pickerQuery, prompt: "Search first element")
+            .searchable(text: $pickerQuery, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search first element")
+            .onSubmit(of: .search) { KeyboardDismissal.dismiss() }
+            .scrollDismissesKeyboard(.immediately)
+            .dismissKeyboardOnBackgroundTap()
             .navigationTitle("First part")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showFirstPicker = false }
+                    Button("Cancel") {
+                        KeyboardDismissal.dismiss()
+                        showFirstPicker = false
+                    }
                 }
             }
         }
@@ -237,6 +244,7 @@ public struct NameBuilderView: View {
         return NavigationStack {
             List(items, id: \.entryId) { item in
                 Button {
+                    KeyboardDismissal.dismiss()
                     secondSelection = item.endingForm
                     showSecondPicker = false
                 } label: {
@@ -251,12 +259,18 @@ public struct NameBuilderView: View {
                     .frame(minHeight: WurdaLayout.minTouchTarget, alignment: .leading)
                 }
             }
-            .searchable(text: $pickerQuery, prompt: "Search second element")
+            .searchable(text: $pickerQuery, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search second element")
+            .onSubmit(of: .search) { KeyboardDismissal.dismiss() }
+            .scrollDismissesKeyboard(.immediately)
+            .dismissKeyboardOnBackgroundTap()
             .navigationTitle("Second part")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showSecondPicker = false }
+                    Button("Cancel") {
+                        KeyboardDismissal.dismiss()
+                        showSecondPicker = false
+                    }
                 }
             }
         }

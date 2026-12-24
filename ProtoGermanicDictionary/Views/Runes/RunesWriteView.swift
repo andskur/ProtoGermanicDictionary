@@ -30,6 +30,11 @@ public struct RunesWriteView: View {
                     .foregroundStyle(WurdaColor.textPrimary)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .onSubmit {
+                        KeyboardDismissal.dismiss()
+                        runWrite(immediate: true)
+                    }
                     .padding(.horizontal, WurdaSpace.s3)
                     .frame(minHeight: WurdaLayout.minTouchTarget + 4)
                     .background(
@@ -157,7 +162,7 @@ public struct RunesWriteView: View {
         }
     }
 
-    private func runWrite() {
+    private func runWrite(immediate: Bool = false) {
         workTask?.cancel()
         let query = trimmedInput
         guard !query.isEmpty else {
@@ -169,7 +174,9 @@ public struct RunesWriteView: View {
         guard let engine = appState.engine else { return }
 
         workTask = Task {
-            try? await Task.sleep(for: .milliseconds(100))
+            if !immediate {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
             guard !Task.isCancelled else { return }
             do {
                 let writeRes = try await engine.write(WriteRequest(

@@ -51,7 +51,15 @@ public struct RunesTabView: View {
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .background(WurdaColor.bgPage.ignoresSafeArea())
+            .scrollDismissesKeyboard(.immediately)
+            .dismissKeyboardOnBackgroundTap()
             .toolbar(.hidden, for: .navigationBar)
+            .onChange(of: mode) { _, _ in
+                KeyboardDismissal.dismiss()
+            }
+            .onDisappear {
+                KeyboardDismissal.dismiss()
+            }
             .navigationDestination(for: WordRoute.self) { route in
                 WordDetailView(appState: appState, entryIDOrLemma: route.idOrLemma)
             }

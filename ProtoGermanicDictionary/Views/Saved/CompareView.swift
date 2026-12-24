@@ -212,6 +212,7 @@ public struct CompareView: View {
         return NavigationStack {
             List(Array(filtered)) { entry in
                 Button {
+                    KeyboardDismissal.dismiss()
                     if wordIDs.count < maxWords {
                         wordIDs.append(entry.id)
                     }
@@ -228,12 +229,18 @@ public struct CompareView: View {
                     .frame(minHeight: WurdaLayout.minTouchTarget, alignment: .leading)
                 }
             }
-            .searchable(text: $addQuery, prompt: "Search word or meaning")
+            .searchable(text: $addQuery, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search word or meaning")
+            .onSubmit(of: .search) { KeyboardDismissal.dismiss() }
+            .scrollDismissesKeyboard(.immediately)
+            .dismissKeyboardOnBackgroundTap()
             .navigationTitle("Add word to compare")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showAddSheet = false }
+                    Button("Cancel") {
+                        KeyboardDismissal.dismiss()
+                        showAddSheet = false
+                    }
                 }
             }
         }

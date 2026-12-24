@@ -1,6 +1,26 @@
 import Foundation
 import Observation
-import WurdaDesignUI
+
+/// Root five-tab identifiers for the iPhone and iPad app.
+public enum AppTab: String, CaseIterable, Identifiable, Sendable {
+    case words = "Words"
+    case runes = "Runes"
+    case verse = "Verse"
+    case saved = "Saved"
+    case more = "More"
+
+    public var id: String { rawValue }
+
+    public var systemImage: String {
+        switch self {
+        case .words: return "text.book.closed"
+        case .runes: return "character.textbox"
+        case .verse: return "text.alignleft"
+        case .saved: return "bookmark"
+        case .more: return "ellipsis.circle"
+        }
+    }
+}
 
 /// Root observable app state coordinating legacy cleanup and background pack startup.
 @MainActor
@@ -12,7 +32,7 @@ public final class AppState {
         case failed(PackStartupError)
     }
 
-    public var selectedTab: WurdaTab = .search
+    public var selectedTab: AppTab = .words
     public private(set) var phase: LoadPhase = .loading
     public private(set) var engine: EngineService?
     public private(set) var wordIndex: WordIndex?
