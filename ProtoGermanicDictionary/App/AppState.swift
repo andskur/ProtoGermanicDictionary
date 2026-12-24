@@ -16,10 +16,29 @@ public final class AppState {
     public private(set) var phase: LoadPhase = .loading
     public private(set) var engine: EngineService?
     public private(set) var wordIndex: WordIndex?
+    public var savedEntryIDs: Set<String> = []
+    public var lastDraftNotice: String?
 
     private var didRunStartup = false
 
     public init() {}
+
+    public func isSaved(_ entryID: String) -> Bool {
+        savedEntryIDs.contains(entryID)
+    }
+
+    public func toggleSaved(_ entryID: String) {
+        if savedEntryIDs.contains(entryID) {
+            savedEntryIDs.remove(entryID)
+        } else {
+            savedEntryIDs.insert(entryID)
+        }
+    }
+
+    public func stageFormForDraft(entryID: String, lemma: String, form: String, slot: String?) {
+        let slotText = slot.map { " (\($0))" } ?? ""
+        lastDraftNotice = "Added \(form)\(slotText) from \(lemma) for draft."
+    }
 
     /// Runs once on first launch: cleans up legacy v1.0 Core Data storage,
     /// then opens and verifies signed data packs off the main thread.

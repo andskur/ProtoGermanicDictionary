@@ -26,6 +26,15 @@
 		AF0000000000000000000015 /* Wurda in Frameworks */ = {isa = PBXBuildFile; productRef = AF000000000000000000000B /* Wurda */; };
 		AF0000000000000000000016 /* WurdaDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AF000000000000000000000C /* WurdaDesign */; };
 		AF0000000000000000000017 /* WurdaDesignUI in Frameworks */ = {isa = PBXBuildFile; productRef = AF000000000000000000000D /* WurdaDesignUI */; };
+		E10000000000000000000001 /* AppFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000001 /* AppFormatting.swift */; };
+		E10000000000000000000002 /* ParadigmGridBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000002 /* ParadigmGridBuilder.swift */; };
+		E10000000000000000000003 /* FeaturedContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000003 /* FeaturedContent.swift */; };
+		E10000000000000000000004 /* WordIndexBrowsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000004 /* WordIndexBrowsing.swift */; };
+		E10000000000000000000005 /* BrowseWordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000005 /* BrowseWordsView.swift */; };
+		E10000000000000000000006 /* WordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000006 /* WordDetailView.swift */; };
+		E10000000000000000000007 /* DescendantsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000007 /* DescendantsDetailView.swift */; };
+		E10000000000000000000008 /* InscriptionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000008 /* InscriptionDetailView.swift */; };
+		E30000000000000000000001 /* PartETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40000000000000000000001 /* PartETests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +67,15 @@
 		C10000000000000000000001 /* LegacyStoreCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LegacyStoreCleanupTests.swift"; sourceTree = "<group>"; };
 		C10000000000000000000002 /* WordIndexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WordIndexTests.swift"; sourceTree = "<group>"; };
 		C10000000000000000000003 /* EngineServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EngineServiceTests.swift"; sourceTree = "<group>"; };
+		E20000000000000000000001 /* AppFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppFormatting.swift; path = ProtoGermanicDictionary/Services/AppFormatting.swift; sourceTree = SOURCE_ROOT; };
+		E20000000000000000000002 /* ParadigmGridBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ParadigmGridBuilder.swift; path = ProtoGermanicDictionary/Services/ParadigmGridBuilder.swift; sourceTree = SOURCE_ROOT; };
+		E20000000000000000000003 /* FeaturedContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FeaturedContent.swift; path = ProtoGermanicDictionary/Services/FeaturedContent.swift; sourceTree = SOURCE_ROOT; };
+		E20000000000000000000004 /* WordIndexBrowsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WordIndexBrowsing.swift; path = ProtoGermanicDictionary/Services/WordIndexBrowsing.swift; sourceTree = SOURCE_ROOT; };
+		E20000000000000000000005 /* BrowseWordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BrowseWordsView.swift; path = ProtoGermanicDictionary/Views/Search/BrowseWordsView.swift; sourceTree = SOURCE_ROOT; };
+		E20000000000000000000006 /* WordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WordDetailView.swift; path = ProtoGermanicDictionary/Views/Word/WordDetailView.swift; sourceTree = SOURCE_ROOT; };
+		E20000000000000000000007 /* DescendantsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DescendantsDetailView.swift; path = ProtoGermanicDictionary/Views/Word/DescendantsDetailView.swift; sourceTree = SOURCE_ROOT; };
+		E20000000000000000000008 /* InscriptionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InscriptionDetailView.swift; path = ProtoGermanicDictionary/Views/Inscription/InscriptionDetailView.swift; sourceTree = SOURCE_ROOT; };
+		E40000000000000000000001 /* PartETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PartETests.swift; path = ProtoGermanicDictionaryTests/PartETests.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,6 +102,15 @@
 		AA0000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				E20000000000000000000001 /* AppFormatting.swift */,
+				E20000000000000000000002 /* ParadigmGridBuilder.swift */,
+				E20000000000000000000003 /* FeaturedContent.swift */,
+				E20000000000000000000004 /* WordIndexBrowsing.swift */,
+				E20000000000000000000005 /* BrowseWordsView.swift */,
+				E20000000000000000000006 /* WordDetailView.swift */,
+				E20000000000000000000007 /* DescendantsDetailView.swift */,
+				E20000000000000000000008 /* InscriptionDetailView.swift */,
+				E40000000000000000000001 /* PartETests.swift */,
 				AA0000000000000000000003 /* ProtoGermanicDictionary */,
 				AA0000000000000000000004 /* ProtoGermanicDictionaryTests */,
 				AA0000000000000000000005 /* Products */,
@@ -262,6 +289,14 @@
 				B20000000000000000000004 /* LegacyStoreCleanup.swift in Sources */,
 				B20000000000000000000005 /* WordIndex.swift in Sources */,
 				B20000000000000000000006 /* EngineService.swift in Sources */,
+				E10000000000000000000001 /* AppFormatting.swift in Sources */,
+				E10000000000000000000002 /* ParadigmGridBuilder.swift in Sources */,
+				E10000000000000000000003 /* FeaturedContent.swift in Sources */,
+				E10000000000000000000004 /* WordIndexBrowsing.swift in Sources */,
+				E10000000000000000000005 /* BrowseWordsView.swift in Sources */,
+				E10000000000000000000006 /* WordDetailView.swift in Sources */,
+				E10000000000000000000007 /* DescendantsDetailView.swift in Sources */,
+				E10000000000000000000008 /* InscriptionDetailView.swift in Sources */,
 				B20000000000000000000007 /* PackErrorView.swift in Sources */,
 				B20000000000000000000008 /* SearchTabView.swift in Sources */,
 				B20000000000000000000009 /* RunesTabView.swift in Sources */,
@@ -278,6 +313,7 @@
 				C20000000000000000000001 /* LegacyStoreCleanupTests.swift in Sources */,
 				C20000000000000000000002 /* WordIndexTests.swift in Sources */,
 				C20000000000000000000003 /* EngineServiceTests.swift in Sources */,
+				E30000000000000000000001 /* PartETests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
