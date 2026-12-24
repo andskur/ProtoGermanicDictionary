@@ -360,6 +360,13 @@ public struct WordDetailView: View {
                         }
                     }
                 }
+
+                Divider().overlay(WurdaColor.border)
+
+                Link("Report a mistake", destination: IssueReportURL.build(entryID: detail.id))
+                    .font(WurdaTypography.small.weight(.semibold))
+                    .foregroundStyle(WurdaColor.accent)
+                    .frame(minHeight: WurdaLayout.minTouchTarget, alignment: .leading)
             }
         }
     }

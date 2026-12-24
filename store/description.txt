@@ -1,0 +1,21 @@
+Proto-Germanic Dictionary is a free, offline reference for Proto-Germanic words, Elder Futhark runes, early runic inscriptions, and Germanic word history.
+
+Every word is clearly marked as attested (matched to a real early runic carving) or reconstructed (derived from later Germanic languages). Generated word forms and draft inscriptions are always labelled reconstructed, even when their spelling matches a carving.
+
+What you can do:
+- Search 5,764 words by English meaning, Proto-Germanic headword, or inflected form, or browse A to Z with filters by part of speech.
+- Read full word pages with meanings, Elder Futhark spellings and spelling notes, real runic carvings, complete inflection tables, etymologies, and Wiktionary source links.
+- Explore descendants as an interactive tree showing full language names and Wiktionary's verbatim Latin spellings beside non-Latin scripts such as runes, Gothic, and Yiddish.
+- Browse and search 278 early runic inscriptions with runes, transliterations, English translations, find places, dates, and links to matching dictionary words.
+- Write Proto-Germanic words in Elder Futhark, read runes back with a built-in rune keyboard, and build two-part historical Germanic names.
+- Look up words that alliterate or rhyme with any entry.
+- Save words and draft runic inscriptions on your device, compare up to 8 words side by side, and export or import your saved data as JSON compatible with the web app.
+
+Private and offline:
+- No account, no ads, no tracking, and no analytics.
+- All dictionary and inscription packs are bundled inside the app and verified offline before opening.
+- External links open in your browser only when you tap them.
+
+Data sources:
+- Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, CC BY-SA 4.0.
+- Runic inscription data: Based on the Scandinavian Runic-text Database, Uppsala University (ODbL).

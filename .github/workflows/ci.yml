@@ -59,7 +59,7 @@ jobs:
 
       - name: Check no metre checker references exist
         run: |
-          if git grep -inE '\bmetre\b|\bmeter checker\b' -- ProtoGermanicDictionary ProtoGermanicDictionaryTests; then
+          if git grep -inE '\bmetre\b|\bmeter checker\b' -- ProtoGermanicDictionary ProtoGermanicDictionaryTests ProtoGermanicDictionaryUITests store; then
             echo "::error::The iOS app must not include or mention a metre checker." >&2
             exit 1
           fi

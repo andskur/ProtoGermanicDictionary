@@ -7,6 +7,7 @@ public struct SearchTabView: View {
     @Bindable var appState: AppState
     let metadata: LoadedPackMetadata
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var query = ""
     @State private var searchHits: [SearchHit] = []
     @State private var isSearching = false
@@ -38,7 +39,7 @@ public struct SearchTabView: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: WurdaSpace.s5) {
+                VStack(alignment: .leading, spacing: WurdaSpace.s4) {
                     Text("Search")
                         .font(WurdaTypography.title)
                         .foregroundStyle(WurdaColor.textPrimary)
@@ -128,7 +129,7 @@ public struct SearchTabView: View {
                                     .foregroundStyle(WurdaColor.textSecondary)
                             }
                             .frame(maxWidth: .infinity, minHeight: WurdaLayout.minTouchTarget, alignment: .leading)
-                            .padding(.vertical, WurdaSpace.s3)
+                            .padding(.vertical, WurdaSpace.s2)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -152,7 +153,7 @@ public struct SearchTabView: View {
                     .foregroundStyle(WurdaColor.accent)
             }
             .padding(.horizontal, WurdaSpace.s5)
-            .padding(.vertical, WurdaSpace.s4)
+            .padding(.vertical, WurdaSpace.s3)
             .frame(maxWidth: .infinity, minHeight: WurdaLayout.minTouchTarget)
             .background(
                 RoundedRectangle(cornerRadius: WurdaRadius.card, style: .continuous)
@@ -169,12 +170,22 @@ public struct SearchTabView: View {
     private func wordOfTheDayCard(_ detail: EntryDetail) -> some View {
         let firstGloss = detail.senses.first?.glosses.first?.text ?? ""
         return SectionCard(title: "Word of the day") {
-            HStack(alignment: .firstTextBaseline, spacing: WurdaSpace.s2) {
-                Text(WurdaTypography.lemmaDisplayString(AppFormatting.displayLemma(detail.lemma, label: detail.label)))
-                    .font(WurdaTypography.headwordCompact)
-                    .foregroundStyle(WurdaColor.textPrimary)
-                Spacer(minLength: WurdaSpace.s2)
-                LabelPill(AppFormatting.attestationStatus(for: detail.label))
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: WurdaSpace.s2) {
+                    LabelPill(AppFormatting.attestationStatus(for: detail.label))
+                    Text(WurdaTypography.lemmaDisplayString(AppFormatting.displayLemma(detail.lemma, label: detail.label)))
+                        .font(WurdaTypography.headwordCompact)
+                        .foregroundStyle(WurdaColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: WurdaSpace.s2) {
+                    Text(WurdaTypography.lemmaDisplayString(AppFormatting.displayLemma(detail.lemma, label: detail.label)))
+                        .font(WurdaTypography.headwordCompact)
+                        .foregroundStyle(WurdaColor.textPrimary)
+                    Spacer(minLength: WurdaSpace.s2)
+                    LabelPill(AppFormatting.attestationStatus(for: detail.label))
+                }
             }
 
             if !firstGloss.isEmpty {

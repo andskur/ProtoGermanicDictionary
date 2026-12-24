@@ -38,6 +38,16 @@
                ReferencedContainer = "container:ProtoGermanicDictionary.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "910000000000000000000001"
+               BuildableName = "ProtoGermanicDictionaryUITests.xctest"
+               BlueprintName = "ProtoGermanicDictionaryUITests"
+               ReferencedContainer = "container:ProtoGermanicDictionary.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction
