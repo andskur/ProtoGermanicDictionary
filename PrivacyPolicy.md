@@ -1,21 +1,26 @@
 # Privacy Policy
 
-Andrey Skurlatov (Andskur) built the Proto-Germanic Dictionary app as a Freemium app. This SERVICE is provided by Andrey Skurlatov (Andskur) at no cost and is intended for use as is.
+Andrey Skurlatov (Andskur) built the Proto-Germanic Dictionary app. This service is provided by Andrey Skurlatov (Andskur) at no cost and is intended for use as is.
 
-This page is used to inform visitors of our policies regarding the collection, use, and disclosure of Personal Information if anyone decides to use our Service.
+This page informs users about our policies regarding the collection, use, and disclosure of personal information when using the Proto-Germanic Dictionary app.
 
 ## Information Collection and Use
 
-We do not collect any personal data or user information through the Proto-Germanic Dictionary application. No data related to individual users is tracked, stored, or shared.
+We do not collect any personal data or user information through the Proto-Germanic Dictionary app. No data related to individual users is tracked, stored on our servers, or shared. There is no account, no analytics, no tracking, and no advertising.
 
-## Third-Party Services
+## Network Access and Third-Party Services
 
-The Proto-Germanic Dictionary app does not use any third-party services or integrate with external platforms that could collect user data. However, please note that the app fetches Proto-Germanic lemma data from [Wiktionary](https://en.wiktionary.org/), an open-content dictionary. This data fetching does not involve user tracking or identification.
+Because earlier versions remain available until users update, this policy covers both versions:
+
+- **Version 1.0**: Downloads Proto-Germanic word data from [Wiktionary](https://en.wiktionary.org/), an open-content dictionary, on first launch and stores those words locally on your device. This data download does not involve user tracking or identification.
+- **Version 2.0 and later**: Works completely offline and makes no network requests on its own. All dictionary and runic inscription data is bundled inside the app and verified offline before it is opened. Saved words and draft inscriptions stay on your device only. External links (such as Wiktionary source pages, free data pack downloads, or "Report a mistake" on GitHub) open in your browser only when you tap them.
+
+Neither version uses third-party analytics, crash-reporting, or advertising services.
 
 ## Children's Privacy
 
-The Proto-Germanic Dictionary application is not intended for use by children under the age of 4. If you are a parent or guardian and believe that your child has provided us with personal information, please contact us at [a.skurlatov@gmail.com](mailto:a.skurlatov@gmail.com). If we become aware that we have inadvertently collected personal information from a child under age 13 without parental consent, we will take steps to delete that information.
+The Proto-Germanic Dictionary app does not knowingly collect personal information from anyone, including children under 13. If you are a parent or guardian and believe your child has provided personal information, please contact us at [a.skurlatov@gmail.com](mailto:a.skurlatov@gmail.com) so we can address it promptly.
 
 ## Contact Us
 
-If you have any questions or suggestions about our Privacy Policy, do not hesitate to contact us at [a.skurlatov@gmail.com](mailto:a.skurlatov@gmail.com).
+If you have any questions or suggestions about this Privacy Policy, please contact us at [a.skurlatov@gmail.com](mailto:a.skurlatov@gmail.com).
