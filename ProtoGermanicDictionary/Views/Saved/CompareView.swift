@@ -99,7 +99,10 @@ public struct CompareView: View {
             ("Rhymes on", { $0.rime.map { "-\($0.nucleus)\($0.coda)-" } ?? "\u{2013}" }, false),
             ("Carved on", { word in
                 if word.attestations.isEmpty { return "none found" }
-                return word.attestations.map { $0.kind == .compound ? "\($0.signum) (in \($0.form))" : $0.signum }.joined(separator: ", ")
+                return word.attestations.map { att in
+                    let cleanForm = AppFormatting.cleanRundataText(att.form)
+                    return att.kind == .compound ? "\(att.signum) (in \(cleanForm))" : att.signum
+                }.joined(separator: ", ")
             }, false),
             ("Nominative", { $0.cases.nominative.isEmpty ? "\u{2013}" : $0.cases.nominative.joined(separator: ", ") }, false),
             ("Accusative", { $0.cases.accusative.isEmpty ? "\u{2013}" : $0.cases.accusative.joined(separator: ", ") }, false),

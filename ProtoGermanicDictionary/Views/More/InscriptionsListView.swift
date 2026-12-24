@@ -23,6 +23,7 @@ public struct InscriptionsListView: View {
         return allInscriptions.filter { item in
             if item.signum.lowercased().contains(trimmed) { return true }
             if item.transliteration.lowercased().contains(trimmed) { return true }
+            if AppFormatting.cleanRundataText(item.transliteration).lowercased().contains(trimmed) { return true }
             if let obj = item.objectTypeEn?.lowercased(), obj.contains(trimmed) { return true }
             if let place = item.findPlace.place?.lowercased(), place.contains(trimmed) { return true }
             if let parish = item.findPlace.parish?.lowercased(), parish.contains(trimmed) { return true }
@@ -125,7 +126,7 @@ public struct InscriptionsListView: View {
                     .foregroundStyle(WurdaColor.textPrimary)
                     .lineLimit(2)
             } else if !item.transliteration.isEmpty {
-                Text(item.transliteration)
+                Text(AppFormatting.cleanRundataText(item.transliteration))
                     .font(WurdaTypography.body)
                     .foregroundStyle(WurdaColor.textPrimary)
                     .lineLimit(2)
