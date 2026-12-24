@@ -1,23 +1,72 @@
 import SwiftUI
+import Wurda
 import WurdaDesign
+import WurdaDesignUI
 
 public struct RunesTabView: View {
-    public init() {}
+    public enum Mode: String, CaseIterable, Identifiable, Sendable {
+        case write = "Write"
+        case read = "Read"
+        case name = "Name"
+
+        public var id: String { rawValue }
+    }
+
+    @Bindable var appState: AppState
+    @State private var mode: Mode = .write
+
+    public init(appState: AppState) {
+        self.appState = appState
+    }
 
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Write Elder Futhark runes, read runic inscriptions, and build dithematic names.")
-                        .font(WurdaTypography.body)
-                        .foregroundStyle(WurdaColor.textSecondary)
+                VStack(alignment: .leading, spacing: WurdaSpace.s4) {
+                    Text("Runes")
+                        .font(WurdaTypography.title)
+                        .foregroundStyle(WurdaColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+
+                    Picker("Runes mode", selection: $mode) {
+                        ForEach(Mode.allCases) { item in
+                            Text(item.rawValue).tag(item)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    switch mode {
+                    case .write:
+                        RunesWriteView(appState: appState)
+                    case .read:
+                        RunesReadView(appState: appState)
+                    case .name:
+                        NameBuilderView(appState: appState)
+                    }
                 }
-                .padding(16)
+                .padding(.horizontal, WurdaSpace.s4)
+                .padding(.top, WurdaSpace.s3)
+                .padding(.bottom, WurdaSpace.s6)
                 .frame(maxWidth: 700, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .background(WurdaColor.bgPage.ignoresSafeArea())
-            .navigationTitle("Runes")
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: WordRoute.self) { route in
+                WordDetailView(appState: appState, entryIDOrLemma: route.idOrLemma)
+            }
+            .navigationDestination(for: InscriptionRoute.self) { route in
+                InscriptionDetailView(appState: appState, idOrSignum: route.idOrSignum)
+            }
+            .navigationDestination(for: DescendantsRoute.self) { route in
+                DescendantsDetailView(
+                    appState: appState,
+                    entryID: route.entryID,
+                    lemma: route.lemma,
+                    gloss: route.gloss,
+                    attested: route.attested
+                )
+            }
         }
     }
 }

@@ -20,13 +20,13 @@ public struct RootTabView: View {
                 }
                 .tag(WurdaTab.search)
 
-            RunesTabView()
+            RunesTabView(appState: appState)
                 .tabItem {
                     Label(WurdaTab.runes.rawValue, systemImage: WurdaTab.runes.systemImage)
                 }
                 .tag(WurdaTab.runes)
 
-            VerseTabView()
+            VerseTabView(appState: appState)
                 .tabItem {
                     Label(WurdaTab.verse.rawValue, systemImage: WurdaTab.verse.systemImage)
                 }

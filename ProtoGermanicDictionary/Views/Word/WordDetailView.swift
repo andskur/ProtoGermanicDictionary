@@ -166,11 +166,17 @@ public struct WordDetailView: View {
                                         .wurdaRunicFont(baseSize: WurdaFontMetrics.bodySize, relativeTo: .body)
                                         .foregroundStyle(WurdaColor.textPrimary)
                                         .lineLimit(2)
-                                } else {
-                                    Text(att.matchedForm)
-                                        .font(WurdaTypography.lemmaForm)
-                                        .foregroundStyle(WurdaColor.textPrimary)
                                 }
+                                let carvedLabel: String = {
+                                    let form = att.kind == .compound ? att.matchedForm : att.tokenRaw
+                                    return att.kind == .compound
+                                        ? "Carved: in \(form) (\(att.signum))"
+                                        : "Carved: \(form) (\(att.signum))"
+                                }()
+                                Text(carvedLabel)
+                                    .font(WurdaTypography.small.weight(.semibold))
+                                    .foregroundStyle(WurdaColor.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 let objectLabel = att.objectTypeEn ?? "Inscription"
                                 let place = AppFormatting.formatCompactAttestationPlace(signum: att.signum, rawFindPlace: att.findPlace)
                                 let dating = AppFormatting.formatDatingEn(att.dating)

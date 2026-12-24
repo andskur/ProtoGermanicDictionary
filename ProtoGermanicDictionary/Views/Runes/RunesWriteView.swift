@@ -1,0 +1,225 @@
+import SwiftUI
+import UIKit
+import Wurda
+import WurdaDesign
+import WurdaDesignUI
+
+public struct RunesWriteView: View {
+    @Bindable var appState: AppState
+
+    @State private var inputText = "hurną"
+    @State private var result: WriteResult?
+    @State private var attestations: [Attestation] = []
+    @State private var errorMessage: String?
+    @State private var copiedNotice = false
+    @State private var workTask: Task<Void, Never>?
+
+    public init(appState: AppState) {
+        self.appState = appState
+    }
+
+    private var trimmedInput: String {
+        inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: WurdaSpace.s4) {
+            VStack(alignment: .leading, spacing: WurdaSpace.s2) {
+                TextField("Proto-Germanic word or name", text: $inputText)
+                    .font(WurdaTypography.lemmaList)
+                    .foregroundStyle(WurdaColor.textPrimary)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .padding(.horizontal, WurdaSpace.s3)
+                    .frame(minHeight: WurdaLayout.minTouchTarget + 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
+                            .fill(WurdaColor.bgCard)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
+                            .stroke(WurdaColor.textPrimary, lineWidth: 1.5)
+                    )
+                    .accessibilityLabel("Proto-Germanic word or name")
+
+                Text("Type a Proto-Germanic word or name. English is not turned into runes.")
+                    .font(WurdaTypography.small)
+                    .foregroundStyle(WurdaColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(WurdaTypography.body)
+                    .foregroundStyle(WurdaColor.accent)
+            } else if let result {
+                RunePanel(
+                    runes: result.text,
+                    transliteration: result.transliteration,
+                    scriptName: "Elder Futhark",
+                    status: AppFormatting.attestationStatus(for: result.label)
+                )
+
+                HStack(spacing: WurdaSpace.s3) {
+                    Button {
+                        UIPasteboard.general.string = result.text
+                        copiedNotice = true
+                    } label: {
+                        Text(copiedNotice ? "Copied" : "Copy runes")
+                            .font(WurdaTypography.bodySemibold)
+                            .foregroundStyle(WurdaColor.onAccent)
+                            .padding(.horizontal, WurdaSpace.s4)
+                            .frame(minHeight: WurdaLayout.minTouchTarget)
+                            .background(
+                                RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
+                                    .fill(WurdaColor.accent)
+                            )
+                    }
+                    .buttonStyle(.plain)
+
+                    if let rendered = renderShareImage(result) {
+                        ShareLink(
+                            item: rendered,
+                            preview: SharePreview(result.transliteration, image: rendered)
+                        ) {
+                            Text("Share image")
+                                .font(WurdaTypography.bodySemibold)
+                                .foregroundStyle(WurdaColor.textPrimary)
+                                .padding(.horizontal, WurdaSpace.s4)
+                                .frame(minHeight: WurdaLayout.minTouchTarget)
+                                .background(
+                                    RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
+                                        .fill(WurdaColor.bgCard)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
+                                        .stroke(WurdaColor.border, lineWidth: 1)
+                                )
+                        }
+                    }
+                }
+
+                SectionCard(title: "Why these runes") {
+                    VStack(alignment: .leading, spacing: WurdaSpace.s2) {
+                        if !result.trace.isEmpty {
+                            ForEach(Array(result.trace.enumerated()), id: \.offset) { _, step in
+                                Text(AppFormatting.formatTraceLine(step))
+                                    .font(WurdaTypography.body)
+                                    .foregroundStyle(WurdaColor.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        } else {
+                            Text("Proto-Germanic in Elder Futhark, generated by the Wurda engine.")
+                                .font(WurdaTypography.body)
+                                .foregroundStyle(WurdaColor.textPrimary)
+                        }
+
+                        if !result.warnings.isEmpty {
+                            ForEach(Array(result.warnings.enumerated()), id: \.offset) { _, warning in
+                                Text(warning.message)
+                                    .font(WurdaTypography.small)
+                                    .foregroundStyle(WurdaColor.accent)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+
+                        Text("Proto-Germanic in Elder Futhark, a convention based on inscriptions of the 2nd to 5th century.")
+                            .font(WurdaTypography.small)
+                            .foregroundStyle(WurdaColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                if let first = attestations.first {
+                    NavigationLink(value: InscriptionRoute(idOrSignum: first.inscriptionId)) {
+                        SectionCard(title: "On a real object") {
+                            VStack(alignment: .leading, spacing: WurdaSpace.s2) {
+                                let label = first.kind == .compound ? "in \(first.matchedForm)" : first.tokenRaw
+                                Text("\(first.objectTypeEn ?? "Inscription") (\(first.signum)) spells this word \(label).")
+                                    .font(WurdaTypography.body)
+                                    .foregroundStyle(WurdaColor.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let runes = first.runes, !runes.isEmpty {
+                                    Text(runes)
+                                        .wurdaRunicFont(baseSize: WurdaFontMetrics.bodySize, relativeTo: .body)
+                                        .foregroundStyle(WurdaColor.textPrimary)
+                                }
+                                Text(AppFormatting.rundataCredit)
+                                    .font(WurdaTypography.small)
+                                    .foregroundStyle(WurdaColor.textMuted)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .onAppear { runWrite() }
+        .onChange(of: inputText) { _, _ in
+            copiedNotice = false
+            runWrite()
+        }
+    }
+
+    private func runWrite() {
+        workTask?.cancel()
+        let query = trimmedInput
+        guard !query.isEmpty else {
+            result = nil
+            attestations = []
+            errorMessage = nil
+            return
+        }
+        guard let engine = appState.engine else { return }
+
+        workTask = Task {
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled else { return }
+            do {
+                let writeRes = try await engine.write(WriteRequest(
+                    textOrId: query,
+                    pairing: "gem-pro.elder-futhark",
+                    separator: .space,
+                    direction: nil,
+                    maxAlternatives: 3,
+                    trace: true
+                ))
+                guard !Task.isCancelled else { return }
+                result = writeRes
+                errorMessage = nil
+
+                let attRes = try? await engine.attestations(query)
+                guard !Task.isCancelled else { return }
+                attestations = attRes?.attestations ?? []
+            } catch {
+                guard !Task.isCancelled else { return }
+                result = nil
+                attestations = []
+                errorMessage = "Could not turn this text into Elder Futhark runes. Enter a Proto-Germanic word or name."
+            }
+        }
+    }
+
+    @MainActor
+    private func renderShareImage(_ writeResult: WriteResult) -> Image? {
+        let card = VStack(alignment: .leading, spacing: 12) {
+            Text(writeResult.text)
+                .font(.custom(WurdaFonts.notoSansRunic.postScriptName, size: 42))
+                .foregroundStyle(Color(red: 0.96, green: 0.95, blue: 0.92))
+            Text(writeResult.transliteration)
+                .font(.custom(WurdaFonts.sourceSerifRegular.postScriptName, size: 22))
+                .foregroundStyle(Color(red: 0.78, green: 0.75, blue: 0.70))
+            Text("\(writeResult.label.kind.rawValue) \u{00B7} Elder Futhark")
+                .font(.custom(WurdaFonts.interSemiBold.postScriptName, size: 14))
+                .foregroundStyle(Color(red: 0.78, green: 0.75, blue: 0.70))
+        }
+        .padding(32)
+        .frame(width: 600, alignment: .leading)
+        .background(Color(red: 0.11, green: 0.10, blue: 0.09))
+
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = 2.0
+        guard let uiImage = renderer.uiImage else { return nil }
+        return Image(uiImage: uiImage)
+    }
+}

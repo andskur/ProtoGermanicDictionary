@@ -35,6 +35,10 @@
 		E10000000000000000000007 /* DescendantsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000007 /* DescendantsDetailView.swift */; };
 		E10000000000000000000008 /* InscriptionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000008 /* InscriptionDetailView.swift */; };
 		E30000000000000000000001 /* PartETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40000000000000000000001 /* PartETests.swift */; };
+		F10000000000000000000001 /* RunesWriteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001 /* RunesWriteView.swift */; };
+		F10000000000000000000002 /* RunesReadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* RunesReadView.swift */; };
+		F10000000000000000000003 /* NameBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000003 /* NameBuilderView.swift */; };
+		F30000000000000000000001 /* PartFTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000001 /* PartFTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -76,6 +80,10 @@
 		E20000000000000000000007 /* DescendantsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DescendantsDetailView.swift; path = ProtoGermanicDictionary/Views/Word/DescendantsDetailView.swift; sourceTree = SOURCE_ROOT; };
 		E20000000000000000000008 /* InscriptionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InscriptionDetailView.swift; path = ProtoGermanicDictionary/Views/Inscription/InscriptionDetailView.swift; sourceTree = SOURCE_ROOT; };
 		E40000000000000000000001 /* PartETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PartETests.swift; path = ProtoGermanicDictionaryTests/PartETests.swift; sourceTree = SOURCE_ROOT; };
+		F20000000000000000000001 /* RunesWriteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RunesWriteView.swift; path = ProtoGermanicDictionary/Views/Runes/RunesWriteView.swift; sourceTree = SOURCE_ROOT; };
+		F20000000000000000000002 /* RunesReadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RunesReadView.swift; path = ProtoGermanicDictionary/Views/Runes/RunesReadView.swift; sourceTree = SOURCE_ROOT; };
+		F20000000000000000000003 /* NameBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NameBuilderView.swift; path = ProtoGermanicDictionary/Views/Runes/NameBuilderView.swift; sourceTree = SOURCE_ROOT; };
+		F40000000000000000000001 /* PartFTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PartFTests.swift; path = ProtoGermanicDictionaryTests/PartFTests.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -102,6 +110,10 @@
 		AA0000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				F20000000000000000000001 /* RunesWriteView.swift */,
+				F20000000000000000000002 /* RunesReadView.swift */,
+				F20000000000000000000003 /* NameBuilderView.swift */,
+				F40000000000000000000001 /* PartFTests.swift */,
 				E20000000000000000000001 /* AppFormatting.swift */,
 				E20000000000000000000002 /* ParadigmGridBuilder.swift */,
 				E20000000000000000000003 /* FeaturedContent.swift */,
@@ -300,6 +312,9 @@
 				B20000000000000000000007 /* PackErrorView.swift in Sources */,
 				B20000000000000000000008 /* SearchTabView.swift in Sources */,
 				B20000000000000000000009 /* RunesTabView.swift in Sources */,
+				F10000000000000000000001 /* RunesWriteView.swift in Sources */,
+				F10000000000000000000002 /* RunesReadView.swift in Sources */,
+				F10000000000000000000003 /* NameBuilderView.swift in Sources */,
 				B2000000000000000000000A /* VerseTabView.swift in Sources */,
 				B2000000000000000000000B /* SavedTabView.swift in Sources */,
 				B2000000000000000000000C /* MoreTabView.swift in Sources */,
@@ -314,6 +329,7 @@
 				C20000000000000000000002 /* WordIndexTests.swift in Sources */,
 				C20000000000000000000003 /* EngineServiceTests.swift in Sources */,
 				E30000000000000000000001 /* PartETests.swift in Sources */,
+				F30000000000000000000001 /* PartFTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
