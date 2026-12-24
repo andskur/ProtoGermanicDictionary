@@ -39,6 +39,10 @@
 		F10000000000000000000002 /* RunesReadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* RunesReadView.swift */; };
 		F10000000000000000000003 /* NameBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000003 /* NameBuilderView.swift */; };
 		F30000000000000000000001 /* PartFTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000001 /* PartFTests.swift */; };
+		710000000000000000000001 /* SavedDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720000000000000000000001 /* SavedDataStore.swift */; };
+		710000000000000000000002 /* CompareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720000000000000000000002 /* CompareView.swift */; };
+		710000000000000000000003 /* DraftEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720000000000000000000003 /* DraftEditorView.swift */; };
+		730000000000000000000001 /* PartGTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 740000000000000000000001 /* PartGTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -84,6 +88,10 @@
 		F20000000000000000000002 /* RunesReadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RunesReadView.swift; path = ProtoGermanicDictionary/Views/Runes/RunesReadView.swift; sourceTree = SOURCE_ROOT; };
 		F20000000000000000000003 /* NameBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NameBuilderView.swift; path = ProtoGermanicDictionary/Views/Runes/NameBuilderView.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000001 /* PartFTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PartFTests.swift; path = ProtoGermanicDictionaryTests/PartFTests.swift; sourceTree = SOURCE_ROOT; };
+		720000000000000000000001 /* SavedDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SavedDataStore.swift; path = ProtoGermanicDictionary/Services/SavedDataStore.swift; sourceTree = SOURCE_ROOT; };
+		720000000000000000000002 /* CompareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CompareView.swift; path = ProtoGermanicDictionary/Views/Saved/CompareView.swift; sourceTree = SOURCE_ROOT; };
+		720000000000000000000003 /* DraftEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DraftEditorView.swift; path = ProtoGermanicDictionary/Views/Saved/DraftEditorView.swift; sourceTree = SOURCE_ROOT; };
+		740000000000000000000001 /* PartGTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PartGTests.swift; path = ProtoGermanicDictionaryTests/PartGTests.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -110,6 +118,10 @@
 		AA0000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				720000000000000000000001 /* SavedDataStore.swift */,
+				720000000000000000000002 /* CompareView.swift */,
+				720000000000000000000003 /* DraftEditorView.swift */,
+				740000000000000000000001 /* PartGTests.swift */,
 				F20000000000000000000001 /* RunesWriteView.swift */,
 				F20000000000000000000002 /* RunesReadView.swift */,
 				F20000000000000000000003 /* NameBuilderView.swift */,
@@ -317,6 +329,9 @@
 				F10000000000000000000003 /* NameBuilderView.swift in Sources */,
 				B2000000000000000000000A /* VerseTabView.swift in Sources */,
 				B2000000000000000000000B /* SavedTabView.swift in Sources */,
+				710000000000000000000001 /* SavedDataStore.swift in Sources */,
+				710000000000000000000002 /* CompareView.swift in Sources */,
+				710000000000000000000003 /* DraftEditorView.swift in Sources */,
 				B2000000000000000000000C /* MoreTabView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -330,6 +345,7 @@
 				C20000000000000000000003 /* EngineServiceTests.swift in Sources */,
 				E30000000000000000000001 /* PartETests.swift in Sources */,
 				F30000000000000000000001 /* PartFTests.swift in Sources */,
+				730000000000000000000001 /* PartGTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -16,28 +16,94 @@ public final class AppState {
     public private(set) var phase: LoadPhase = .loading
     public private(set) var engine: EngineService?
     public private(set) var wordIndex: WordIndex?
-    public var savedEntryIDs: Set<String> = []
+    public var savedWords: [SavedWordRecord] = []
+    public var drafts: [DraftRecord] = []
     public var lastDraftNotice: String?
 
     private var didRunStartup = false
 
-    public init() {}
+    public init() {
+        let loaded = SavedDataStore.load()
+        self.savedWords = loaded.savedWords
+        self.drafts = loaded.drafts
+    }
+
+    private func persistSavedData() {
+        SavedDataStore.save(SavedDataStore.PersistedState(savedWords: savedWords, drafts: drafts))
+    }
 
     public func isSaved(_ entryID: String) -> Bool {
-        savedEntryIDs.contains(entryID)
+        savedWords.contains { $0.entryId == entryID }
     }
 
     public func toggleSaved(_ entryID: String) {
-        if savedEntryIDs.contains(entryID) {
-            savedEntryIDs.remove(entryID)
+        if let idx = savedWords.firstIndex(where: { $0.entryId == entryID }) {
+            savedWords.remove(at: idx)
         } else {
-            savedEntryIDs.insert(entryID)
+            savedWords.append(SavedWordRecord(entryId: entryID))
         }
+        persistSavedData()
+    }
+
+    public func removeSaved(_ entryID: String) {
+        savedWords.removeAll { $0.entryId == entryID }
+        persistSavedData()
+    }
+
+    @discardableResult
+    public func createDraft(name: String = "New draft") -> DraftRecord {
+        let draft = DraftRecord(name: name)
+        drafts.insert(draft, at: 0)
+        persistSavedData()
+        return draft
+    }
+
+    public func updateDraft(_ draft: DraftRecord) {
+        var updated = draft
+        updated.updatedAt = SavedDataStore.isoNow()
+        if let idx = drafts.firstIndex(where: { $0.id == draft.id }) {
+            drafts[idx] = updated
+        } else {
+            drafts.insert(updated, at: 0)
+        }
+        persistSavedData()
+    }
+
+    public func removeDraft(_ draftID: String) {
+        drafts.removeAll { $0.id == draftID }
+        persistSavedData()
     }
 
     public func stageFormForDraft(entryID: String, lemma: String, form: String, slot: String?) {
+        var target = drafts.first ?? createDraft(name: "My draft")
+        target.items.append(.entry(
+            id: "item-\(UUID().uuidString.lowercased())",
+            entryId: entryID,
+            form: form,
+            slot: slot,
+            lineBreakAfter: false
+        ))
+        updateDraft(target)
         let slotText = slot.map { " (\($0))" } ?? ""
-        lastDraftNotice = "Added \(form)\(slotText) from \(lemma) for draft."
+        lastDraftNotice = "Added \(form)\(slotText) from \(lemma) to \u{201C}\(target.name.isEmpty ? "draft" : target.name)\u{201D}."
+    }
+
+    public func importJSONData(_ data: Data) -> ImportOutcome {
+        let outcome = SavedDataStore.parseAndMergeImport(
+            rawData: data,
+            currentWords: savedWords,
+            currentDrafts: drafts
+        )
+        if case .success(let nextWords, let nextDrafts, _) = outcome {
+            savedWords = nextWords
+            drafts = nextDrafts
+            persistSavedData()
+        }
+        return outcome
+    }
+
+    public func exportJSONData() throws -> Data {
+        try SavedDataStore.serializeExport(savedWords: savedWords, drafts: drafts)
     }
 
     /// Runs once on first launch: cleans up legacy v1.0 Core Data storage,
