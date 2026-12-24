@@ -78,9 +78,10 @@ public struct InscriptionDetailView: View {
             .foregroundStyle(WurdaColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
+        let cleanTranslit = AppFormatting.cleanRundataText(ins.transliteration)
         RunePanel(
-            runes: ins.runes ?? ins.transliteration,
-            transliteration: ins.transliteration,
+            runes: ins.runes ?? cleanTranslit,
+            transliteration: cleanTranslit,
             scriptName: "",
             status: .attested
         )
@@ -101,7 +102,7 @@ public struct InscriptionDetailView: View {
                         if let link = token.links.first {
                             NavigationLink(value: WordRoute(idOrLemma: link.entry)) {
                                 HStack(alignment: .firstTextBaseline) {
-                                    Text(token.raw)
+                                    Text(AppFormatting.cleanInscriptionToken(token))
                                         .font(WurdaTypography.body)
                                         .foregroundStyle(WurdaColor.textSecondary)
                                     Spacer(minLength: WurdaSpace.s2)

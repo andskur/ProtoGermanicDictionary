@@ -22,7 +22,11 @@ public struct RootTabView: View {
 
             RunesTabView(appState: appState)
                 .tabItem {
-                    Label(WurdaTab.runes.rawValue, systemImage: WurdaTab.runes.systemImage)
+                    Label {
+                        Text(WurdaTab.runes.rawValue)
+                    } icon: {
+                        Image("TabRunes")
+                    }
                 }
                 .tag(WurdaTab.runes)
 

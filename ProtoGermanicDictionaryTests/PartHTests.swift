@@ -89,4 +89,121 @@ final class PartHTests: XCTestCase {
         XCTAssertLessThan(packMs, 10_000)
         XCTAssertLessThan(p95Ms, 1_000)
     }
+
+    func testPrivacyManifestIsBundledAndValid() throws {
+        guard let url = Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy") else {
+            return XCTFail("PrivacyInfo.xcprivacy must be bundled in the app")
+        }
+        let data = try Data(contentsOf: url)
+        let raw = try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
+        guard let dict = raw as? [String: Any] else {
+            return XCTFail("PrivacyInfo.xcprivacy root must be a dictionary")
+        }
+        XCTAssertEqual(dict["NSPrivacyTracking"] as? Bool, false)
+        XCTAssertEqual((dict["NSPrivacyTrackingDomains"] as? [String]) ?? ["non-empty"], [])
+        XCTAssertEqual((dict["NSPrivacyCollectedDataTypes"] as? [[String: Any]])?.count, 0)
+
+        let apiTypes = (dict["NSPrivacyAccessedAPITypes"] as? [[String: Any]]) ?? []
+        var byCategory: [String: Set<String>] = [:]
+        for item in apiTypes {
+            if let cat = item["NSPrivacyAccessedAPIType"] as? String,
+               let reasons = item["NSPrivacyAccessedAPITypeReasons"] as? [String] {
+                byCategory[cat] = Set(reasons)
+            }
+        }
+        XCTAssertEqual(byCategory["NSPrivacyAccessedAPICategoryUserDefaults"], Set(["CA92.1"]))
+        XCTAssertEqual(byCategory["NSPrivacyAccessedAPICategoryFileTimestamp"], Set(["C617.1"]))
+    }
+
+    func testFormatRuneNotesIsPlainEnglish() async throws {
+        let service = try loadService()
+
+        let hurna = try await service.write(WriteRequest(
+            textOrId: "hurną",
+            pairing: "gem-pro.elder-futhark",
+            separator: .space,
+            direction: nil,
+            maxAlternatives: 0,
+            trace: true
+        ))
+        XCTAssertEqual(
+            AppFormatting.formatRuneNotes(from: hurna),
+            ["ą is written ᚨ, because nasal vowels are written like oral ones."]
+        )
+
+        let ek = try await service.write(WriteRequest(
+            textOrId: "ek",
+            pairing: "gem-pro.elder-futhark",
+            separator: .space,
+            direction: nil,
+            maxAlternatives: 0,
+            trace: true
+        ))
+        XCTAssertEqual(
+            AppFormatting.formatRuneNotes(from: ek),
+            ["Each sound has its usual rune."]
+        )
+
+        let words = ["handuz", "mannz", "tungǭ", "stainaz", "swestēr", "kwemaną", "dagaz", "þankijaną"]
+        for word in words {
+            let res = try await service.write(WriteRequest(
+                textOrId: word,
+                pairing: "gem-pro.elder-futhark",
+                separator: .space,
+                direction: nil,
+                maxAlternatives: 0,
+                trace: true
+            ))
+            let notes = AppFormatting.formatRuneNotes(from: res)
+            XCTAssertFalse(notes.isEmpty, "Expected at least one note for \(word)")
+            for note in notes {
+                XCTAssertFalse(note.contains("elder."), "Engine code leaked in \(word): \(note)")
+                XCTAssertFalse(note.contains("->"), "Arrow leaked in \(word): \(note)")
+                XCTAssertFalse(note.contains(":nasal"), "Feature tag leaked in \(word): \(note)")
+                XCTAssertFalse(note.contains(":long"), "Feature tag leaked in \(word): \(note)")
+                XCTAssertFalse(note.contains("matched as"), "Matcher note leaked in \(word): \(note)")
+            }
+        }
+    }
+
+    func testRundataCleaningAcrossAll278Inscriptions() async throws {
+        let service = try loadService()
+        let forbidden: Set<Character> = Set("()[]<>^|¶{}°¬÷·:×¤'+§")
+
+        // Specific regressions
+        let dr12 = try await service.inscription("DR 12")
+        XCTAssertEqual(AppFormatting.cleanRundataText(dr12.transliteration), "ek hlewagastiz holtijaz horna tawido")
+        let ekToken = try XCTUnwrap(dr12.tokens.first { !$0.links.isEmpty && $0.raw.contains("ek") })
+        XCTAssertEqual(AppFormatting.cleanInscriptionToken(ekToken), "ek")
+
+        let hurnaAtts = try await service.attestations("hurną").attestations
+        let kj50 = try XCTUnwrap(hurnaAtts.first { $0.signum == "N KJ50" })
+        XCTAssertEqual(AppFormatting.cleanAttestationForm(kj50), "horna")
+
+        // Exhaustive check across all 278 inscriptions
+        let list = try await service.inscriptions().inscriptions
+        XCTAssertEqual(list.count, 278)
+
+        for summary in list {
+            let detail = try await service.inscription(summary.id)
+            let cleaned = AppFormatting.cleanRundataText(detail.transliteration)
+            XCTAssertFalse(cleaned.isEmpty, "Cleaned transliteration unexpectedly empty for \(detail.signum)")
+            for ch in cleaned {
+                XCTAssertFalse(forbidden.contains(ch), "Forbidden editorial mark '\(ch)' remained in \(detail.signum): \(cleaned)")
+            }
+
+            let rawWithoutSections = detail.transliteration.replacingOccurrences(of: #"§[A-Z]+"#, with: "", options: .regularExpression)
+            let rawLetters = rawWithoutSections.unicodeScalars.filter { CharacterSet.letters.contains($0) }.map { $0 }
+            let cleanLetters = cleaned.unicodeScalars.filter { CharacterSet.letters.contains($0) }.map { $0 }
+            XCTAssertEqual(cleanLetters, rawLetters, "Letter sequence changed for \(detail.signum)")
+
+            for token in detail.tokens where !token.links.isEmpty {
+                let cleanTok = AppFormatting.cleanInscriptionToken(token)
+                XCTAssertFalse(cleanTok.isEmpty, "Empty cleaned linked token for \(detail.signum)")
+                for ch in cleanTok {
+                    XCTAssertFalse(forbidden.contains(ch), "Forbidden editorial mark '\(ch)' remained in token '\(cleanTok)' on \(detail.signum)")
+                }
+            }
+        }
+    }
 }

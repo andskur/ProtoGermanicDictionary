@@ -49,6 +49,7 @@
 		810000000000000000000004 /* DataLicencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820000000000000000000004 /* DataLicencesView.swift */; };
 		830000000000000000000001 /* PartHTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 840000000000000000000001 /* PartHTests.swift */; };
 		980000000000000000000001 /* AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990000000000000000000001 /* AppUITests.swift */; };
+		A10000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -112,6 +113,7 @@
 		840000000000000000000001 /* PartHTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PartHTests.swift; path = ProtoGermanicDictionaryTests/PartHTests.swift; sourceTree = SOURCE_ROOT; };
 		920000000000000000000001 /* ProtoGermanicDictionaryUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ProtoGermanicDictionaryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		990000000000000000000001 /* AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUITests.swift; sourceTree = "<group>"; };
+		A20000000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -191,6 +193,7 @@
 				B1000000000000000000000C /* MoreTabView.swift */,
 				B00000000000000000000001 /* Assets.xcassets */,
 				B00000000000000000000003 /* Info.plist */,
+				A20000000000000000000001 /* PrivacyInfo.xcprivacy */,
 			);
 			path = ProtoGermanicDictionary;
 			sourceTree = "<group>";
@@ -337,6 +340,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B00000000000000000000002 /* Assets.xcassets in Resources */,
+				A10000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -339,12 +339,129 @@ public enum AppFormatting {
         }
     }
 
-    /// Formats a word-level explanation for `WriteResult.trace` steps verbatim
-    /// from the engine without inventing rules in Swift.
-    public static func formatTraceLine(_ step: TraceStep) -> String {
-        if let note = step.note, !note.isEmpty {
-            return "\(step.before) -> \(step.after): \(note)"
+    /// Formats plain-English rune notes directly from the engine's `trace` and
+    /// `glyphs` output, omitting segmentation and plain letter-table steps and
+    /// never inventing linguistic rules in Swift.
+    public static func formatRuneNotes(from writeResult: WriteResult) -> [String] {
+        let origText = writeResult.trace.first { $0.stage == "segment" }?.before ?? ""
+        let laterRuleSpans: [Span] = writeResult.trace
+            .filter { $0.stage != "segment" && $0.stage != "phonology" && $0.stage != "separator" && !$0.rule.hasSuffix(".letters") }
+            .map(\.span)
+
+        var notes: [String] = []
+        var seen = Set<String>()
+
+        for step in writeResult.trace {
+            if step.stage == "segment" || step.stage == "separator" || step.rule.hasSuffix(".letters") {
+                continue
+            }
+            if step.stage == "phonology" && laterRuleSpans.contains(where: { spansOverlap($0, step.span) }) {
+                continue
+            }
+
+            let rawNote = (step.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !rawNote.isEmpty else { continue }
+
+            let cleanedNote = rawNote
+                .replacingOccurrences(of: #"\s*\(matched as [^)]*\)"#, with: "", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .trimmingCharacters(in: CharacterSet(charactersIn: "."))
+            guard !cleanedNote.isEmpty else { continue }
+
+            let inputSlice = sliceUTF8(origText, span: step.span) ?? step.before
+            let runes = writeResult.glyphs
+                .filter { spansOverlap($0.inputSpan, step.span) }
+                .compactMap(\.char)
+                .joined()
+
+            let sentence: String
+            if step.after.isEmpty {
+                sentence = "\(inputSlice) is left out, because \(lowercaseLeadingWordIfCommon(cleanedNote))."
+            } else if !runes.isEmpty && cleanedNote.lowercased().hasPrefix("\(inputSlice.lowercased()) is written \(runes.lowercased())") {
+                sentence = "\(cleanedNote)."
+            } else if !runes.isEmpty {
+                sentence = "\(inputSlice) is written \(runes), because \(lowercaseLeadingWordIfCommon(cleanedNote))."
+            } else {
+                sentence = "\(cleanedNote)."
+            }
+
+            if seen.insert(sentence).inserted {
+                notes.append(sentence)
+            }
         }
-        return "\(step.before) -> \(step.after) (\(step.rule))"
+
+        if notes.isEmpty {
+            return ["Each sound has its usual rune."]
+        }
+        return notes
+    }
+
+    private static func spansOverlap(_ a: Span, _ b: Span) -> Bool {
+        a.start < b.end && a.end > b.start
+    }
+
+    private static func sliceUTF8(_ text: String, span: Span) -> String? {
+        guard span.start >= 0, span.end >= span.start else { return nil }
+        let bytes = Array(text.utf8)
+        guard span.end <= bytes.count else { return nil }
+        let slice = String(decoding: bytes[span.start..<span.end], as: UTF8.self)
+        return slice.isEmpty ? nil : slice
+    }
+
+    private static func lowercaseLeadingWordIfCommon(_ note: String) -> String {
+        guard let first = note.first, first.isUppercase else { return note }
+        let firstWord = note.prefix { $0.isLetter || $0 == "-" }
+        let keepCaseWords: Set<String> = ["Proto-Germanic", "Northwest", "Elder", "Younger", "Gothic", "Norse", "PGmc"]
+        if keepCaseWords.contains(String(firstWord)) {
+            return note
+        }
+        return first.lowercased() + note.dropFirst()
+    }
+
+    // MARK: - Rundata editorial mark cleanup
+
+    private static let rundataStripMarks: Set<Character> = Set("()[]<>^|¶{}°¬")
+    private static let rundataSeparators: Set<Character> = Set("·:×¤'+÷")
+
+    /// Strips only documented Rundata 3.1 editorial marks and dividers while
+    /// leaving every letter, lacuna marker, uncertainty marker, and slash intact.
+    public static func cleanRundataText(_ raw: String) -> String {
+        let withoutSections = raw.replacingOccurrences(of: #"§[A-Z]+"#, with: " ", options: .regularExpression)
+        var out = String()
+        out.reserveCapacity(withoutSections.count)
+        for ch in withoutSections {
+            if rundataStripMarks.contains(ch) {
+                continue
+            }
+            if rundataSeparators.contains(ch) {
+                out.append(" ")
+            } else {
+                out.append(ch)
+            }
+        }
+        return out
+            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Returns the clean carved form for an attestation, preferring the pack's
+    /// normalised token when available.
+    public static func cleanAttestationForm(_ att: Attestation) -> String {
+        if att.kind == .compound {
+            return cleanRundataText(att.matchedForm)
+        }
+        if let norm = att.tokenNormalised, !norm.isEmpty {
+            return norm
+        }
+        return cleanRundataText(att.tokenRaw)
+    }
+
+    /// Returns the clean token form for an inscription word list row,
+    /// preferring the pack's normalised value when available.
+    public static func cleanInscriptionToken(_ token: InscriptionTokenInfo) -> String {
+        if let norm = token.normalised, !norm.isEmpty {
+            return norm
+        }
+        return cleanRundataText(token.raw)
     }
 }
