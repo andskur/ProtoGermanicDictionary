@@ -16,20 +16,41 @@ public final class AppState {
     public private(set) var wordIndex: WordIndex?
     public var savedWords: [SavedWordRecord] = []
     public var drafts: [DraftRecord] = []
+    public private(set) var savedWordsSyncState: SavedWordsSyncState = SavedWordsSyncState()
     public var lastDraftNotice: String?
+    public var onSavedWordsSyncStateChanged: (@MainActor (SavedWordsSyncState) -> Void)?
 
     private var didRunStartup = false
     private let onBeforeFirstLoad: (@MainActor () -> Void)?
+    private let savedDataURL: URL?
+    private let syncStateURL: URL?
 
-    public init(onBeforeFirstLoad: (@MainActor () -> Void)? = nil) {
+    public init(
+        onBeforeFirstLoad: (@MainActor () -> Void)? = nil,
+        savedDataURL: URL? = SavedDataStore.defaultFileURL(),
+        syncStateURL: URL? = SavedWordsSyncStore.defaultFileURL()
+    ) {
         self.onBeforeFirstLoad = onBeforeFirstLoad
-        let loaded = SavedDataStore.load()
+        self.savedDataURL = savedDataURL
+        self.syncStateURL = syncStateURL
+        let loaded = SavedDataStore.load(from: savedDataURL)
         self.savedWords = loaded.savedWords
         self.drafts = loaded.drafts
+        let loadedSync = SavedWordsSyncStore.load(from: syncStateURL)
+        let reconciled = SavedWordsSyncEngine.reconcileLocal(savedWords: loaded.savedWords, syncState: loadedSync)
+        self.savedWordsSyncState = reconciled
+        if reconciled != loadedSync {
+            SavedWordsSyncStore.save(reconciled, to: syncStateURL)
+        }
     }
 
     private func persistSavedData() {
-        SavedDataStore.save(SavedDataStore.PersistedState(savedWords: savedWords, drafts: drafts))
+        SavedDataStore.save(SavedDataStore.PersistedState(savedWords: savedWords, drafts: drafts), to: savedDataURL)
+    }
+
+    private func persistSyncState() {
+        SavedWordsSyncStore.save(savedWordsSyncState, to: syncStateURL)
+        onSavedWordsSyncStateChanged?(savedWordsSyncState)
     }
 
     public func isSaved(_ entryID: String) -> Bool {
@@ -39,15 +60,43 @@ public final class AppState {
     public func toggleSaved(_ entryID: String) {
         if let idx = savedWords.firstIndex(where: { $0.entryId == entryID }) {
             savedWords.remove(at: idx)
+            SavedWordsSyncEngine.recordRemove(entryId: entryID, in: &savedWordsSyncState)
         } else {
-            savedWords.append(SavedWordRecord(entryId: entryID))
+            let record = SavedWordRecord(entryId: entryID)
+            savedWords.append(record)
+            SavedWordsSyncEngine.recordSave(entryId: entryID, savedAt: record.savedAt, in: &savedWordsSyncState)
         }
         persistSavedData()
+        persistSyncState()
     }
 
     public func removeSaved(_ entryID: String) {
+        let hadWord = savedWords.contains { $0.entryId == entryID }
         savedWords.removeAll { $0.entryId == entryID }
-        persistSavedData()
+        if hadWord || savedWordsSyncState.entries[entryID]?.state == .saved {
+            SavedWordsSyncEngine.recordRemove(entryId: entryID, in: &savedWordsSyncState)
+            persistSavedData()
+            persistSyncState()
+        }
+    }
+
+    /// Merges a remote saved-words sync snapshot using Last-Write-Wins + tombstones.
+    /// Drafts are never modified. Returns the resulting merged sync state.
+    @discardableResult
+    public func applyRemoteSavedWordsSync(_ remote: SavedWordsSyncState) -> SavedWordsSyncState {
+        let merged = SavedWordsSyncEngine.merge(local: savedWordsSyncState, remote: remote)
+        let nextWords = SavedWordsSyncEngine.materializeSavedWords(from: merged, existingOrder: savedWords)
+        let syncChanged = (merged != savedWordsSyncState)
+        let wordsChanged = (nextWords != savedWords)
+        if syncChanged {
+            savedWordsSyncState = merged
+            SavedWordsSyncStore.save(merged, to: syncStateURL)
+        }
+        if wordsChanged {
+            savedWords = nextWords
+            persistSavedData()
+        }
+        return merged
     }
 
     @discardableResult
@@ -95,9 +144,18 @@ public final class AppState {
             currentDrafts: drafts
         )
         if case .success(let nextWords, let nextDrafts, _) = outcome {
+            let previousIDs = Set(savedWords.map(\.entryId))
             savedWords = nextWords
             drafts = nextDrafts
+            var syncChanged = false
+            for word in nextWords where !previousIDs.contains(word.entryId) {
+                SavedWordsSyncEngine.recordSave(entryId: word.entryId, savedAt: word.savedAt, in: &savedWordsSyncState)
+                syncChanged = true
+            }
             persistSavedData()
+            if syncChanged {
+                persistSyncState()
+            }
         }
         return outcome
     }
