@@ -1,0 +1,177 @@
+import AppKit
+import Foundation
+import XCTest
+@testable import ProtoGermanicDictionaryMac
+
+final class MacWordsAndNavigationTests: XCTestCase {
+    func testMacNavigationHistoryBackForwardAndDeduplication() {
+        var history = MacNavigationHistory()
+        XCTAssertFalse(history.canGoBack)
+        XCTAssertFalse(history.canGoForward)
+
+        history.seedIfEmpty(.word("gem-pro/hurna-1"))
+        XCTAssertEqual(history.current, .word("gem-pro/hurna-1"))
+        XCTAssertFalse(history.canGoBack)
+
+        // Duplicate open does not add to back stack.
+        history.open(.word("gem-pro/hurna-1"))
+        XCTAssertFalse(history.canGoBack)
+
+        history.open(.inscription("dr-12"))
+        history.open(.word("gem-pro/hrabnaz-1"))
+        XCTAssertTrue(history.canGoBack)
+        XCTAssertFalse(history.canGoForward)
+
+        XCTAssertEqual(history.goBack(), .inscription("dr-12"))
+        XCTAssertTrue(history.canGoForward)
+        XCTAssertEqual(history.goBack(), .word("gem-pro/hurna-1"))
+        XCTAssertFalse(history.canGoBack)
+
+        XCTAssertEqual(history.goForward(), .inscription("dr-12"))
+        // Opening a new destination clears forward stack.
+        history.open(.word("gem-pro/wulfaz-1"))
+        XCTAssertFalse(history.canGoForward)
+        XCTAssertEqual(history.current, .word("gem-pro/wulfaz-1"))
+    }
+
+    func testMacSidebarSectionsHaveNineItemsWithShortcuts1Through9() {
+        let groups = MacSidebarGroup.allCases
+        XCTAssertEqual(groups.map(\.rawValue), ["Dictionary", "Tools", "Library"])
+        XCTAssertEqual(MacSidebarSection.allCases.count, 9)
+        XCTAssertEqual(
+            MacSidebarSection.allCases.map(\.shortcutCharacter),
+            ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+        )
+        XCTAssertEqual(
+            MacSidebarGroup.dictionary.sections.map(\.title),
+            ["Words", "Word of the day", "Carved in runes"]
+        )
+        XCTAssertEqual(
+            MacSidebarGroup.tools.sections.map(\.title),
+            ["Runes", "Names", "Verse"]
+        )
+        XCTAssertEqual(
+            MacSidebarGroup.library.sections.map(\.title),
+            ["Saved words", "Compare", "Drafts"]
+        )
+    }
+
+    @MainActor
+    func testMacAppModelPersistsSectionAndSidebarVisibility() {
+        let suiteName = "wurda-mac-model-test-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let model = MacAppModel(defaults: defaults)
+        XCTAssertEqual(model.selectedSection, .words)
+        XCTAssertEqual(model.columnVisibility, .all)
+
+        model.selectSection(.carvedInRunes)
+        model.columnVisibility = .detailOnly
+
+        let reloaded = MacAppModel(defaults: defaults)
+        XCTAssertEqual(reloaded.selectedSection, .carvedInRunes)
+        XCTAssertEqual(reloaded.columnVisibility, .detailOnly)
+    }
+
+    @MainActor
+    func testMacCopyRunesCopiesElderFutharkWithDiacriticsIntact() {
+        let pbName = NSPasteboard.Name("wurda-test-\(UUID().uuidString)")
+        let pb = NSPasteboard(name: pbName)
+        defer { pb.releaseGlobally() }
+
+        let sample = "\u{16BA}\u{16A2}\u{16B1}\u{16BE}\u{16A8} \u{00B7} hurn\u{0105} \u{00B7} \u{00FE}eubaz"
+        MacClipboard.copy(sample, to: pb)
+        XCTAssertEqual(pb.string(forType: .string), sample)
+    }
+
+    func testMacCarvedInRunesLoadsFeaturedAndAll278Inscriptions() async throws {
+        let service = try EngineService.loadFromBundle()
+        let bundle = await service.startupBundle()
+        let byID = Dictionary(uniqueKeysWithValues: bundle.wordIndex.entries.map { ($0.id, $0) })
+
+        for featured in FeaturedContent.carvedInRunes {
+            XCTAssertNotNil(byID[featured.entryId], "Missing featured entry \(featured.entryId)")
+        }
+
+        let result = try await service.inscriptions()
+        XCTAssertEqual(result.inscriptions.count, 278)
+        XCTAssertTrue(result.inscriptions.contains { $0.signum == "DR 12" })
+    }
+
+    @MainActor
+    func testMacWordsTableDeterministicLetterJumpsAcrossAll5764WordsAfterFastScrollAndFilter() async throws {
+        let service = try EngineService.loadFromBundle()
+        let bundle = await service.startupBundle()
+        let sections = WordIndexBrowsing.sections(from: bundle.wordIndex.entries, filter: .all)
+        XCTAssertEqual(bundle.wordIndex.count, 5764)
+
+        let controller = MacWordsTableController(
+            onVisibleLetterChange: { _ in },
+            onSelectEntry: { _ in }
+        )
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 320, height: 700),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        controller.scrollView.frame = NSRect(x: 0, y: 0, width: 320, height: 700)
+        window.contentView = controller.scrollView
+
+        controller.updateData(sections: sections, filterKey: WordIndexBrowsing.KindFilter.all.rawValue)
+        controller.tableView.layoutSubtreeIfNeeded()
+
+        // Simulate fast scroll to bottom.
+        let maxY = max(0, controller.tableView.bounds.height - controller.scrollView.contentView.bounds.height)
+        controller.scrollView.contentView.scroll(to: NSPoint(x: 0, y: maxY))
+        controller.scrollView.reflectScrolledClipView(controller.scrollView.contentView)
+        controller.tableView.layoutSubtreeIfNeeded()
+
+        // Jump to every letter forward and backward.
+        let letters = sections.map(\.letter)
+        for letter in letters + letters.reversed() {
+            controller.jumpToLetter(letter)
+            guard let headerRow = controller.headerRowByLetter[letter] else {
+                XCTFail("Missing header row for \(letter)")
+                continue
+            }
+            let headerRect = controller.tableView.rect(ofRow: headerRow)
+            let clipY = controller.scrollView.contentView.bounds.minY
+            let maxScrollY = max(0, controller.tableView.bounds.height - controller.scrollView.contentView.bounds.height)
+            let expectedY = min(max(0, headerRect.minY), maxScrollY)
+            XCTAssertLessThanOrEqual(
+                abs(clipY - expectedY),
+                2.0,
+                "Letter \(letter) header drifted: clipY=\(clipY) expected=\(expectedY)"
+            )
+        }
+
+        // Apply Verbs filter and jump to thorn, w, and a.
+        let verbSections = WordIndexBrowsing.sections(from: bundle.wordIndex.entries, filter: .verb)
+        controller.updateData(sections: verbSections, filterKey: WordIndexBrowsing.KindFilter.verb.rawValue)
+        controller.tableView.layoutSubtreeIfNeeded()
+
+        for letter in ["\u{00FE}", "w", "a"] {
+            if let headerRow = controller.headerRowByLetter[letter] {
+                controller.jumpToLetter(letter)
+                let headerRect = controller.tableView.rect(ofRow: headerRow)
+                let clipY = controller.scrollView.contentView.bounds.minY
+                let maxScrollY = max(0, controller.tableView.bounds.height - controller.scrollView.contentView.bounds.height)
+                let expectedY = min(max(0, headerRect.minY), maxScrollY)
+                XCTAssertLessThanOrEqual(
+                    abs(clipY - expectedY),
+                    2.0,
+                    "Filtered verb letter \(letter) drifted: clipY=\(clipY) expected=\(expectedY)"
+                )
+            }
+        }
+
+        // Selecting a row must never move the list.
+        controller.jumpToLetter("h")
+        let beforeY = controller.scrollView.contentView.bounds.minY
+        controller.updateSelection(selectedEntryID: "gem-pro/hurna-1", keyboardFocusedEntryID: "gem-pro/hurna-1")
+        let afterY = controller.scrollView.contentView.bounds.minY
+        XCTAssertLessThanOrEqual(abs(afterY - beforeY), 0.5, "Selecting a word must not scroll the list")
+    }
+}

@@ -4,13 +4,14 @@ import WurdaDesign
 @main
 struct ProtoGermanicDictionaryMacApp: App {
     @State private var appState = AppState()
+    @State private var macModel = MacAppModel()
 
     init() {
         WurdaFonts.registerAll()
     }
 
     var body: some Scene {
-        WindowGroup(AppConfig.current.appDisplayName) {
+        Window(AppConfig.current.appDisplayName, id: "main") {
             Group {
                 switch appState.phase {
                 case .loading:
@@ -25,7 +26,7 @@ struct ProtoGermanicDictionaryMacApp: App {
                     .background(WurdaColor.bgPage)
 
                 case .ready(let metadata):
-                    MacFoundationView(appState: appState, metadata: metadata)
+                    MacMainWindowView(appState: appState, macModel: macModel, metadata: metadata)
 
                 case .failed(let error):
                     PackErrorView(error: error) {
@@ -35,61 +36,57 @@ struct ProtoGermanicDictionaryMacApp: App {
                     }
                 }
             }
-            .frame(minWidth: 640, minHeight: 420)
             .task {
                 await appState.startIfNeeded()
             }
         }
-    }
-}
-
-private struct MacFoundationView: View {
-    let appState: AppState
-    let metadata: LoadedPackMetadata
-
-    var body: some View {
-        let wotd = appState.wordIndex.flatMap { FeaturedContent.pickWordOfTheDay(from: $0) }
-        ScrollView {
-            VStack(alignment: .leading, spacing: WurdaSpace.s4) {
-                Text(AppConfig.current.appDisplayName)
-                    .font(WurdaTypography.title)
-                    .foregroundStyle(WurdaColor.textPrimary)
-
-                Text("Lexicon \(metadata.lexiconVersion) (\(AppFormatting.formatCount(metadata.entryCount)) words) \u{00B7} Inscriptions \(metadata.inscriptionsVersion) (\(AppFormatting.formatCount(metadata.inscriptionCount)))")
-                    .font(WurdaTypography.small)
-                    .foregroundStyle(WurdaColor.textSecondary)
-
-                if let wotd {
-                    VStack(alignment: .leading, spacing: WurdaSpace.s2) {
-                        Text("Word of the day")
-                            .font(WurdaTypography.sectionHeading)
-                            .foregroundStyle(WurdaColor.textMuted)
-                        Text(wotd.lemma)
-                            .font(WurdaTypography.headwordCompact)
-                            .foregroundStyle(WurdaColor.textPrimary)
-                        if !wotd.gloss.isEmpty {
-                            Text(wotd.gloss)
-                                .font(WurdaTypography.body)
-                                .foregroundStyle(WurdaColor.textSecondary)
-                        }
-                    }
-                    .padding(WurdaSpace.s5)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(WurdaColor.bgCard)
-                    .clipShape(RoundedRectangle(cornerRadius: WurdaRadius.card))
+        .defaultSize(width: 1320, height: 840)
+        .commands {
+            CommandGroup(replacing: .saveItem) {
+                Button(
+                    macModel.activeWordDetail.map { appState.isSaved($0.id) ? "Remove Saved Word" : "Save Word" } ?? "Save Word"
+                ) {
+                    macModel.toggleSaveCurrentWord(in: appState)
                 }
-
-                VStack(alignment: .leading, spacing: WurdaSpace.s1) {
-                    Text(AppConfig.current.wiktionaryCreditShort)
-                    Text(AppConfig.current.inscriptionsCredit)
-                }
-                .font(WurdaTypography.small)
-                .foregroundStyle(WurdaColor.textMuted)
+                .keyboardShortcut("s", modifiers: .command)
+                .disabled(!macModel.isViewingWord)
             }
-            .padding(WurdaSpace.s6)
-            .frame(maxWidth: 680, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .center)
+
+            CommandGroup(after: .textEditing) {
+                Button("Find Words") {
+                    macModel.triggerFind()
+                }
+                .keyboardShortcut("f", modifiers: .command)
+
+                Button("Copy Runes") {
+                    macModel.copyCurrentRunes()
+                }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .disabled(macModel.currentRunesText == nil)
+            }
+
+            CommandMenu("Go") {
+                Button("Back") {
+                    macModel.goBack()
+                }
+                .keyboardShortcut("[", modifiers: .command)
+                .disabled(!macModel.canGoBack)
+
+                Button("Forward") {
+                    macModel.goForward()
+                }
+                .keyboardShortcut("]", modifiers: .command)
+                .disabled(!macModel.canGoForward)
+
+                Divider()
+
+                ForEach(MacSidebarSection.allCases) { section in
+                    Button(section.title) {
+                        macModel.selectSection(section)
+                    }
+                    .keyboardShortcut(KeyEquivalent(section.shortcutCharacter), modifiers: .command)
+                }
+            }
         }
-        .background(WurdaColor.bgPage)
     }
 }
