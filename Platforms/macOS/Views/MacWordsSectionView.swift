@@ -7,14 +7,12 @@ public struct MacWordsSectionView: View {
     @Bindable var appState: AppState
     @Bindable var macModel: MacAppModel
 
-    @State private var query = ""
     @State private var searchHits: [SearchHit] = []
     @State private var isSearching = false
     @State private var searchError: String?
     @State private var searchTask: Task<Void, Never>?
     @FocusState private var isSearchFocused: Bool
 
-    @State private var selectedFilter: WordIndexBrowsing.KindFilter = .all
     @State private var cachedSections: [WordIndexBrowsing.LetterSection] = []
     @State private var activeLetter: String = "a"
     @State private var jumpRequest: MacWordsJumpRequest?
@@ -28,8 +26,18 @@ public struct MacWordsSectionView: View {
         self.macModel = macModel
     }
 
+    private var query: String {
+        get { macModel.wordsQuery }
+        nonmutating set { macModel.wordsQuery = newValue }
+    }
+
+    private var selectedFilter: WordIndexBrowsing.KindFilter {
+        get { macModel.wordsFilter }
+        nonmutating set { macModel.wordsFilter = newValue }
+    }
+
     private var trimmedQuery: String {
-        query.trimmingCharacters(in: .whitespacesAndNewlines)
+        macModel.wordsQuery.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var primaryHits: [SearchHit] {
@@ -79,18 +87,26 @@ public struct MacWordsSectionView: View {
             if let fallback = defaultWordOfTheDayID {
                 macModel.wordsHistory.seedIfEmpty(.word(fallback))
             }
+            if !trimmedQuery.isEmpty && searchHits.isEmpty {
+                triggerSearch(immediate: true)
+            }
+            if macModel.pendingFocusSearch {
+                macModel.pendingFocusSearch = false
+                isSearchFocused = true
+            }
         }
-        .onChange(of: selectedFilter) { _, _ in
+        .onChange(of: macModel.wordsFilter) { _, _ in
             rebuildSectionsIfNeeded(force: true)
         }
         .onChange(of: appState.wordIndex?.count) { _, _ in
             rebuildSectionsIfNeeded(force: true)
         }
-        .onChange(of: query) { _, _ in
+        .onChange(of: macModel.wordsQuery) { _, _ in
             keyboardFocusedEntryID = nil
             triggerSearch()
         }
         .onChange(of: macModel.focusSearchNonce) { _, _ in
+            macModel.pendingFocusSearch = false
             isSearchFocused = true
         }
     }
@@ -99,7 +115,7 @@ public struct MacWordsSectionView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: WurdaSpace.s2) {
                 FocusableSearchField(
-                    text: $query,
+                    text: $macModel.wordsQuery,
                     prompt: "Search words",
                     isFocused: $isSearchFocused,
                     shortcutHint: "\u{2318}F",
@@ -115,7 +131,7 @@ public struct MacWordsSectionView: View {
 
                 if trimmedQuery.isEmpty {
                     HStack(spacing: WurdaSpace.s2) {
-                        Picker("Kind", selection: $selectedFilter) {
+                        Picker("Kind", selection: $macModel.wordsFilter) {
                             ForEach(WordIndexBrowsing.KindFilter.allCases) { filter in
                                 Text(filter.rawValue).tag(filter)
                             }
