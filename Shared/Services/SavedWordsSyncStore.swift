@@ -136,6 +136,26 @@ public enum SavedWordsSyncEngine {
         )
     }
 
+    public static let defaultTombstoneRetentionDays: Int = 180
+    public static let defaultPruneThreshold: Int = 400
+
+    /// Prunes old `.removed` tombstones only when total removed entries exceed `minTombstoneCount`.
+    /// Never removes `.saved` entries.
+    public static func pruneTombstones(
+        in state: SavedWordsSyncState,
+        olderThanDays days: Int = defaultTombstoneRetentionDays,
+        nowMs: Int64 = currentTimeMs(),
+        minTombstoneCount: Int = defaultPruneThreshold
+    ) -> SavedWordsSyncState {
+        let removedCount = state.entries.values.reduce(0) { $0 + ($1.state == .removed ? 1 : 0) }
+        guard removedCount > minTombstoneCount else { return state }
+        let cutoffMs = nowMs - Int64(days) * 86_400_000
+        let kept = state.entries.filter { _, entry in
+            entry.state == .saved || entry.updatedAtMs >= cutoffMs
+        }
+        return SavedWordsSyncState(version: SavedWordsSyncState.currentVersion, entries: kept)
+    }
+
     public static func recordRemove(
         entryId: String,
         in state: inout SavedWordsSyncState,
@@ -150,6 +170,7 @@ public enum SavedWordsSyncEngine {
             updatedAtMs: nextTs,
             savedAt: nil
         )
+        state = pruneTombstones(in: state, nowMs: nowMs)
     }
 
     /// Commutative, associative, idempotent merge of local and remote sync states.
@@ -187,7 +208,9 @@ public enum SavedWordsSyncEngine {
                 break
             }
         }
-        return SavedWordsSyncState(version: SavedWordsSyncState.currentVersion, entries: mergedEntries)
+        return pruneTombstones(
+            in: SavedWordsSyncState(version: SavedWordsSyncState.currentVersion, entries: mergedEntries)
+        )
     }
 
     /// Builds the ordered `SavedWordRecord` list from the merged sync state.

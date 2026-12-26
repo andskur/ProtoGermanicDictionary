@@ -1,11 +1,16 @@
-Version 2.0 rebuilds Proto-Germanic Dictionary completely offline with signed data packs powered by the Wurda engine.
+Version 2.1 brings Proto-Germanic Dictionary to iPad split view, native Mac, and standalone Apple Watch.
 
-- 5,764 Proto-Germanic words with meanings, inflection tables, etymologies, and Wiktionary links.
-- Clear labels: attested or reconstructed words, and reconstructed forms and rune spellings.
-- Interactive descendants tree with full language names and Latin spellings beside runes, Gothic, and other non-Latin scripts.
-- 278 early runic inscriptions from Rundata (ODbL) linked to dictionary words.
-- Elder Futhark Write, Read (with rune keyboard), and Name Builder tools.
-- Verse tools for alliteration and rhyme.
-- On-device saved words with JSON export/import, side-by-side comparison (2 to 8 words), and draft inscriptions with rune counts and shared-word inscription matches.
-- Works completely offline with no account, no ads, and no tracking.
-- Updating from 1.0 removes the old Wiktionary download cache automatically.
+iPad:
+- Side-by-side Words list (with A to Z rail) and two-column word page in landscape and wide windows.
+- Split layouts for Saved words, Drafts, and Inscriptions, while compact Split View keeps the familiar iPhone layout.
+- Hardware keyboard support (Command-F, arrow keys, Return) and pointer hover.
+
+Mac:
+- Native SwiftUI app for Apple silicon and Intel (macOS 14 and later), fully offline and sandboxed with no network entitlement.
+- Sidebar navigation for Words, Word of the day, Carved in runes, Runes, Names, Verse, Saved words, Compare, and Drafts.
+- Full keyboard shortcuts (Command-F, arrow keys, Return, Command-[ and ], Command-S, Shift-Command-C, Command-1 to 9), selectable text everywhere, and native export/import using the same JSON file.
+- Share or save Elder Futhark rune cards as PNG images, reorder drafts by dragging, and read Help guides and data credits from the Help menu.
+
+Apple Watch:
+- Standalone watchOS 27 app that works without your iPhone nearby.
+- Word of the day, voice or text search, short word page with real carvings, full-screen runes, and saved words synced directly with your iPhone over WatchConnectivity.

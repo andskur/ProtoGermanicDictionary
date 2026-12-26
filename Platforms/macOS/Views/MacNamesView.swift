@@ -16,6 +16,7 @@ public struct MacNamesView: View {
     @State private var showFirstPicker = false
     @State private var showSecondPicker = false
     @State private var pickerQuery = ""
+    @State private var rebuildTask: Task<Void, Never>?
     @FocusState private var isPickerSearchFocused: Bool
 
     public init(appState: AppState, macModel: MacAppModel) {
@@ -174,16 +175,20 @@ public struct MacNamesView: View {
         .task {
             macModel.activeToolbarTitle = "Names"
             await loadElementsIfNeeded()
-            await rebuildName()
+            scheduleRebuildName()
         }
         .onChange(of: firstSelection) { _, _ in
-            Task { await rebuildName() }
+            scheduleRebuildName()
         }
         .onChange(of: secondSelection) { _, _ in
-            Task { await rebuildName() }
+            scheduleRebuildName()
         }
         .onChange(of: isFemale) { _, _ in
-            Task { await rebuildName() }
+            scheduleRebuildName()
+        }
+        .onDisappear {
+            rebuildTask?.cancel()
+            rebuildTask = nil
         }
     }
 
@@ -340,6 +345,13 @@ public struct MacNamesView: View {
         elements = try? await engine.nameElements()
     }
 
+    private func scheduleRebuildName() {
+        rebuildTask?.cancel()
+        rebuildTask = Task {
+            await rebuildName()
+        }
+    }
+
     private func rebuildName() async {
         guard let engine = appState.engine else { return }
         do {
@@ -348,10 +360,12 @@ public struct MacNamesView: View {
                 second: secondSelection,
                 female: isFemale
             )
+            guard !Task.isCancelled else { return }
             nameResult = res
             errorMessage = nil
             macModel.activeToolRunes = res.runes.text
         } catch {
+            guard !Task.isCancelled else { return }
             nameResult = nil
             macModel.activeToolRunes = nil
             errorMessage = "Could not build a name from these two parts."

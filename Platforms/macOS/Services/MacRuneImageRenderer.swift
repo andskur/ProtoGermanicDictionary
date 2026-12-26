@@ -90,7 +90,17 @@ public enum MacRuneImageRenderer {
         let picker = NSSharingServicePicker(items: [image])
         let targetView = anchorView ?? NSApp.keyWindow?.contentView
         guard let targetView else { return }
-        let rect = NSRect(x: targetView.bounds.midX, y: targetView.bounds.midY, width: 1, height: 1)
+        let rect: NSRect
+        if anchorView != nil {
+            rect = NSRect(x: targetView.bounds.midX, y: targetView.bounds.minY, width: 1, height: 1)
+        } else {
+            rect = NSRect(
+                x: max(16, targetView.bounds.maxX - 96),
+                y: max(16, targetView.bounds.maxY - 24),
+                width: 1,
+                height: 1
+            )
+        }
         picker.show(relativeTo: rect, of: targetView, preferredEdge: .minY)
     }
 }
@@ -115,6 +125,25 @@ public enum MacSavedDataPanels {
         }
     }
 
+    public enum ImportReadResult: Equatable, Sendable {
+        case success(Data)
+        case failure(String)
+    }
+
+    public static func readValidatedImportData(from url: URL) -> ImportReadResult {
+        if let fileSize = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+           fileSize > ExportPayload.maxImportBytes {
+            return .failure("This file is too large to import (limit is 1 MB). Nothing was changed.")
+        }
+        guard let data = try? Data(contentsOf: url) else {
+            return .failure("Could not open the selected file. Nothing was changed.")
+        }
+        if data.count > ExportPayload.maxImportBytes {
+            return .failure("This file is too large to import (limit is 1 MB). Nothing was changed.")
+        }
+        return .success(data)
+    }
+
     @MainActor
     public static func importJSON(appState: AppState) -> (message: String, isError: Bool)? {
         let panel = NSOpenPanel()
@@ -125,14 +154,16 @@ public enum MacSavedDataPanels {
         guard panel.runModal() == .OK, let url = panel.url else {
             return nil
         }
-        guard let data = try? Data(contentsOf: url) else {
-            return ("Could not open the selected file. Nothing was changed.", true)
-        }
-        switch appState.importJSONData(data) {
-        case .success(_, _, let summary):
-            return (summary.message, false)
+        switch readValidatedImportData(from: url) {
         case .failure(let message):
             return (message, true)
+        case .success(let data):
+            switch appState.importJSONData(data) {
+            case .success(_, _, let summary):
+                return (summary.message, false)
+            case .failure(let message):
+                return (message, true)
+            }
         }
     }
 }

@@ -330,7 +330,7 @@ public final class MacAppModel {
         if selectedSection != .words && selectedSection != .carvedInRunes {
             selectedSection = .words
         }
-        pendingFocusSearch = true
+        pendingFocusSearch = (selectedSection == .words)
         focusSearchNonce += 1
     }
 
@@ -406,8 +406,9 @@ public final class MacAppModel {
         } else {
             activeInscriptionRunes = nil
         }
-        if selectedSection != .runes && selectedSection != .names && selectedSection != .drafts {
-            activeToolRunes = nil
+        activeToolRunes = nil
+        if selectedSection != .words {
+            pendingFocusSearch = false
         }
         if selectedSection != .runes {
             activeShareImagePayload = nil

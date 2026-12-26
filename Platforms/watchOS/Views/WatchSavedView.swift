@@ -66,7 +66,7 @@ struct WatchSavedView: View {
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(WatchPalette.bgCard)
                         )
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(role: .destructive) {
                                 appState.removeSaved(record.entryId)
                             } label: {

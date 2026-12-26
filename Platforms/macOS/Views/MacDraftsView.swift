@@ -129,6 +129,7 @@ private struct MacDraftEditorView: View {
     @State private var addQuery = ""
     @State private var freeText = ""
     @State private var draggingItemID: String?
+    @State private var recomputeTask: Task<Void, Never>?
     @FocusState private var isAddSearchFocused: Bool
 
     private var entriesByID: [String: WordIndex.Entry] {
@@ -207,7 +208,7 @@ private struct MacDraftEditorView: View {
                                 draft?.separator = newSep
                                 if let d = draft {
                                     appState.updateDraft(d)
-                                    Task { await recompute(d) }
+                                    scheduleRecompute(d)
                                 }
                             }
                         )) {
@@ -276,8 +277,12 @@ private struct MacDraftEditorView: View {
         .task(id: draftID) {
             if let existing = appState.drafts.first(where: { $0.id == draftID }) {
                 draft = existing
-                await recompute(existing)
+                scheduleRecompute(existing)
             }
+        }
+        .onDisappear {
+            recomputeTask?.cancel()
+            recomputeTask = nil
         }
     }
 
@@ -414,7 +419,7 @@ private struct MacDraftEditorView: View {
         draft?.items.append(item)
         if let d = draft {
             appState.updateDraft(d)
-            Task { await recompute(d) }
+            scheduleRecompute(d)
         }
     }
 
@@ -422,7 +427,7 @@ private struct MacDraftEditorView: View {
         draft?.items.remove(at: index)
         if let d = draft {
             appState.updateDraft(d)
-            Task { await recompute(d) }
+            scheduleRecompute(d)
         }
     }
 
@@ -433,7 +438,7 @@ private struct MacDraftEditorView: View {
         current.items = next
         draft = current
         appState.updateDraft(current)
-        Task { await recompute(current) }
+        scheduleRecompute(current)
     }
 
     private func moveItem(fromID: String, toID: String) {
@@ -450,7 +455,14 @@ private struct MacDraftEditorView: View {
         current.items[index] = current.items[index].withLineBreakAfter(!current.items[index].lineBreakAfter)
         draft = current
         appState.updateDraft(current)
-        Task { await recompute(current) }
+        scheduleRecompute(current)
+    }
+
+    private func scheduleRecompute(_ current: DraftRecord) {
+        recomputeTask?.cancel()
+        recomputeTask = Task {
+            await recompute(current)
+        }
     }
 
     private func recompute(_ current: DraftRecord) async {
@@ -459,6 +471,7 @@ private struct MacDraftEditorView: View {
         var runeLines: [String] = []
         var totalRunes = 0
         for line in lines {
+            guard !Task.isCancelled else { return }
             let lineText = line.map(\.text).joined(separator: " ")
             if let res = try? await engine.write(WriteRequest(
                 textOrId: lineText,
@@ -466,10 +479,12 @@ private struct MacDraftEditorView: View {
                 separator: current.separator.sdkSeparator,
                 trace: false
             )) {
+                guard !Task.isCancelled else { return }
                 runeLines.append(res.text)
                 totalRunes += DraftHelpers.countRunesWithoutSeparators(res.text)
             }
         }
+        guard !Task.isCancelled else { return }
         renderedRunes = runeLines.joined(separator: "\n")
         runeCount = totalRunes
         macModel.activeToolRunes = renderedRunes.isEmpty ? nil : renderedRunes
@@ -477,16 +492,20 @@ private struct MacDraftEditorView: View {
         var attByEntry: [String: (label: String, attestations: [Attestation])] = [:]
         var stavesByID: [String: StaveInfo] = [:]
         for item in current.items {
+            guard !Task.isCancelled else { return }
             if let entryId = item.entryId, attByEntry[entryId] == nil {
                 if let att = try? await engine.attestations(entryId) {
+                    guard !Task.isCancelled else { return }
                     let cleanLabel = item.text.replacingOccurrences(of: "*", with: "")
                     attByEntry[entryId] = (label: cleanLabel, attestations: att.attestations)
                 }
             }
             if let allit = try? await engine.alliterate(AlliterateRequest(word: item.text, language: AppConfig.current.languageCode, limit: 1)) {
+                guard !Task.isCancelled else { return }
                 stavesByID[item.id] = allit.stave
             }
         }
+        guard !Task.isCancelled else { return }
         sharedInscriptions = DraftHelpers.findSharedInscriptions(attestationsByEntry: attByEntry)
         staveGroups = DraftHelpers.buildStaveGroups(items: current.items, stavesByItemID: stavesByID)
     }

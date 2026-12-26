@@ -182,4 +182,48 @@ final class SavedWordsSyncTests: XCTestCase {
             "Saved words stay on this device. There is no account."
         )
     }
+
+    func testPruneTombstonesRemovesOnlyOldRemovedEntriesWhenAboveThreshold() {
+        let nowMs: Int64 = 1_800_000_000_000
+        let oldMs = nowMs - Int64(200) * 86_400_000
+        let recentMs = nowMs - Int64(10) * 86_400_000
+
+        var entries: [String: SavedWordSyncEntry] = [
+            "gem-pro/keep-saved": SavedWordSyncEntry(
+                entryId: "gem-pro/keep-saved",
+                state: .saved,
+                updatedAtMs: oldMs,
+                savedAt: "2025-01-01T00:00:00.000Z"
+            ),
+            "gem-pro/old-removed": SavedWordSyncEntry(
+                entryId: "gem-pro/old-removed",
+                state: .removed,
+                updatedAtMs: oldMs,
+                savedAt: nil
+            ),
+            "gem-pro/recent-removed": SavedWordSyncEntry(
+                entryId: "gem-pro/recent-removed",
+                state: .removed,
+                updatedAtMs: recentMs,
+                savedAt: nil
+            ),
+        ]
+        for i in 0..<400 {
+            entries["gem-pro/recent-\(i)"] = SavedWordSyncEntry(
+                entryId: "gem-pro/recent-\(i)",
+                state: .removed,
+                updatedAtMs: recentMs,
+                savedAt: nil
+            )
+        }
+
+        let state = SavedWordsSyncState(entries: entries)
+        let pruned = SavedWordsSyncEngine.pruneTombstones(in: state, olderThanDays: 180, nowMs: nowMs, minTombstoneCount: 400)
+        XCTAssertNotNil(pruned.entries["gem-pro/keep-saved"])
+        XCTAssertNil(pruned.entries["gem-pro/old-removed"])
+        XCTAssertNotNil(pruned.entries["gem-pro/recent-removed"])
+
+        let untouched = SavedWordsSyncEngine.pruneTombstones(in: state, olderThanDays: 180, nowMs: nowMs, minTombstoneCount: 500)
+        XCTAssertNotNil(untouched.entries["gem-pro/old-removed"])
+    }
 }

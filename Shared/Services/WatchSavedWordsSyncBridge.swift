@@ -72,21 +72,30 @@ public final class WatchSavedWordsSyncBridge {
         }
     }
 
+    private static let maxRealtimeMessageBytes = 60_000
+
     private func push(_ state: SavedWordsSyncState) {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         guard canSend(on: session) else { return }
-        pushApplicationContextAndBackground(state, on: session)
+        guard let data = SavedWordsSyncEngine.encodePayload(state) else { return }
+        pushApplicationContextAndBackground(data: data, on: session)
 
-        if session.isReachable, let data = SavedWordsSyncEngine.encodePayload(state) {
+        if session.isReachable && data.count <= Self.maxRealtimeMessageBytes {
             session.sendMessage([Self.payloadKey: data], replyHandler: nil, errorHandler: nil)
         }
     }
 
-    private func pushApplicationContextAndBackground(_ state: SavedWordsSyncState, on session: WCSession) {
-        guard let data = SavedWordsSyncEngine.encodePayload(state) else { return }
+    private func pushApplicationContextAndBackground(data: Data, on session: WCSession) {
         let dict: [String: Any] = [Self.payloadKey: data]
-        try? session.updateApplicationContext(dict)
+        do {
+            try session.updateApplicationContext(dict)
+        } catch {
+            // Fall through to transferUserInfo so the latest snapshot is still queued.
+        }
+        for transfer in session.outstandingUserInfoTransfers where transfer.userInfo[Self.payloadKey] != nil {
+            transfer.cancel()
+        }
         session.transferUserInfo(dict)
     }
 

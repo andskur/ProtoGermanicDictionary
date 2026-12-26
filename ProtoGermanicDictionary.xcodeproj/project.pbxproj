@@ -135,6 +135,7 @@
 		170000000000000000000003 /* AppConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000003 /* AppConfigTests.swift */; };
 		170000000000000000000004 /* WordsNavigationStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000004 /* WordsNavigationStateTests.swift */; };
 		170000000000000000000005 /* SavedWordsSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000005 /* SavedWordsSyncTests.swift */; };
+		170000000000000000000006 /* PerformanceMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000006 /* PerformanceMetricsTests.swift */; };
 
 		/* Shared test files - macOS */
 		171000000000000000000001 /* EngineServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000001 /* EngineServiceTests.swift */; };
@@ -145,6 +146,7 @@
 		171000000000000000000006 /* MacWordsAndNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260000000000000000000002 /* MacWordsAndNavigationTests.swift */; };
 		171000000000000000000007 /* MacToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260000000000000000000003 /* MacToolsTests.swift */; };
 		171000000000000000000008 /* SavedWordsSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000005 /* SavedWordsSyncTests.swift */; };
+		171000000000000000000009 /* MacQualityAndMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260000000000000000000004 /* MacQualityAndMetricsTests.swift */; };
 
 		/* Shared test files - watchOS */
 		172000000000000000000001 /* EngineServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000001 /* EngineServiceTests.swift */; };
@@ -331,9 +333,11 @@
 		250000000000000000000003 /* AppConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/Shared/AppConfigTests.swift; sourceTree = SOURCE_ROOT; };
 		250000000000000000000004 /* WordsNavigationStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/Shared/WordsNavigationStateTests.swift; sourceTree = SOURCE_ROOT; };
 		250000000000000000000005 /* SavedWordsSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/Shared/SavedWordsSyncTests.swift; sourceTree = SOURCE_ROOT; };
+		250000000000000000000006 /* PerformanceMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/Shared/PerformanceMetricsTests.swift; sourceTree = SOURCE_ROOT; };
 		260000000000000000000001 /* MacFoundationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/macOS/MacFoundationTests.swift; sourceTree = SOURCE_ROOT; };
 		260000000000000000000002 /* MacWordsAndNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/macOS/MacWordsAndNavigationTests.swift; sourceTree = SOURCE_ROOT; };
 		260000000000000000000003 /* MacToolsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/macOS/MacToolsTests.swift; sourceTree = SOURCE_ROOT; };
+		260000000000000000000004 /* MacQualityAndMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/macOS/MacQualityAndMetricsTests.swift; sourceTree = SOURCE_ROOT; };
 		270000000000000000000001 /* WatchFoundationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/watchOS/WatchFoundationTests.swift; sourceTree = SOURCE_ROOT; };
 		270000000000000000000002 /* WatchMemoryAndSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/watchOS/WatchMemoryAndSearchTests.swift; sourceTree = SOURCE_ROOT; };
 		C10000000000000000000001 /* LegacyStoreCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtoGermanicDictionaryTests/LegacyStoreCleanupTests.swift; sourceTree = SOURCE_ROOT; };
@@ -540,9 +544,11 @@
 				250000000000000000000003 /* AppConfigTests.swift */,
 				250000000000000000000004 /* WordsNavigationStateTests.swift */,
 				250000000000000000000005 /* SavedWordsSyncTests.swift */,
+				250000000000000000000006 /* PerformanceMetricsTests.swift */,
 				260000000000000000000001 /* MacFoundationTests.swift */,
 				260000000000000000000002 /* MacWordsAndNavigationTests.swift */,
 				260000000000000000000003 /* MacToolsTests.swift */,
+				260000000000000000000004 /* MacQualityAndMetricsTests.swift */,
 				270000000000000000000001 /* WatchFoundationTests.swift */,
 				270000000000000000000002 /* WatchMemoryAndSearchTests.swift */,
 			);
@@ -1033,6 +1039,7 @@
 				170000000000000000000003 /* AppConfigTests.swift in Sources */,
 				170000000000000000000004 /* WordsNavigationStateTests.swift in Sources */,
 				170000000000000000000005 /* SavedWordsSyncTests.swift in Sources */,
+				170000000000000000000006 /* PerformanceMetricsTests.swift in Sources */,
 				C20000000000000000000001 /* LegacyStoreCleanupTests.swift in Sources */,
 				E30000000000000000000001 /* PartETests.swift in Sources */,
 				F30000000000000000000001 /* PartFTests.swift in Sources */,
@@ -1053,6 +1060,7 @@
 				171000000000000000000006 /* MacWordsAndNavigationTests.swift in Sources */,
 				171000000000000000000007 /* MacToolsTests.swift in Sources */,
 				171000000000000000000008 /* SavedWordsSyncTests.swift in Sources */,
+				171000000000000000000009 /* MacQualityAndMetricsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

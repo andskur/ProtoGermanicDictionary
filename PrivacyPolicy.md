@@ -13,7 +13,7 @@ We do not collect any personal data or user information through the Proto-German
 Because earlier versions remain available until users update, this policy covers both versions:
 
 - **Version 1.0**: Downloads Proto-Germanic word data from [Wiktionary](https://en.wiktionary.org/), an open-content dictionary, on first launch and stores those words locally on your device. This data download does not involve user tracking or identification.
-- **Version 2.0 and later**: Works completely offline and makes no network requests on its own. All dictionary and runic inscription data is bundled inside the app and verified offline before it is opened. Saved words and draft inscriptions stay on your device only. External links (such as Wiktionary source pages, free data pack downloads, or "Report a mistake" on GitHub) open in your browser only when you tap them.
+- **Version 2.0 and later**: Works completely offline and makes no network requests on its own. All dictionary and runic inscription data is bundled inside the app and verified offline before it is opened. On iPad and Mac, saved words and draft inscriptions stay on your device. Starting in Version 2.1, saved words on iPhone are shared directly with your paired Apple Watch using Apple's WatchConnectivity framework, locally between your own devices and never through a server or iCloud. Draft inscriptions stay on the device where they were created. External links (such as Wiktionary source pages, free data pack downloads, or "Report a mistake" on GitHub) open in your browser only when you tap them.
 
 Neither version uses third-party analytics, crash-reporting, or advertising services.
 

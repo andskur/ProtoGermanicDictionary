@@ -638,6 +638,12 @@ public struct SavedTabView: View {
             defer {
                 if scoped { url.stopAccessingSecurityScopedResource() }
             }
+            if let fileSize = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               fileSize > ExportPayload.maxImportBytes {
+                statusMessage = "This file is too large to import (limit is 1 MB). Nothing was changed."
+                statusIsError = true
+                return
+            }
             guard let data = try? Data(contentsOf: url) else {
                 statusMessage = "Could not open the selected file. Nothing was changed."
                 statusIsError = true
