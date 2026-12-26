@@ -34,12 +34,12 @@ public enum WordIndexBrowsing {
             case .adj: return normalized == "adj" || normalized == "adjective"
             case .pron: return normalized == "pron" || normalized == "pronoun"
             case .adv: return normalized == "adv" || normalized == "adverb"
-            case .prep: return normalized == "prep" || normalized == "preposition"
-            case .conj: return normalized == "conj" || normalized == "conjunction"
+            case .prep: return normalized == "adp" || normalized == "prep" || normalized == "preposition"
+            case .conj: return normalized == "cconj" || normalized == "conj" || normalized == "conjunction"
             case .num: return normalized == "num" || normalized == "numeral"
             case .propn: return normalized == "propn"
             case .other:
-                let primary: Set<String> = ["noun", "verb", "adj", "adjective", "pron", "pronoun", "adv", "adverb", "prep", "preposition", "conj", "conjunction", "num", "numeral", "propn"]
+                let primary: Set<String> = ["noun", "verb", "adj", "adjective", "pron", "pronoun", "adv", "adverb", "adp", "prep", "preposition", "cconj", "conj", "conjunction", "num", "numeral", "propn"]
                 return !primary.contains(normalized)
             }
         }
