@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds ProtoGermanicDictionary/Resources/Packs/word-index.json from the
+# Builds Resources/Packs/word-index.json from the
 # signed lexicon and inscriptions packs using the Swift WordIndexGenerator tool.
 # The output includes packSha256 so the app verifies the index belongs to the
 # exact lexicon pack bundled with the app.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-PACKS_DIR="${WURDA_PACKS_DIR:-${REPO_ROOT}/ProtoGermanicDictionary/Resources/Packs}"
+PACKS_DIR="${WURDA_PACKS_DIR:-${REPO_ROOT}/Resources/Packs}"
 TOOL_DIR="${REPO_ROOT}/Tools/WordIndexGenerator"
 
 if [[ ! -d "${PACKS_DIR}" ]]; then

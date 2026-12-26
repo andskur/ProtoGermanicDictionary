@@ -2,12 +2,12 @@
 set -euo pipefail
 
 # Downloads the signed Proto-Germanic lexicon and inscriptions packs with their
-# detached .minisig signatures into ProtoGermanicDictionary/Resources/Packs/ and
+# detached .minisig signatures into Resources/Packs/ and
 # verifies every SHA-256 digest. Packs are gitignored and never committed.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-OUT_DIR="${WURDA_PACKS_DIR:-${REPO_ROOT}/ProtoGermanicDictionary/Resources/Packs}"
+OUT_DIR="${WURDA_PACKS_DIR:-${REPO_ROOT}/Resources/Packs}"
 
 LEXICON_TAG="2026.10.01-3"
 LEXICON_BASE="https://github.com/andskur/wurda-lexicon-data/releases/download/${LEXICON_TAG}"
