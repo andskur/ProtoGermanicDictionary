@@ -1,159 +1,44 @@
 import SwiftUI
-import Wurda
+import UIKit
 import WurdaDesign
-import WurdaDesignUI
 
 public struct InscriptionDetailView: View {
     @Bindable var appState: AppState
     let idOrSignum: String
+    private let onOpenWord: ((String) -> Void)?
+    @State private var pushWordRoute: WordRoute?
 
-    @State private var inscription: InscriptionResult?
-    @State private var entryLemmasByID: [String: String] = [:]
-    @State private var isLoading = true
-    @State private var loadError: String?
-
-    public init(appState: AppState, idOrSignum: String) {
+    public init(
+        appState: AppState,
+        idOrSignum: String,
+        onOpenWord: ((String) -> Void)? = nil
+    ) {
         self.appState = appState
         self.idOrSignum = idOrSignum
+        self.onOpenWord = onOpenWord
     }
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: WurdaSpace.s4) {
-                if isLoading {
-                    ProgressView("Loading inscription...")
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.vertical, WurdaSpace.s6)
-                } else if let loadError {
-                    Text(loadError)
-                        .font(WurdaTypography.body)
-                        .foregroundStyle(WurdaColor.accent)
-                } else if let inscription {
-                    content(inscription)
+        InscriptionPageView(
+            appState: appState,
+            idOrSignum: idOrSignum,
+            maxWidth: UIDevice.current.userInterfaceIdiom == .pad ? 900 : 700,
+            onOpenWord: { entryID in
+                KeyboardDismissal.dismiss()
+                if let onOpenWord {
+                    onOpenWord(entryID)
+                } else {
+                    pushWordRoute = WordRoute(idOrLemma: entryID)
                 }
             }
-            .padding(.horizontal, WurdaSpace.s4)
-            .padding(.vertical, WurdaSpace.s3)
-            .frame(maxWidth: 700, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .center)
-        }
+        )
         .background(WurdaColor.bgPage.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: idOrSignum) {
-            await loadInscription()
+        .navigationDestination(item: $pushWordRoute) { route in
+            WordDetailView(appState: appState, entryIDOrLemma: route.idOrLemma)
         }
         .onAppear {
             KeyboardDismissal.dismiss()
         }
-    }
-
-    @ViewBuilder
-    private func content(_ ins: InscriptionResult) -> some View {
-        let title = ins.object.findPlace.place.flatMap { place in
-            if let obj = ins.object.objectTypeEn {
-                return "\(place) \(obj)"
-            }
-            return place
-        } ?? ins.object.objectTypeEn ?? ins.signum
-
-        Text(title)
-            .font(WurdaTypography.title)
-            .foregroundStyle(WurdaColor.textPrimary)
-            .accessibilityAddTraits(.isHeader)
-
-        let placeParts = AppFormatting.formatDetailFindPlace(signum: ins.signum, findPlace: ins.object.findPlace)
-        let objectText: String? = {
-            if let obj = ins.object.objectTypeEn {
-                return ins.object.lost ? "\(obj), now lost" : obj
-            }
-            return ins.object.lost ? "now lost" : nil
-        }()
-        let dating = AppFormatting.formatDatingEn(ins.dating.text)
-        let metaLine = [
-            ins.signum,
-            objectText,
-            placeParts.isEmpty ? nil : placeParts.joined(separator: ", "),
-            dating.isEmpty ? nil : dating,
-        ].compactMap { $0 }.joined(separator: " \u{00B7} ")
-
-        Text(metaLine)
-            .font(WurdaTypography.small)
-            .foregroundStyle(WurdaColor.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-
-        let cleanTranslit = AppFormatting.cleanRundataText(ins.transliteration)
-        RunePanel(
-            runes: ins.runes ?? cleanTranslit,
-            transliteration: cleanTranslit,
-            scriptName: "",
-            status: .attested
-        )
-
-        if let english = ins.readings.first(where: { $0.kind == "english" }) {
-            Text(english.text)
-                .font(WurdaTypography.body)
-                .foregroundStyle(WurdaColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-        }
-
-        let linkedTokens = ins.tokens.filter { !$0.links.isEmpty }
-        if !linkedTokens.isEmpty {
-            SectionCard(title: "Words in the dictionary") {
-                VStack(spacing: 0) {
-                    ForEach(Array(linkedTokens.enumerated()), id: \.offset) { idx, token in
-                        if let link = token.links.first {
-                            NavigationLink(value: WordRoute(idOrLemma: link.entry)) {
-                                HStack(alignment: .firstTextBaseline) {
-                                    Text(AppFormatting.cleanInscriptionToken(token))
-                                        .font(WurdaTypography.body)
-                                        .foregroundStyle(WurdaColor.textSecondary)
-                                    Spacer(minLength: WurdaSpace.s2)
-                                    Text(WurdaTypography.lemmaDisplayString(entryLemmasByID[link.entry] ?? link.matchedForm))
-                                        .font(WurdaTypography.lemmaList)
-                                        .foregroundStyle(WurdaColor.textPrimary)
-                                }
-                                .frame(maxWidth: .infinity, minHeight: WurdaLayout.minTouchTarget)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-
-                            if idx < linkedTokens.count - 1 {
-                                Divider().overlay(WurdaColor.border)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        Text(AppFormatting.rundataCredit)
-            .font(WurdaTypography.small)
-            .foregroundStyle(WurdaColor.textMuted)
-    }
-
-    private func loadInscription() async {
-        isLoading = true
-        loadError = nil
-        entryLemmasByID = [:]
-        guard let engine = appState.engine else {
-            loadError = "Dictionary engine is unavailable."
-            isLoading = false
-            return
-        }
-        do {
-            let loaded = try await engine.inscription(idOrSignum)
-            inscription = loaded
-            if let index = appState.wordIndex {
-                var map: [String: String] = [:]
-                for entry in index.entries {
-                    map[entry.id] = entry.lemma
-                }
-                entryLemmasByID = map
-            }
-        } catch {
-            loadError = "Could not open this inscription."
-        }
-        isLoading = false
     }
 }

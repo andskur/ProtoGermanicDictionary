@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Wurda
 import WurdaDesign
 import WurdaDesignUI
@@ -12,6 +13,7 @@ public struct VerseTabView: View {
     }
 
     @Bindable var appState: AppState
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var mode: Mode = .rhyme
     @State private var query = "hurną"
     @State private var alliterateResult: AlliterateResult?
@@ -24,6 +26,10 @@ public struct VerseTabView: View {
 
     public init(appState: AppState) {
         self.appState = appState
+    }
+
+    private var isRegularPad: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad && horizontalSizeClass == .regular
     }
 
     private var trimmedQuery: String {
@@ -72,7 +78,7 @@ public struct VerseTabView: View {
                 .padding(.horizontal, WurdaSpace.s4)
                 .padding(.top, WurdaSpace.s3)
                 .padding(.bottom, WurdaSpace.s6)
-                .frame(maxWidth: 700, alignment: .leading)
+                .frame(maxWidth: isRegularPad ? 840 : 700, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .background(WurdaColor.bgPage.ignoresSafeArea())
@@ -124,6 +130,7 @@ public struct VerseTabView: View {
                             .overlay(RoundedRectangle(cornerRadius: WurdaRadius.control).stroke(WurdaColor.border, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
+                    .wurdaPointerHover()
                 }
             }
         }
@@ -167,6 +174,7 @@ public struct VerseTabView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .wurdaPointerHover()
                 if idx < hits.count - 1 {
                     Divider().overlay(WurdaColor.border)
                 }

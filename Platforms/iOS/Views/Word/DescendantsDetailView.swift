@@ -1,7 +1,6 @@
 import SwiftUI
-import Wurda
+import UIKit
 import WurdaDesign
-import WurdaDesignUI
 
 public struct DescendantsDetailView: View {
     @Bindable var appState: AppState
@@ -9,10 +8,6 @@ public struct DescendantsDetailView: View {
     let lemma: String
     let gloss: String
     let attested: Bool
-
-    @State private var result: DescendantsResult?
-    @State private var isLoading = true
-    @State private var loadError: String?
 
     public init(appState: AppState, entryID: String, lemma: String, gloss: String, attested: Bool) {
         self.appState = appState
@@ -23,73 +18,15 @@ public struct DescendantsDetailView: View {
     }
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: WurdaSpace.s4) {
-                Text("Descendants")
-                    .font(WurdaTypography.title)
-                    .foregroundStyle(WurdaColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-
-                if isLoading {
-                    ProgressView("Loading descendants...")
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.vertical, WurdaSpace.s6)
-                } else if let loadError {
-                    Text(loadError)
-                        .font(WurdaTypography.body)
-                        .foregroundStyle(WurdaColor.accent)
-                } else if let result, !result.nodes.isEmpty {
-                    let summary = gloss.isEmpty
-                        ? "\(lemma) in \(result.languageCount) later \(result.languageCount == 1 ? "language" : "languages"). Tap a branch to close or open it."
-                        : "\(lemma) \u{201C}\(gloss)\u{201D} in \(result.languageCount) later \(result.languageCount == 1 ? "language" : "languages"). Tap a branch to close or open it."
-                    Text(summary)
-                        .font(WurdaTypography.body)
-                        .foregroundStyle(WurdaColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    SectionCard {
-                        DescendantsTree(
-                            nodes: AppFormatting.mapMergedDescendants(result.nodes),
-                            maxDepth: nil,
-                            collapsible: true,
-                            initiallyExpanded: true
-                        )
-                    }
-
-                    Text("Source: Wiktionary, \(lemma.hasPrefix("*") ? String(lemma.dropFirst()) : lemma), \(AppConfig.current.wiktionaryLicenseName)")
-                        .font(WurdaTypography.small)
-                        .foregroundStyle(WurdaColor.textMuted)
-                } else {
-                    Text("No descendants listed for this word.")
-                        .font(WurdaTypography.body)
-                        .foregroundStyle(WurdaColor.textSecondary)
-                }
-            }
-            .padding(.horizontal, WurdaSpace.s4)
-            .padding(.vertical, WurdaSpace.s3)
-            .frame(maxWidth: 700, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .center)
-        }
+        DescendantsPageView(
+            appState: appState,
+            entryID: entryID,
+            lemma: lemma,
+            gloss: gloss,
+            attested: attested,
+            maxWidth: UIDevice.current.userInterfaceIdiom == .pad ? 900 : 700
+        )
         .background(WurdaColor.bgPage.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: entryID) {
-            await loadDescendants()
-        }
-    }
-
-    private func loadDescendants() async {
-        isLoading = true
-        loadError = nil
-        guard let engine = appState.engine else {
-            loadError = "Dictionary engine is unavailable."
-            isLoading = false
-            return
-        }
-        do {
-            result = try await engine.descendants(entryID)
-        } catch {
-            loadError = "Could not load descendants."
-        }
-        isLoading = false
     }
 }
