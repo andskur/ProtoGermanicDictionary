@@ -1,0 +1,23 @@
+Proto-Germanic Dictionary for Mac is a free, native, offline reference for Proto-Germanic words, Elder Futhark runes, early runic inscriptions, and Germanic word history.
+
+Built with SwiftUI for Apple silicon and Intel Macs (macOS 14 and later), the app is sandboxed, makes no network requests, and carries signed data packs verified offline before opening.
+
+Every word is clearly marked as attested (matched to a real early runic carving) or reconstructed (derived from later Germanic languages). Generated word forms and draft inscriptions are always labelled reconstructed, even when their spelling matches a carving.
+
+What you can do:
+- Browse and search 5,764 words with a sidebar, native A to Z list with side alphabet rail, kind filter, and two-column word page.
+- Read full word pages with meanings, Elder Futhark spellings and spelling notes, real runic carvings, complete inflection tables, etymologies, descendants tree, and Wiktionary links.
+- Explore 278 early runic inscriptions in Carved in runes with full runes, transliterations, translations, find places, dates, and links to matching dictionary words.
+- Write Proto-Germanic words in Elder Futhark, read runes with a clickable rune keyboard, copy runes, and share or save PNG rune cards.
+- Build two-part historical Germanic names and look up alliterating or rhyming words in Verse.
+- Keep Saved words, compare 2 to 8 words side by side, and build Draft inscriptions with drag-to-reorder.
+- Export and import your saved words and drafts using the standard Mac file dialogs and the exact same JSON format as the iPhone and web app.
+- Navigate entirely from the keyboard with Command-F, arrow keys, Return, Command-[ and ], Command-S, Shift-Command-C, and Command-1 through Command-9.
+
+Private and offline:
+- No account, no ads, no tracking, and no analytics.
+- External links open in your browser only when you click them.
+
+Data sources:
+- Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, CC BY-SA 4.0.
+- Runic inscription data: Based on the Scandinavian Runic-text Database, Uppsala University (ODbL).

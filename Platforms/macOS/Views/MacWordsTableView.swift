@@ -57,7 +57,8 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
     private nonisolated(unsafe) var boundsObserver: NSObjectProtocol?
     private nonisolated(unsafe) var frameObserver: NSObjectProtocol?
     private var lastMeasuredWidth: CGFloat = 0
-    private var cachedRowHeights: [String: CGFloat] = [:]
+    private var cachedBucketWidth: CGFloat = 0
+    private var cachedRowHeights: [Int: CGFloat] = [:]
 
     private static let columnID = NSUserInterfaceItemIdentifier("WordColumn")
     private static let headerCellID = NSUserInterfaceItemIdentifier("MacLetterHeaderCell")
@@ -305,12 +306,15 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
         case .entry(let entry, _, _):
             let width = max(180, scrollView.contentView.bounds.width > 0 ? scrollView.contentView.bounds.width : 280)
             let bucketWidth = (width / 4.0).rounded() * 4.0
-            let key = "\(Int(bucketWidth)):\(row)"
-            if let cached = cachedRowHeights[key] {
+            if bucketWidth != cachedBucketWidth {
+                cachedRowHeights.removeAll(keepingCapacity: true)
+                cachedBucketWidth = bucketWidth
+            }
+            if let cached = cachedRowHeights[row] {
                 return cached
             }
             let measured = MacWordRowCellView.measuredHeight(for: entry, width: bucketWidth)
-            cachedRowHeights[key] = measured
+            cachedRowHeights[row] = measured
             return measured
         }
     }

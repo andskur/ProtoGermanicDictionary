@@ -91,5 +91,16 @@ final class WatchMemoryAndSearchTests: XCTestCase {
         print(String(format: "WATCH_BENCH: hurna_entry_ms=%.1f after_entry_mb=%.2f avail_after_entry_mb=%.2f", entryMs, afterEntryMB, availAfterEntryMB))
         print("WATCH_BENCH: hurna_runes=\(hurnaRunes) translit=\(hurnaWriteTranslit) label=\(hurnaLabel) write_label=\(hurnaWriteLabel) atts=\(hurnaAttCount)")
         print("WATCH_BENCH: wotd=\(wotd?.id ?? "nil") (\(wotd?.lemma ?? "nil"))")
+
+        XCTAssertLessThan(loadMs, 5_000, "Pack load took too long on Watch: \(loadMs) ms")
+        XCTAssertLessThan(searchMs, 2_000, "Wolf search took too long on Watch: \(searchMs) ms")
+        XCTAssertLessThan(entryMs, 2_000, "Entry lookup took too long on Watch: \(entryMs) ms")
+        if beforeMB > 0 && afterLoadMB > 0 {
+            XCTAssertLessThan(
+                afterLoadMB - beforeMB,
+                45.0,
+                "Pack load memory delta exceeded budget: \(afterLoadMB - beforeMB) MB"
+            )
+        }
     }
 }

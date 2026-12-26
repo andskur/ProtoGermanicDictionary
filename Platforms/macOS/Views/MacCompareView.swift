@@ -22,6 +22,12 @@ public struct MacCompareView: View {
         self.macModel = macModel
     }
 
+    private var validSavedWordIDs: [String] {
+        guard let entries = appState.wordIndex?.entries else { return [] }
+        let validIDs = Set(entries.map(\.id))
+        return appState.savedWords.map(\.entryId).filter { validIDs.contains($0) }
+    }
+
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: WurdaSpace.s4) {
@@ -30,9 +36,10 @@ public struct MacCompareView: View {
                         .font(WurdaTypography.small)
                         .foregroundStyle(WurdaColor.textSecondary)
                     Spacer()
-                    if macModel.compareQueue.count < minWords && appState.savedWords.count >= minWords {
+                    let loadableSaved = validSavedWordIDs
+                    if macModel.compareQueue.count < minWords && loadableSaved.count >= minWords {
                         Button("Load saved words") {
-                            macModel.compareQueue = Array(appState.savedWords.prefix(maxWords).map(\.entryId))
+                            macModel.compareQueue = Array(loadableSaved.prefix(maxWords))
                         }
                         .buttonStyle(.bordered)
                     }
