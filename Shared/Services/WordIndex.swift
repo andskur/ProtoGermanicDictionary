@@ -143,4 +143,19 @@ public struct WordIndex: Sendable {
         let digest = SHA256.hash(data: data)
         return digest.map { String(format: "%02x", $0) }.joined()
     }
+
+    /// Computes lowercase hex SHA-256 digest by streaming a file in chunks,
+    /// avoiding loading the entire pack into memory at once.
+    public static func sha256Hex(ofFileAt url: URL, chunkSize: Int = 64 * 1024) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        while true {
+            let chunk = try handle.read(upToCount: chunkSize) ?? Data()
+            if chunk.isEmpty { break }
+            hasher.update(data: chunk)
+        }
+        let digest = hasher.finalize()
+        return digest.map { String(format: "%02x", $0) }.joined()
+    }
 }

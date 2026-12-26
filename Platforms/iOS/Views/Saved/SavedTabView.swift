@@ -466,7 +466,7 @@ public struct SavedTabView: View {
             }
         }
 
-        Text("Saved words stay on this device. There is no account.")
+        Text(SavedWordsFooterCopy.text(isPhone: UIDevice.current.userInterfaceIdiom == .phone))
             .font(WurdaTypography.small)
             .foregroundStyle(WurdaColor.textSecondary)
 

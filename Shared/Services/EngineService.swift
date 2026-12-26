@@ -145,16 +145,15 @@ public actor EngineService {
             throw PackStartupError.missingWordIndex
         }
 
-        let lexiconBytes: Data
+        let packSHA: String
         let indexBytes: Data
         do {
-            lexiconBytes = try Data(contentsOf: lexiconURL)
+            packSHA = try WordIndex.sha256Hex(ofFileAt: lexiconURL)
             indexBytes = try Data(contentsOf: wordIndexURL)
         } catch {
             throw PackStartupError.invalidWordIndex(error.localizedDescription)
         }
 
-        let packSHA = WordIndex.sha256Hex(of: lexiconBytes)
         let wordIndex: WordIndex
         do {
             wordIndex = try WordIndex.decode(data: indexBytes, expectedPackSHA256: packSHA)

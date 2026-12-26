@@ -7,6 +7,7 @@ struct ProtoGermanicDictionaryApp: App {
     @State private var appState = AppState(onBeforeFirstLoad: {
         LegacyStoreCleanup.run()
     })
+    @State private var watchSyncBridge: WatchSavedWordsSyncBridge?
 
     init() {
         WurdaFonts.registerAll()
@@ -40,6 +41,11 @@ struct ProtoGermanicDictionaryApp: App {
                 }
             }
             .task {
+                if watchSyncBridge == nil {
+                    let bridge = WatchSavedWordsSyncBridge(appState: appState)
+                    bridge.start()
+                    watchSyncBridge = bridge
+                }
                 await appState.startIfNeeded()
             }
         }
