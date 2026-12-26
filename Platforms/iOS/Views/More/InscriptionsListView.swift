@@ -6,15 +6,30 @@ import WurdaDesignUI
 public struct InscriptionsListView: View {
     @Bindable var appState: AppState
     let metadata: LoadedPackMetadata
+    private let selectedInscriptionID: String?
+    private let onSelectInscription: ((String) -> Void)?
+    private let onDefaultInscription: ((String) -> Void)?
+    private let isSidebarEmbedded: Bool
 
     @State private var allInscriptions: [InscriptionSummary] = []
     @State private var query = ""
     @State private var isLoading = true
     @State private var loadError: String?
 
-    public init(appState: AppState, metadata: LoadedPackMetadata) {
+    public init(
+        appState: AppState,
+        metadata: LoadedPackMetadata,
+        selectedInscriptionID: String? = nil,
+        isSidebarEmbedded: Bool = false,
+        onSelectInscription: ((String) -> Void)? = nil,
+        onDefaultInscription: ((String) -> Void)? = nil
+    ) {
         self.appState = appState
         self.metadata = metadata
+        self.selectedInscriptionID = selectedInscriptionID
+        self.isSidebarEmbedded = isSidebarEmbedded
+        self.onSelectInscription = onSelectInscription
+        self.onDefaultInscription = onDefaultInscription
     }
 
     private var filteredInscriptions: [InscriptionSummary] {
@@ -68,13 +83,35 @@ public struct InscriptionsListView: View {
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(Array(filteredInscriptions.enumerated()), id: \.element.id) { idx, item in
-                            NavigationLink(value: InscriptionRoute(idOrSignum: item.id)) {
-                                inscriptionRow(item)
-                                    .contentShape(Rectangle())
+                            let isSelected = isSidebarEmbedded && selectedInscriptionID == item.id
+                            Group {
+                                if let onSelectInscription {
+                                    Button {
+                                        KeyboardDismissal.dismiss()
+                                        onSelectInscription(item.id)
+                                    } label: {
+                                        inscriptionRow(item)
+                                            .padding(.horizontal, isSidebarEmbedded ? WurdaSpace.s2 : 0)
+                                            .background {
+                                                if isSelected {
+                                                    RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
+                                                        .fill(WurdaColor.bgHover)
+                                                }
+                                            }
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .wurdaPointerHover()
+                                } else {
+                                    NavigationLink(value: InscriptionRoute(idOrSignum: item.id)) {
+                                        inscriptionRow(item)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
-                            .buttonStyle(.plain)
 
-                            if idx < filteredInscriptions.count - 1 {
+                            if idx < filteredInscriptions.count - 1 && !isSidebarEmbedded {
                                 Divider().overlay(WurdaColor.border)
                             }
                         }
@@ -87,15 +124,15 @@ public struct InscriptionsListView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, WurdaSpace.s2)
             }
-            .padding(.horizontal, WurdaSpace.s4)
+            .padding(.horizontal, isSidebarEmbedded ? WurdaSpace.s3 : WurdaSpace.s4)
             .padding(.vertical, WurdaSpace.s3)
-            .frame(maxWidth: 700, alignment: .leading)
+            .frame(maxWidth: isSidebarEmbedded ? .infinity : 700, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .center)
         }
-        .background(WurdaColor.bgPage.ignoresSafeArea())
+        .background(WurdaColor.bgPage)
         .scrollDismissesKeyboard(.immediately)
         .dismissKeyboardOnBackgroundTap()
-        .navigationTitle("Inscriptions")
+        .navigationTitle(isSidebarEmbedded ? "" : "Inscriptions")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await loadInscriptions()
@@ -160,6 +197,9 @@ public struct InscriptionsListView: View {
         do {
             let result = try await engine.inscriptions()
             allInscriptions = result.inscriptions
+            if let first = result.inscriptions.first {
+                onDefaultInscription?(first.id)
+            }
         } catch {
             loadError = "Could not load inscriptions."
         }

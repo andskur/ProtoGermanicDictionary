@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Wurda
 import WurdaDesign
 import WurdaDesignUI
@@ -13,10 +14,15 @@ public struct RunesTabView: View {
     }
 
     @Bindable var appState: AppState
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var mode: Mode = .write
 
     public init(appState: AppState) {
         self.appState = appState
+    }
+
+    private var isRegularPad: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad && horizontalSizeClass == .regular
     }
 
     public var body: some View {
@@ -47,7 +53,7 @@ public struct RunesTabView: View {
                 .padding(.horizontal, WurdaSpace.s4)
                 .padding(.top, WurdaSpace.s3)
                 .padding(.bottom, WurdaSpace.s6)
-                .frame(maxWidth: 700, alignment: .leading)
+                .frame(maxWidth: isRegularPad ? 920 : 700, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .background(WurdaColor.bgPage.ignoresSafeArea())

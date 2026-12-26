@@ -12,6 +12,33 @@ public struct WordsJumpRequest: Equatable, Sendable {
     }
 }
 
+public struct WordsRevealRequest: Equatable, Sendable {
+    public let entryID: String
+    public let nonce: Int
+
+    public init(entryID: String, nonce: Int) {
+        self.entryID = entryID
+        self.nonce = nonce
+    }
+}
+
+public struct WordsScrollAnchor: Equatable, Sendable {
+    public let entryID: String
+    public let topOffset: CGFloat
+
+    public init(entryID: String, topOffset: CGFloat) {
+        self.entryID = entryID
+        self.topOffset = topOffset
+    }
+}
+
+/// Non-observable scroll position store so scrolling never triggers SwiftUI re-renders.
+@MainActor
+public final class WordsScrollStore {
+    public var anchor: WordsScrollAnchor?
+    public init() {}
+}
+
 /// UIKit `UITableView` wrapper backing the A-to-Z words list so jumping to any letter
 /// (including `Þ` and `-`, under every filter and Dynamic Type size) lands deterministically
 /// with the letter header aligned at the top edge below the pinned search bar.
@@ -19,6 +46,11 @@ public struct WordsTableView: UIViewRepresentable {
     public let sections: [WordIndexBrowsing.LetterSection]
     public let filterKey: String
     public let jumpRequest: WordsJumpRequest?
+    public let selectedEntryID: String?
+    public let keyboardFocusedEntryID: String?
+    public let showsSelectionHighlight: Bool
+    public let scrollStore: WordsScrollStore?
+    public let revealEntryRequest: WordsRevealRequest?
     public let onVisibleLetterChange: (String) -> Void
     public let onSelectEntry: (WordIndex.Entry) -> Void
 
@@ -26,18 +58,29 @@ public struct WordsTableView: UIViewRepresentable {
         sections: [WordIndexBrowsing.LetterSection],
         filterKey: String,
         jumpRequest: WordsJumpRequest?,
+        selectedEntryID: String? = nil,
+        keyboardFocusedEntryID: String? = nil,
+        showsSelectionHighlight: Bool = false,
+        scrollStore: WordsScrollStore? = nil,
+        revealEntryRequest: WordsRevealRequest? = nil,
         onVisibleLetterChange: @escaping (String) -> Void,
         onSelectEntry: @escaping (WordIndex.Entry) -> Void
     ) {
         self.sections = sections
         self.filterKey = filterKey
         self.jumpRequest = jumpRequest
+        self.selectedEntryID = selectedEntryID
+        self.keyboardFocusedEntryID = keyboardFocusedEntryID
+        self.showsSelectionHighlight = showsSelectionHighlight
+        self.scrollStore = scrollStore
+        self.revealEntryRequest = revealEntryRequest
         self.onVisibleLetterChange = onVisibleLetterChange
         self.onSelectEntry = onSelectEntry
     }
 
     public func makeCoordinator() -> Coordinator {
         Coordinator(
+            scrollStore: scrollStore,
             onVisibleLetterChange: onVisibleLetterChange,
             onSelectEntry: onSelectEntry
         )
@@ -47,6 +90,7 @@ public struct WordsTableView: UIViewRepresentable {
         WurdaFonts.registerAll()
         let tableView = WordsUITableView(frame: .zero, style: .plain)
         tableView.backgroundColor = WordsUIKitPalette.bgPage
+        tableView.separatorStyle = showsSelectionHighlight ? .none : .singleLine
         tableView.separatorColor = WordsUIKitPalette.border
         tableView.separatorInset = UIEdgeInsets(top: 0, left: WurdaSpace.s4, bottom: 0, right: 0)
         tableView.sectionHeaderTopPadding = 0
@@ -64,17 +108,42 @@ public struct WordsTableView: UIViewRepresentable {
         tableView.dataSource = context.coordinator
         tableView.delegate = context.coordinator
         context.coordinator.tableView = tableView
-        context.coordinator.updateData(sections: sections, filterKey: filterKey, in: tableView, fromSwiftUIUpdate: true)
+        context.coordinator.selectedEntryID = selectedEntryID
+        context.coordinator.keyboardFocusedEntryID = keyboardFocusedEntryID
+        context.coordinator.showsSelectionHighlight = showsSelectionHighlight
+        context.coordinator.updateData(
+            sections: sections,
+            filterKey: filterKey,
+            in: tableView,
+            fromSwiftUIUpdate: true
+        )
         return tableView
     }
 
     public func updateUIView(_ tableView: UITableView, context: Context) {
+        context.coordinator.scrollStore = scrollStore
         context.coordinator.onVisibleLetterChange = onVisibleLetterChange
         context.coordinator.onSelectEntry = onSelectEntry
-        context.coordinator.updateData(sections: sections, filterKey: filterKey, in: tableView, fromSwiftUIUpdate: true)
+        tableView.separatorStyle = showsSelectionHighlight ? .none : .singleLine
+        context.coordinator.updateData(
+            sections: sections,
+            filterKey: filterKey,
+            in: tableView,
+            fromSwiftUIUpdate: true
+        )
+        context.coordinator.updateSelection(
+            selectedEntryID: selectedEntryID,
+            keyboardFocusedEntryID: keyboardFocusedEntryID,
+            showsSelectionHighlight: showsSelectionHighlight,
+            in: tableView
+        )
         if let jumpRequest, jumpRequest.nonce != context.coordinator.lastHandledJumpNonce {
             context.coordinator.lastHandledJumpNonce = jumpRequest.nonce
             context.coordinator.jumpToLetter(jumpRequest.letter, in: tableView)
+        }
+        if let revealEntryRequest, revealEntryRequest.nonce != context.coordinator.lastHandledRevealNonce {
+            context.coordinator.lastHandledRevealNonce = revealEntryRequest.nonce
+            context.coordinator.revealEntryIfNeeded(revealEntryRequest.entryID, in: tableView)
         }
     }
 
@@ -83,18 +152,26 @@ public struct WordsTableView: UIViewRepresentable {
         weak var tableView: UITableView?
         var sections: [WordIndexBrowsing.LetterSection] = []
         var filterKey: String = ""
+        var selectedEntryID: String?
+        var keyboardFocusedEntryID: String?
+        var showsSelectionHighlight = false
+        var scrollStore: WordsScrollStore?
         var lastHandledJumpNonce: Int = -1
+        var lastHandledRevealNonce: Int = -1
         var lastReportedLetter: String = ""
         var onVisibleLetterChange: (String) -> Void
         var onSelectEntry: (WordIndex.Entry) -> Void
 
         private var isProgrammaticJump = false
         private var lastTotalEntryCount = 0
+        private var didAttemptAnchorRestore = false
 
         init(
+            scrollStore: WordsScrollStore?,
             onVisibleLetterChange: @escaping (String) -> Void,
             onSelectEntry: @escaping (WordIndex.Entry) -> Void
         ) {
+            self.scrollStore = scrollStore
             self.onVisibleLetterChange = onVisibleLetterChange
             self.onSelectEntry = onSelectEntry
         }
@@ -111,7 +188,10 @@ public struct WordsTableView: UIViewRepresentable {
                 || newSections.count != sections.count
                 || newTotalCount != lastTotalEntryCount
 
-            guard structureChanged else { return }
+            guard structureChanged else {
+                attemptPendingAnchorRestore(in: tableView)
+                return
+            }
 
             let wasEmpty = sections.isEmpty
             sections = newSections
@@ -123,7 +203,8 @@ public struct WordsTableView: UIViewRepresentable {
                 tableView.layoutIfNeeded()
             }
 
-            if filterChanged || wasEmpty {
+            if filterChanged {
+                didAttemptAnchorRestore = true
                 isProgrammaticJump = true
                 tableView.setContentOffset(CGPoint(x: 0, y: -tableView.adjustedContentInset.top), animated: false)
                 if tableView.bounds.height > 0 {
@@ -134,8 +215,80 @@ public struct WordsTableView: UIViewRepresentable {
                 if let firstLetter = newSections.first?.letter {
                     reportVisibleLetter(firstLetter, async: fromSwiftUIUpdate)
                 }
+            } else if wasEmpty {
+                if !attemptPendingAnchorRestore(in: tableView) {
+                    isProgrammaticJump = true
+                    tableView.setContentOffset(CGPoint(x: 0, y: -tableView.adjustedContentInset.top), animated: false)
+                    if tableView.bounds.height > 0 {
+                        tableView.layoutIfNeeded()
+                    }
+                    isProgrammaticJump = false
+                    if let firstLetter = newSections.first?.letter {
+                        reportVisibleLetter(firstLetter, async: fromSwiftUIUpdate)
+                    }
+                }
             } else {
                 updateActiveLetterFromScrollPosition(tableView, async: fromSwiftUIUpdate)
+            }
+        }
+
+        @discardableResult
+        private func attemptPendingAnchorRestore(in tableView: UITableView) -> Bool {
+            guard !didAttemptAnchorRestore else { return true }
+            guard let anchor = scrollStore?.anchor else {
+                didAttemptAnchorRestore = true
+                return false
+            }
+            guard tableView.bounds.height > 0, !sections.isEmpty else {
+                // Defer until the table view receives its frame.
+                return true
+            }
+            didAttemptAnchorRestore = true
+            guard let indexPath = indexPath(forEntryID: anchor.entryID) else {
+                return false
+            }
+
+            isProgrammaticJump = true
+            defer { isProgrammaticJump = false }
+
+            tableView.scrollToRow(at: indexPath, at: .top, animated: false)
+            tableView.layoutIfNeeded()
+            let rowRect = tableView.rectForRow(at: indexPath)
+            let topInset = tableView.adjustedContentInset.top
+            let bottomInset = tableView.adjustedContentInset.bottom
+            let maxOffsetY = max(-topInset, tableView.contentSize.height - tableView.bounds.height + bottomInset)
+            let targetY = min(max(-topInset, rowRect.minY - topInset - anchor.topOffset), maxOffsetY)
+            tableView.setContentOffset(CGPoint(x: 0, y: targetY), animated: false)
+            tableView.layoutIfNeeded()
+            updateActiveLetterFromScrollPosition(tableView, async: true)
+            return true
+        }
+
+        func updateSelection(
+            selectedEntryID newSelectedID: String?,
+            keyboardFocusedEntryID newFocusedID: String?,
+            showsSelectionHighlight newShowsHighlight: Bool,
+            in tableView: UITableView
+        ) {
+            let changed = newSelectedID != selectedEntryID
+                || newFocusedID != keyboardFocusedEntryID
+                || newShowsHighlight != showsSelectionHighlight
+            guard changed else { return }
+
+            selectedEntryID = newSelectedID
+            keyboardFocusedEntryID = newFocusedID
+            showsSelectionHighlight = newShowsHighlight
+
+            for cell in tableView.visibleCells {
+                guard let wordCell = cell as? WordRowCell,
+                      let entryID = wordCell.entryID else { continue }
+                let isSelected = showsSelectionHighlight && entryID == selectedEntryID
+                let isFocused = showsSelectionHighlight && entryID == keyboardFocusedEntryID
+                wordCell.applySelectionState(
+                    isRowSelected: isSelected,
+                    isKeyboardFocused: isFocused,
+                    showsSelectionHighlight: showsSelectionHighlight
+                )
             }
         }
 
@@ -157,7 +310,32 @@ public struct WordsTableView: UIViewRepresentable {
             // Re-run once more after dynamic row sizing settles during long jumps or large text.
             alignSectionHeaderToTop(sectionIndex: sectionIndex, in: tableView)
 
+            recordScrollAnchor(in: tableView)
             reportVisibleLetter(letter, async: true)
+        }
+
+        func revealEntryIfNeeded(_ entryID: String, in tableView: UITableView) {
+            guard let indexPath = indexPath(forEntryID: entryID) else { return }
+            let rowRect = tableView.rectForRow(at: indexPath)
+            let visibleTop = tableView.contentOffset.y + tableView.adjustedContentInset.top
+            let visibleBottom = tableView.contentOffset.y + tableView.bounds.height - tableView.adjustedContentInset.bottom
+            guard rowRect.minY < visibleTop || rowRect.maxY > visibleBottom else { return }
+
+            isProgrammaticJump = true
+            defer { isProgrammaticJump = false }
+            tableView.scrollToRow(at: indexPath, at: .none, animated: false)
+            tableView.layoutIfNeeded()
+            recordScrollAnchor(in: tableView)
+            updateActiveLetterFromScrollPosition(tableView, async: true)
+        }
+
+        private func indexPath(forEntryID entryID: String) -> IndexPath? {
+            for (sectionIdx, section) in sections.enumerated() {
+                if let rowIdx = section.entries.firstIndex(where: { $0.id == entryID }) {
+                    return IndexPath(row: rowIdx, section: sectionIdx)
+                }
+            }
+            return nil
         }
 
         private func alignSectionHeaderToTop(sectionIndex: Int, in tableView: UITableView) {
@@ -170,6 +348,18 @@ public struct WordsTableView: UIViewRepresentable {
                 tableView.setContentOffset(CGPoint(x: 0, y: targetY), animated: false)
                 tableView.layoutIfNeeded()
             }
+        }
+
+        private func recordScrollAnchor(in tableView: UITableView) {
+            guard let firstVisible = tableView.indexPathsForVisibleRows?.first,
+                  sections.indices.contains(firstVisible.section),
+                  sections[firstVisible.section].entries.indices.contains(firstVisible.row) else {
+                return
+            }
+            let entry = sections[firstVisible.section].entries[firstVisible.row]
+            let rowRect = tableView.rectForRow(at: firstVisible)
+            let visibleTop = tableView.contentOffset.y + tableView.adjustedContentInset.top
+            scrollStore?.anchor = WordsScrollAnchor(entryID: entry.id, topOffset: rowRect.minY - visibleTop)
         }
 
         private func reportVisibleLetter(_ letter: String, async: Bool = false) {
@@ -193,7 +383,6 @@ public struct WordsTableView: UIViewRepresentable {
                 return
             }
 
-            // Probe slightly below the pinned section header so the active letter matches the first visible word.
             let sampleHeaderHeight = tableView.headerView(forSection: tableView.indexPathsForVisibleRows?.first?.section ?? 0)?.bounds.height ?? 34
             let probePoint = CGPoint(x: 24, y: topEdge + sampleHeaderHeight + 4)
 
@@ -229,7 +418,16 @@ public struct WordsTableView: UIViewRepresentable {
             }
             let section = sections[indexPath.section]
             let entry = section.entries[indexPath.row]
-            cell.configure(entry: entry, letter: section.letter, row: indexPath.row)
+            let isSelected = showsSelectionHighlight && entry.id == selectedEntryID
+            let isFocused = showsSelectionHighlight && entry.id == keyboardFocusedEntryID
+            cell.configure(
+                entry: entry,
+                letter: section.letter,
+                row: indexPath.row,
+                isRowSelected: isSelected,
+                isKeyboardFocused: isFocused,
+                showsSelectionHighlight: showsSelectionHighlight
+            )
             return cell
         }
 
@@ -242,19 +440,36 @@ public struct WordsTableView: UIViewRepresentable {
                 return nil
             }
             let item = sections[section]
-            header.configure(title: item.displayTitle, letter: item.letter)
+            header.configure(
+                title: item.displayTitle,
+                letter: item.letter,
+                showsBottomSeparator: !showsSelectionHighlight
+            )
             return header
         }
 
         public func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-            tableView.deselectRow(at: indexPath, animated: true)
             let entry = sections[indexPath.section].entries[indexPath.row]
+            if showsSelectionHighlight {
+                tableView.deselectRow(at: indexPath, animated: false)
+                updateSelection(
+                    selectedEntryID: entry.id,
+                    keyboardFocusedEntryID: entry.id,
+                    showsSelectionHighlight: true,
+                    in: tableView
+                )
+            } else {
+                tableView.deselectRow(at: indexPath, animated: true)
+            }
             KeyboardDismissal.dismiss()
             onSelectEntry(entry)
         }
 
         public func scrollViewDidScroll(_ scrollView: UIScrollView) {
             guard let tableView = scrollView as? UITableView else { return }
+            if !isProgrammaticJump {
+                recordScrollAnchor(in: tableView)
+            }
             updateActiveLetterFromScrollPosition(tableView)
         }
     }
@@ -342,17 +557,30 @@ private enum WordsUIKitPalette {
     static let textPrimary = color(WurdaColorTokens.textPrimary)
     static let textSecondary = color(WurdaColorTokens.textSecondary)
     static let textMuted = color(WurdaColorTokens.textMuted)
+    static let attestedBg = color(WurdaColorTokens.labelAttestedBg)
+    static let attestedFg = color(WurdaColorTokens.labelAttestedFg)
+    static let focus = color(WurdaColorTokens.focus)
 
     private static func color(_ spec: WurdaColorTokenSpec) -> UIColor {
         UIColor(named: spec.assetName, in: WurdaColor.bundle, compatibleWith: nil) ?? .systemBackground
     }
 }
 
-private final class WordRowCell: UITableViewCell {
+private final class WordRowCell: UITableViewCell, UIPointerInteractionDelegate {
     static let reuseIdentifier = "WordRowCell"
 
+    private let selectionPillView = UIView()
+    private let focusRingView = UIView()
     private let lemmaLabel = UILabel()
     private let glossLabel = UILabel()
+    private let attestedPill = UILabel()
+    private let attestedContainer = UIView()
+    private var entryAttested = false
+    private var showsPillMode = false
+    private var isHovered = false
+    private var isRowSelectedState = false
+    private var isKeyboardFocusedState = false
+    private(set) var entryID: String?
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -365,11 +593,27 @@ private final class WordRowCell: UITableViewCell {
 
     private func setup() {
         backgroundColor = WordsUIKitPalette.bgPage
-        contentView.backgroundColor = WordsUIKitPalette.bgPage
+        contentView.backgroundColor = .clear
 
         let selectedBG = UIView()
         selectedBG.backgroundColor = WordsUIKitPalette.bgHover
         selectedBackgroundView = selectedBG
+
+        selectionPillView.backgroundColor = WordsUIKitPalette.bgHover
+        selectionPillView.layer.cornerRadius = WurdaRadius.control
+        selectionPillView.layer.cornerCurve = .continuous
+        selectionPillView.translatesAutoresizingMaskIntoConstraints = false
+        selectionPillView.isHidden = true
+        contentView.addSubview(selectionPillView)
+
+        focusRingView.backgroundColor = .clear
+        focusRingView.layer.cornerRadius = WurdaRadius.control
+        focusRingView.layer.cornerCurve = .continuous
+        focusRingView.layer.borderWidth = 1.5
+        focusRingView.layer.borderColor = WordsUIKitPalette.focus.cgColor
+        focusRingView.translatesAutoresizingMaskIntoConstraints = false
+        focusRingView.isHidden = true
+        contentView.addSubview(focusRingView)
 
         let lemmaBase = UIFont(name: WurdaFonts.sourceSerifSemibold.postScriptName, size: WurdaFontMetrics.lemmaListSize)
             ?? .preferredFont(forTextStyle: .title3)
@@ -385,7 +629,29 @@ private final class WordRowCell: UITableViewCell {
         glossLabel.textColor = WordsUIKitPalette.textSecondary
         glossLabel.numberOfLines = 2
 
-        let stack = UIStackView(arrangedSubviews: [lemmaLabel, glossLabel])
+        let badgeBase = UIFont(name: WurdaFonts.interSemiBold.postScriptName, size: WurdaFontMetrics.labelSize)
+            ?? .preferredFont(forTextStyle: .caption2)
+        attestedPill.font = UIFontMetrics(forTextStyle: .caption2).scaledFont(for: badgeBase)
+        attestedPill.adjustsFontForContentSizeCategory = true
+        attestedPill.textColor = WordsUIKitPalette.attestedFg
+        attestedPill.text = "attested"
+        attestedPill.translatesAutoresizingMaskIntoConstraints = false
+
+        attestedContainer.backgroundColor = WordsUIKitPalette.attestedBg
+        attestedContainer.layer.cornerRadius = 10
+        attestedContainer.layer.cornerCurve = .continuous
+        attestedContainer.translatesAutoresizingMaskIntoConstraints = false
+        attestedContainer.addSubview(attestedPill)
+        attestedContainer.setContentHuggingPriority(.required, for: .horizontal)
+        attestedContainer.setContentCompressionResistancePriority(.required, for: .horizontal)
+        attestedContainer.isHidden = true
+
+        let headerRow = UIStackView(arrangedSubviews: [lemmaLabel, attestedContainer])
+        headerRow.axis = .horizontal
+        headerRow.alignment = .center
+        headerRow.spacing = WurdaSpace.s2
+
+        let stack = UIStackView(arrangedSubviews: [headerRow, glossLabel])
         stack.axis = .vertical
         stack.spacing = 2
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -395,24 +661,119 @@ private final class WordRowCell: UITableViewCell {
         minHeight.priority = .defaultHigh
 
         NSLayoutConstraint.activate([
+            selectionPillView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
+            selectionPillView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -4),
+            selectionPillView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 2),
+            selectionPillView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -2),
+
+            focusRingView.leadingAnchor.constraint(equalTo: selectionPillView.leadingAnchor),
+            focusRingView.trailingAnchor.constraint(equalTo: selectionPillView.trailingAnchor),
+            focusRingView.topAnchor.constraint(equalTo: selectionPillView.topAnchor),
+            focusRingView.bottomAnchor.constraint(equalTo: selectionPillView.bottomAnchor),
+
+            attestedPill.leadingAnchor.constraint(equalTo: attestedContainer.leadingAnchor, constant: 8),
+            attestedPill.trailingAnchor.constraint(equalTo: attestedContainer.trailingAnchor, constant: -8),
+            attestedPill.topAnchor.constraint(equalTo: attestedContainer.topAnchor, constant: 3),
+            attestedPill.bottomAnchor.constraint(equalTo: attestedContainer.bottomAnchor, constant: -3),
+
             stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: WurdaSpace.s4),
             stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -WurdaSpace.s2),
             stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: WurdaSpace.s2),
             stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -WurdaSpace.s2),
             minHeight,
         ])
+
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            contentView.addInteraction(UIPointerInteraction(delegate: self))
+            let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleHover(_:)))
+            contentView.addGestureRecognizer(hover)
+        }
+
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
+            self.focusRingView.layer.borderColor = WordsUIKitPalette.focus.resolvedColor(with: self.traitCollection).cgColor
+        }
     }
 
-    func configure(entry: WordIndex.Entry, letter: String, row: Int) {
+    @objc private func handleHover(_ gesture: UIHoverGestureRecognizer) {
+        switch gesture.state {
+        case .began, .changed:
+            isHovered = true
+        default:
+            isHovered = false
+        }
+        refreshHighlights()
+    }
+
+    func pointerInteraction(_ interaction: UIPointerInteraction, styleFor region: UIPointerRegion) -> UIPointerStyle? {
+        guard showsPillMode else { return nil }
+        let preview = UITargetedPreview(view: selectionPillView)
+        return UIPointerStyle(effect: .highlight(preview))
+    }
+
+    func configure(
+        entry: WordIndex.Entry,
+        letter: String,
+        row: Int,
+        isRowSelected: Bool,
+        isKeyboardFocused: Bool,
+        showsSelectionHighlight: Bool
+    ) {
+        entryID = entry.id
+        entryAttested = entry.attested
         let displayLemma = AppFormatting.displayLemma(entry.lemma, attested: entry.attested)
         lemmaLabel.text = WurdaTypography.lemmaDisplayString(displayLemma)
         glossLabel.text = entry.gloss
         glossLabel.isHidden = entry.gloss.isEmpty
 
+        applySelectionState(
+            isRowSelected: isRowSelected,
+            isKeyboardFocused: isKeyboardFocused,
+            showsSelectionHighlight: showsSelectionHighlight
+        )
+
         isAccessibilityElement = true
-        accessibilityTraits = [.button]
-        accessibilityLabel = entry.gloss.isEmpty ? displayLemma : "\(displayLemma), \(entry.gloss)"
+        var traits: UIAccessibilityTraits = [.button]
+        if isRowSelected {
+            traits.insert(.selected)
+        }
+        accessibilityTraits = traits
+        if entry.attested && showsSelectionHighlight {
+            accessibilityLabel = entry.gloss.isEmpty ? "\(displayLemma), attested" : "\(displayLemma), \(entry.gloss), attested"
+        } else {
+            accessibilityLabel = entry.gloss.isEmpty ? displayLemma : "\(displayLemma), \(entry.gloss)"
+        }
         accessibilityIdentifier = "word-row-\(letter)-\(row)"
+    }
+
+    func applySelectionState(
+        isRowSelected: Bool,
+        isKeyboardFocused: Bool,
+        showsSelectionHighlight: Bool
+    ) {
+        showsPillMode = showsSelectionHighlight
+        isRowSelectedState = isRowSelected
+        isKeyboardFocusedState = isKeyboardFocused
+        selectionStyle = showsSelectionHighlight ? .none : .default
+        attestedContainer.isHidden = !(showsSelectionHighlight && entryAttested)
+        focusRingView.layer.borderColor = WordsUIKitPalette.focus.resolvedColor(with: traitCollection).cgColor
+        refreshHighlights()
+    }
+
+    private func refreshHighlights() {
+        let showFill = showsPillMode && (isRowSelectedState || isHovered)
+        selectionPillView.isHidden = !showFill
+        selectionPillView.alpha = isRowSelectedState ? 1.0 : 0.6
+        focusRingView.isHidden = !(showsPillMode && isKeyboardFocusedState && !isRowSelectedState)
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        isHovered = false
+        entryID = nil
+        entryAttested = false
+        selectionPillView.isHidden = true
+        focusRingView.isHidden = true
+        attestedContainer.isHidden = true
     }
 }
 
@@ -420,6 +781,7 @@ private final class LetterHeaderView: UITableViewHeaderFooterView {
     static let reuseIdentifier = "LetterHeaderView"
 
     private let titleLabel = UILabel()
+    private let separator = UIView()
     private let baseFont: UIFont
     private var separatorHeightConstraint: NSLayoutConstraint?
 
@@ -439,7 +801,6 @@ private final class LetterHeaderView: UITableViewHeaderFooterView {
         config.backgroundColor = WordsUIKitPalette.bgPage
         backgroundConfiguration = config
 
-        let separator = UIView()
         separator.backgroundColor = WordsUIKitPalette.border
         separator.translatesAutoresizingMaskIntoConstraints = false
 
@@ -473,7 +834,8 @@ private final class LetterHeaderView: UITableViewHeaderFooterView {
         separatorHeightConstraint?.constant = 1.0 / scale
     }
 
-    func configure(title: String, letter: String) {
+    func configure(title: String, letter: String, showsBottomSeparator: Bool) {
+        separator.isHidden = !showsBottomSeparator
         let scaledFont = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: baseFont)
         titleLabel.font = scaledFont
         let kern = scaledFont.pointSize * WurdaFontMetrics.sectionHeadingTrackingEm

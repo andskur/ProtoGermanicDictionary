@@ -77,10 +77,11 @@ final class AppUITests: XCTestCase {
         let visibleBottom = min(frame.maxY, kbTop - 24)
         let startY = visibleTop + (visibleBottom - visibleTop) * 0.30
         let endY = min(visibleBottom, startY + 200)
+        let dragX = frame.midX
         let start = app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: app.frame.midX, dy: startY))
+            .withOffset(CGVector(dx: dragX, dy: startY))
         let end = app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: app.frame.midX, dy: endY))
+            .withOffset(CGVector(dx: dragX, dy: endY))
         start.press(forDuration: 0.05, thenDragTo: end)
     }
 
@@ -181,8 +182,11 @@ final class AppUITests: XCTestCase {
 
         // Return to Words and clear search to verify A-Z list & rail return.
         tapTab(app, "Words")
-        let back = app.navigationBars.buttons.firstMatch
-        while back.exists && back.isHittable {
+        for _ in 0..<4 {
+            let back = app.navigationBars.buttons.matching(
+                NSPredicate(format: "label != 'Save' AND label != 'Saved'")
+            ).firstMatch
+            guard back.exists && back.isHittable else { break }
             back.tap()
         }
         let clearButton = app.buttons["Clear search"]
@@ -494,7 +498,22 @@ final class AppUITests: XCTestCase {
     }
 
     private func returnToMoreRoot(_ app: XCUIApplication) {
-        let navBack = app.navigationBars.buttons.firstMatch
+        let inscriptionsRow = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Inscriptions")).firstMatch
+        if app.staticTexts["More"].exists && inscriptionsRow.exists {
+            return
+        }
+
+        let sidebarMoreBack = app.buttons["inscriptions-back-to-more"].firstMatch
+        if sidebarMoreBack.exists && sidebarMoreBack.isHittable {
+            sidebarMoreBack.tap()
+            if app.staticTexts["More"].waitForExistence(timeout: 3) {
+                return
+            }
+        }
+
+        let navBack = app.navigationBars.buttons.matching(
+            NSPredicate(format: "label != 'Save' AND label != 'Saved'")
+        ).firstMatch
         if navBack.waitForExistence(timeout: 2), navBack.isHittable {
             navBack.tap()
         } else if app.buttons["Back"].firstMatch.exists, app.buttons["Back"].firstMatch.isHittable {
@@ -549,6 +568,121 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(licencesRow.waitForExistence(timeout: 5))
         licencesRow.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Bundled fonts")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testIPadWordsSplitViewAndTwoColumnWordPage() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad split layout test")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = launchApp()
+
+        let table = app.tables["words-table-view"].firstMatch
+        let search = app.textFields["words-search-field"].firstMatch
+        let rail = app.otherElements["words-alphabet-rail"].firstMatch
+        XCTAssertTrue(table.waitForExistence(timeout: 10), "Words table should be visible in left pane")
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "Search field should be visible in left pane")
+        XCTAssertTrue(rail.waitForExistence(timeout: 10), "Alphabet rail should be visible in left pane")
+        XCTAssertTrue(
+            app.buttons["Save"].waitForExistence(timeout: 10) || app.buttons["Saved"].exists,
+            "Default Word of the Day should be open on the right pane"
+        )
+
+        // Confirm search box leading edge aligns with list text leading edge.
+        let headerA = table.staticTexts["section-header-a"].firstMatch
+        if headerA.waitForExistence(timeout: 5) {
+            XCTAssertLessThanOrEqual(
+                abs(search.frame.minX - headerA.frame.minX),
+                6,
+                "Search box and list header should share leading alignment"
+            )
+        }
+
+        // Jump to H and open hurna without moving the list.
+        let letterH = app.buttons["alphabet-h"].firstMatch
+        XCTAssertTrue(letterH.waitForExistence(timeout: 5))
+        letterH.tap()
+
+        let hurnaCell = table.cells.matching(NSPredicate(format: "label CONTAINS[c] %@", "hurną")).firstMatch
+        if !hurnaCell.waitForExistence(timeout: 5) {
+            search.tap()
+            search.typeText("hurna")
+            let hurnaHit = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "horn")).firstMatch
+            XCTAssertTrue(hurnaHit.waitForExistence(timeout: 10))
+            hurnaHit.tap()
+        } else {
+            let beforeY = hurnaCell.frame.minY
+            hurnaCell.tap()
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "hurną")).firstMatch.waitForExistence(timeout: 10))
+            let afterY = hurnaCell.frame.minY
+            XCTAssertLessThanOrEqual(abs(afterY - beforeY), 2, "Choosing a word must not scroll the list")
+        }
+
+        let formsCard = app.otherElements["word-card-forms"].firstMatch
+        let carvedCard = app.otherElements["word-card-carved-on"].firstMatch
+        XCTAssertTrue(formsCard.waitForExistence(timeout: 10), "Forms card should appear on wide word page")
+        XCTAssertTrue(carvedCard.waitForExistence(timeout: 10), "Carved on card should appear on wide word page")
+        XCTAssertLessThan(
+            formsCard.frame.minX,
+            carvedCard.frame.minX,
+            "Forms should sit in the left column and Carved on in the right column"
+        )
+    }
+
+    func testIPadRotationPreservesOpenWordAndSearch() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad split layout test")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = launchApp()
+
+        let search = app.textFields["words-search-field"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("wolf")
+
+        let wulfaz = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "wulfaz")).firstMatch
+        XCTAssertTrue(wulfaz.waitForExistence(timeout: 10))
+        wulfaz.tap()
+
+        XCTAssertTrue(app.otherElements["word-card-forms"].firstMatch.waitForExistence(timeout: 10))
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertEqual(search.value as? String, "wolf")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "wulfaz")).firstMatch.waitForExistence(timeout: 5))
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertEqual(search.value as? String, "wolf")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "wulfaz")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testIPadSavedAndMoreInscriptionsSplitAndWideTabs() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad split layout test")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = launchApp()
+
+        tapTab(app, "Saved")
+        XCTAssertTrue(app.staticTexts["Saved"].waitForExistence(timeout: 5))
+        app.buttons["Drafts"].firstMatch.tap()
+        let newDraft = app.buttons["New draft"].firstMatch
+        XCTAssertTrue(newDraft.waitForExistence(timeout: 5))
+        newDraft.tap()
+        XCTAssertTrue(app.textFields["Draft title"].waitForExistence(timeout: 10), "Draft editor should open in right pane")
+
+        tapTab(app, "More")
+        let inscriptionsRow = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Inscriptions")).firstMatch
+        XCTAssertTrue(inscriptionsRow.waitForExistence(timeout: 10))
+        inscriptionsRow.tap()
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "278")).firstMatch.waitForExistence(timeout: 10),
+            "Inscriptions count should stay visible in left pane"
+        )
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Scandinavian Runic-text Database")).firstMatch.waitForExistence(timeout: 10),
+            "First inscription detail should open in right pane"
+        )
+
+        tapTab(app, "Runes")
+        XCTAssertTrue(app.staticTexts["Why these runes"].waitForExistence(timeout: 10))
+
+        tapTab(app, "Verse")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Rhymes on")).firstMatch.waitForExistence(timeout: 10))
     }
 }
 

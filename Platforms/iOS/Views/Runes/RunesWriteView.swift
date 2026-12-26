@@ -7,6 +7,8 @@ import WurdaDesignUI
 public struct RunesWriteView: View {
     @Bindable var appState: AppState
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var inputText = "hurną"
     @State private var result: WriteResult?
     @State private var attestations: [Attestation] = []
@@ -81,6 +83,7 @@ public struct RunesWriteView: View {
                             )
                     }
                     .buttonStyle(.plain)
+                    .wurdaPointerHover()
 
                     if let rendered = renderShareImage(result) {
                         ShareLink(
@@ -101,57 +104,28 @@ public struct RunesWriteView: View {
                                         .stroke(WurdaColor.border, lineWidth: 1)
                                 )
                         }
+                        .wurdaPointerHover()
                     }
                 }
 
-                SectionCard(title: "Why these runes") {
-                    VStack(alignment: .leading, spacing: WurdaSpace.s2) {
-                        let notes = AppFormatting.formatRuneNotes(from: result)
-                        ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
-                            Text(note)
-                                .font(WurdaTypography.body)
-                                .foregroundStyle(WurdaColor.textPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                let useSideBySide = UIDevice.current.userInterfaceIdiom == .pad
+                    && horizontalSizeClass == .regular
+                    && !dynamicTypeSize.isAccessibilitySize
+                    && attestations.first != nil
 
-                        if !result.warnings.isEmpty {
-                            ForEach(Array(result.warnings.enumerated()), id: \.offset) { _, warning in
-                                Text(warning.message)
-                                    .font(WurdaTypography.small)
-                                    .foregroundStyle(WurdaColor.accent)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-
-                        Text(AppConfig.current.orthographyNote)
-                            .font(WurdaTypography.small)
-                            .foregroundStyle(WurdaColor.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                if useSideBySide, let first = attestations.first {
+                    HStack(alignment: .top, spacing: WurdaSpace.s4) {
+                        whyRunesCard(result)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                        onRealObjectCard(first)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
-                }
+                } else {
+                    whyRunesCard(result)
 
-                if let first = attestations.first {
-                    NavigationLink(value: InscriptionRoute(idOrSignum: first.inscriptionId)) {
-                        SectionCard(title: "On a real object") {
-                            VStack(alignment: .leading, spacing: WurdaSpace.s2) {
-                                let form = AppFormatting.cleanAttestationForm(first)
-                                let label = first.kind == .compound ? "in \(form)" : form
-                                Text("\(first.objectTypeEn ?? "Inscription") (\(first.signum)) spells this word \(label).")
-                                    .font(WurdaTypography.body)
-                                    .foregroundStyle(WurdaColor.textPrimary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                if let runes = first.runes, !runes.isEmpty {
-                                    Text(runes)
-                                        .wurdaRunicFont(baseSize: WurdaFontMetrics.bodySize, relativeTo: .body)
-                                        .foregroundStyle(WurdaColor.textPrimary)
-                                }
-                                Text(AppFormatting.rundataCredit)
-                                    .font(WurdaTypography.small)
-                                    .foregroundStyle(WurdaColor.textMuted)
-                            }
-                        }
+                    if let first = attestations.first {
+                        onRealObjectCard(first)
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }
@@ -160,6 +134,59 @@ public struct RunesWriteView: View {
             copiedNotice = false
             runWrite()
         }
+    }
+
+    private func whyRunesCard(_ result: WriteResult) -> some View {
+        SectionCard(title: "Why these runes") {
+            VStack(alignment: .leading, spacing: WurdaSpace.s2) {
+                let notes = AppFormatting.formatRuneNotes(from: result)
+                ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
+                    Text(note)
+                        .font(WurdaTypography.body)
+                        .foregroundStyle(WurdaColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if !result.warnings.isEmpty {
+                    ForEach(Array(result.warnings.enumerated()), id: \.offset) { _, warning in
+                        Text(warning.message)
+                            .font(WurdaTypography.small)
+                            .foregroundStyle(WurdaColor.accent)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                Text(AppConfig.current.orthographyNote)
+                    .font(WurdaTypography.small)
+                    .foregroundStyle(WurdaColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func onRealObjectCard(_ first: Attestation) -> some View {
+        NavigationLink(value: InscriptionRoute(idOrSignum: first.inscriptionId)) {
+            SectionCard(title: "On a real object") {
+                VStack(alignment: .leading, spacing: WurdaSpace.s2) {
+                    let form = AppFormatting.cleanAttestationForm(first)
+                    let label = first.kind == .compound ? "in \(form)" : form
+                    Text("\(first.objectTypeEn ?? "Inscription") (\(first.signum)) spells this word \(label).")
+                        .font(WurdaTypography.body)
+                        .foregroundStyle(WurdaColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let runes = first.runes, !runes.isEmpty {
+                        Text(runes)
+                            .wurdaRunicFont(baseSize: WurdaFontMetrics.bodySize, relativeTo: .body)
+                            .foregroundStyle(WurdaColor.textPrimary)
+                    }
+                    Text(AppFormatting.rundataCredit)
+                        .font(WurdaTypography.small)
+                        .foregroundStyle(WurdaColor.textMuted)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .wurdaPointerHover()
     }
 
     private func runWrite(immediate: Bool = false) {
