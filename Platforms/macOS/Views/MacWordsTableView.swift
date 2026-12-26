@@ -57,6 +57,7 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
     private nonisolated(unsafe) var boundsObserver: NSObjectProtocol?
     private nonisolated(unsafe) var frameObserver: NSObjectProtocol?
     private var lastMeasuredWidth: CGFloat = 0
+    private var cachedRowHeights: [String: CGFloat] = [:]
 
     private static let columnID = NSUserInterfaceItemIdentifier("WordColumn")
     private static let headerCellID = NSUserInterfaceItemIdentifier("MacLetterHeaderCell")
@@ -176,6 +177,7 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
         rows = flattened
         headerRowByLetter = headerMap
         rowByEntryID = entryMap
+        cachedRowHeights.removeAll(keepingCapacity: true)
         lastMeasuredWidth = max(180, scrollView.contentView.bounds.width)
 
         tableView.reloadData()
@@ -259,7 +261,7 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
 
     private func handleWidthChangeIfNeeded() {
         let width = max(180, scrollView.contentView.bounds.width)
-        guard abs(width - lastMeasuredWidth) > 1.0 else { return }
+        guard abs(width - lastMeasuredWidth) >= 4.0 else { return }
         lastMeasuredWidth = width
         if !rows.isEmpty {
             tableView.noteHeightOfRows(withIndexesChanged: IndexSet(integersIn: 0..<rows.count))
@@ -302,7 +304,14 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
             return 28
         case .entry(let entry, _, _):
             let width = max(180, scrollView.contentView.bounds.width > 0 ? scrollView.contentView.bounds.width : 280)
-            return MacWordRowCellView.measuredHeight(for: entry, width: width)
+            let bucketWidth = (width / 4.0).rounded() * 4.0
+            let key = "\(Int(bucketWidth)):\(row)"
+            if let cached = cachedRowHeights[key] {
+                return cached
+            }
+            let measured = MacWordRowCellView.measuredHeight(for: entry, width: bucketWidth)
+            cachedRowHeights[key] = measured
+            return measured
         }
     }
 
