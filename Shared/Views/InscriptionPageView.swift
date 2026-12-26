@@ -9,6 +9,7 @@ public struct InscriptionPageView: View {
     let idOrSignum: String
     let maxWidth: CGFloat
     let onOpenWord: (String) -> Void
+    let onLoadedInscription: ((String, String?) -> Void)?
 
     @State private var inscription: InscriptionResult?
     @State private var entryLemmasByID: [String: String] = [:]
@@ -19,12 +20,14 @@ public struct InscriptionPageView: View {
         appState: AppState,
         idOrSignum: String,
         maxWidth: CGFloat = 700,
-        onOpenWord: @escaping (String) -> Void
+        onOpenWord: @escaping (String) -> Void,
+        onLoadedInscription: ((String, String?) -> Void)? = nil
     ) {
         self.appState = appState
         self.idOrSignum = idOrSignum
         self.maxWidth = maxWidth
         self.onOpenWord = onOpenWord
+        self.onLoadedInscription = onLoadedInscription
     }
 
     public var body: some View {
@@ -156,6 +159,13 @@ public struct InscriptionPageView: View {
         do {
             let loaded = try await engine.inscription(idOrSignum)
             inscription = loaded
+            let displayTitle = loaded.object.findPlace.place.flatMap { place in
+                if let obj = loaded.object.objectTypeEn {
+                    return "\(place) \(obj)"
+                }
+                return place
+            } ?? loaded.object.objectTypeEn ?? loaded.signum
+            onLoadedInscription?(displayTitle, loaded.runes)
             if let index = appState.wordIndex {
                 var map: [String: String] = [:]
                 for entry in index.entries {

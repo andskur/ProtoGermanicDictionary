@@ -96,6 +96,14 @@
 		/* macOS-specific files */
 		150000000000000000000001 /* ProtoGermanicDictionaryMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230000000000000000000001 /* ProtoGermanicDictionaryMacApp.swift */; };
 		150000000000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 230000000000000000000002 /* Assets.xcassets */; };
+		150000000000000000000003 /* MacAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230000000000000000000005 /* MacAppModel.swift */; };
+		150000000000000000000004 /* MacWordsTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230000000000000000000006 /* MacWordsTableView.swift */; };
+		150000000000000000000005 /* MacAlphabetRailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230000000000000000000007 /* MacAlphabetRailView.swift */; };
+		150000000000000000000006 /* MacMainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230000000000000000000008 /* MacMainWindowView.swift */; };
+		150000000000000000000007 /* MacWordsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230000000000000000000009 /* MacWordsSectionView.swift */; };
+		150000000000000000000008 /* MacWordOfTheDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23000000000000000000000A /* MacWordOfTheDayView.swift */; };
+		150000000000000000000009 /* MacCarvedInRunesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23000000000000000000000B /* MacCarvedInRunesView.swift */; };
+		15000000000000000000000A /* MacSavedPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23000000000000000000000C /* MacSavedPreviewView.swift */; };
 
 		/* watchOS-specific files */
 		160000000000000000000001 /* ProtoGermanicDictionaryWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 240000000000000000000001 /* ProtoGermanicDictionaryWatchApp.swift */; };
@@ -113,6 +121,7 @@
 		171000000000000000000003 /* AppConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000003 /* AppConfigTests.swift */; };
 		171000000000000000000004 /* MacFoundationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260000000000000000000001 /* MacFoundationTests.swift */; };
 		171000000000000000000005 /* WordsNavigationStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000004 /* WordsNavigationStateTests.swift */; };
+		171000000000000000000006 /* MacWordsAndNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260000000000000000000002 /* MacWordsAndNavigationTests.swift */; };
 
 		/* Shared test files - watchOS */
 		172000000000000000000001 /* EngineServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250000000000000000000001 /* EngineServiceTests.swift */; };
@@ -260,6 +269,14 @@
 		230000000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Platforms/macOS/Assets.xcassets; sourceTree = SOURCE_ROOT; };
 		230000000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Platforms/macOS/Info.plist; sourceTree = SOURCE_ROOT; };
 		230000000000000000000004 /* ProtoGermanicDictionaryMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Platforms/macOS/ProtoGermanicDictionaryMac.entitlements; sourceTree = SOURCE_ROOT; };
+		230000000000000000000005 /* MacAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/macOS/State/MacAppModel.swift; sourceTree = SOURCE_ROOT; };
+		230000000000000000000006 /* MacWordsTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/macOS/Views/MacWordsTableView.swift; sourceTree = SOURCE_ROOT; };
+		230000000000000000000007 /* MacAlphabetRailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/macOS/Views/MacAlphabetRailView.swift; sourceTree = SOURCE_ROOT; };
+		230000000000000000000008 /* MacMainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/macOS/Views/MacMainWindowView.swift; sourceTree = SOURCE_ROOT; };
+		230000000000000000000009 /* MacWordsSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/macOS/Views/MacWordsSectionView.swift; sourceTree = SOURCE_ROOT; };
+		23000000000000000000000A /* MacWordOfTheDayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/macOS/Views/MacWordOfTheDayView.swift; sourceTree = SOURCE_ROOT; };
+		23000000000000000000000B /* MacCarvedInRunesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/macOS/Views/MacCarvedInRunesView.swift; sourceTree = SOURCE_ROOT; };
+		23000000000000000000000C /* MacSavedPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/macOS/Views/MacSavedPreviewView.swift; sourceTree = SOURCE_ROOT; };
 
 		/* watchOS */
 		240000000000000000000001 /* ProtoGermanicDictionaryWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms/watchOS/App/ProtoGermanicDictionaryWatchApp.swift; sourceTree = SOURCE_ROOT; };
@@ -272,6 +289,7 @@
 		250000000000000000000003 /* AppConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/Shared/AppConfigTests.swift; sourceTree = SOURCE_ROOT; };
 		250000000000000000000004 /* WordsNavigationStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/Shared/WordsNavigationStateTests.swift; sourceTree = SOURCE_ROOT; };
 		260000000000000000000001 /* MacFoundationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/macOS/MacFoundationTests.swift; sourceTree = SOURCE_ROOT; };
+		260000000000000000000002 /* MacWordsAndNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/macOS/MacWordsAndNavigationTests.swift; sourceTree = SOURCE_ROOT; };
 		270000000000000000000001 /* WatchFoundationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/watchOS/WatchFoundationTests.swift; sourceTree = SOURCE_ROOT; };
 		C10000000000000000000001 /* LegacyStoreCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtoGermanicDictionaryTests/LegacyStoreCleanupTests.swift; sourceTree = SOURCE_ROOT; };
 		E40000000000000000000001 /* PartETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtoGermanicDictionaryTests/PartETests.swift; sourceTree = SOURCE_ROOT; };
@@ -430,6 +448,14 @@
 				230000000000000000000002 /* Assets.xcassets */,
 				230000000000000000000003 /* Info.plist */,
 				230000000000000000000004 /* ProtoGermanicDictionaryMac.entitlements */,
+				230000000000000000000005 /* MacAppModel.swift */,
+				230000000000000000000006 /* MacWordsTableView.swift */,
+				230000000000000000000007 /* MacAlphabetRailView.swift */,
+				230000000000000000000008 /* MacMainWindowView.swift */,
+				230000000000000000000009 /* MacWordsSectionView.swift */,
+				23000000000000000000000A /* MacWordOfTheDayView.swift */,
+				23000000000000000000000B /* MacCarvedInRunesView.swift */,
+				23000000000000000000000C /* MacSavedPreviewView.swift */,
 			);
 			name = macOS;
 			sourceTree = "<group>";
@@ -452,6 +478,7 @@
 				250000000000000000000003 /* AppConfigTests.swift */,
 				250000000000000000000004 /* WordsNavigationStateTests.swift */,
 				260000000000000000000001 /* MacFoundationTests.swift */,
+				260000000000000000000002 /* MacWordsAndNavigationTests.swift */,
 				270000000000000000000001 /* WatchFoundationTests.swift */,
 			);
 			name = Tests;
@@ -881,6 +908,14 @@
 				120000000000000000000014 /* LabelsGuideContentView.swift in Sources */,
 				120000000000000000000015 /* DataLicencesContentView.swift in Sources */,
 				150000000000000000000001 /* ProtoGermanicDictionaryMacApp.swift in Sources */,
+				150000000000000000000003 /* MacAppModel.swift in Sources */,
+				150000000000000000000004 /* MacWordsTableView.swift in Sources */,
+				150000000000000000000005 /* MacAlphabetRailView.swift in Sources */,
+				150000000000000000000006 /* MacMainWindowView.swift in Sources */,
+				150000000000000000000007 /* MacWordsSectionView.swift in Sources */,
+				150000000000000000000008 /* MacWordOfTheDayView.swift in Sources */,
+				150000000000000000000009 /* MacCarvedInRunesView.swift in Sources */,
+				15000000000000000000000A /* MacSavedPreviewView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -929,6 +964,7 @@
 				171000000000000000000003 /* AppConfigTests.swift in Sources */,
 				171000000000000000000004 /* MacFoundationTests.swift in Sources */,
 				171000000000000000000005 /* WordsNavigationStateTests.swift in Sources */,
+				171000000000000000000006 /* MacWordsAndNavigationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
