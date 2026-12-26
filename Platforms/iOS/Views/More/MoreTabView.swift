@@ -23,9 +23,19 @@ public struct MoreTabView: View {
     @State private var carvedEntries: [(id: String, lemma: String, gloss: String)] = []
     @State private var didLoadFeatured = false
 
+    private enum MoreCompactRoute: Hashable, Sendable {
+        case inscriptions
+        case labels
+        case licences
+        case word(String)
+        case inscription(String)
+        case descendants(DescendantsRoute)
+    }
+
     @State private var padShowingInscriptions = false
     @State private var padSelection: PadDetailSelection?
     @State private var detailPath: [DetailPushRoute] = []
+    @State private var compactPath: [MoreCompactRoute] = []
 
     public init(appState: AppState, metadata: LoadedPackMetadata) {
         self.appState = appState
@@ -57,6 +67,91 @@ public struct MoreTabView: View {
         }
         .task {
             await loadFeaturedIfNeeded()
+        }
+        .onChange(of: isRegularPad) { wasRegular, nowRegular in
+            guard wasRegular != nowRegular else { return }
+            if nowRegular {
+                transitionMoreToRegular()
+            } else {
+                transitionMoreToCompact()
+            }
+        }
+    }
+
+    private func transitionMoreToCompact() {
+        let extra = detailPath.map { route -> MoreCompactRoute in
+            switch route {
+            case .word(let id): return .word(id)
+            case .inscription(let id): return .inscription(id)
+            case .descendants(let desc): return .descendants(desc)
+            }
+        }
+        if padShowingInscriptions {
+            if case .inscription(let id) = padSelection {
+                compactPath = [.inscriptions, .inscription(id)] + extra
+            } else {
+                compactPath = [.inscriptions] + extra
+            }
+            return
+        }
+        switch padSelection {
+        case .word(let id):
+            compactPath = [.word(id)] + extra
+        case .inscription(let id):
+            compactPath = [.inscription(id)] + extra
+        case .labels:
+            compactPath = [.labels] + extra
+        case .licences:
+            compactPath = [.licences] + extra
+        case nil:
+            compactPath = extra
+        }
+    }
+
+    private func transitionMoreToRegular() {
+        guard let first = compactPath.first else {
+            padShowingInscriptions = false
+            padSelection = nil
+            detailPath = []
+            return
+        }
+        let rest = compactPath.dropFirst().compactMap { route -> DetailPushRoute? in
+            switch route {
+            case .word(let id): return .word(id)
+            case .inscription(let id): return .inscription(id)
+            case .descendants(let desc): return .descendants(desc)
+            case .inscriptions, .labels, .licences: return nil
+            }
+        }
+        switch first {
+        case .inscriptions:
+            padShowingInscriptions = true
+            if case .inscription(let id) = rest.first {
+                padSelection = .inscription(id)
+                detailPath = Array(rest.dropFirst())
+            } else {
+                padSelection = nil
+                detailPath = rest
+            }
+        case .labels:
+            padShowingInscriptions = false
+            padSelection = .labels
+            detailPath = rest
+        case .licences:
+            padShowingInscriptions = false
+            padSelection = .licences
+            detailPath = rest
+        case .word(let id):
+            padShowingInscriptions = false
+            padSelection = .word(id)
+            detailPath = rest
+        case .inscription(let id):
+            padShowingInscriptions = true
+            padSelection = .inscription(id)
+            detailPath = rest
+        case .descendants:
+            padShowingInscriptions = false
+            detailPath = rest
         }
     }
 
@@ -202,7 +297,7 @@ public struct MoreTabView: View {
     }
 
     private var compactStackBody: some View {
-        NavigationStack {
+        NavigationStack(path: $compactPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: WurdaSpace.s4) {
                     Text("More")
@@ -222,10 +317,44 @@ public struct MoreTabView: View {
             }
             .background(WurdaColor.bgPage.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: MoreCompactRoute.self) { route in
+                switch route {
+                case .inscriptions:
+                    InscriptionsListView(
+                        appState: appState,
+                        metadata: metadata,
+                        onSelectInscription: { id in
+                            compactPath.append(.inscription(id))
+                        }
+                    )
+                case .labels:
+                    LabelsGuideView()
+                case .licences:
+                    DataLicencesView(metadata: metadata)
+                case .word(let id):
+                    WordDetailView(appState: appState, entryIDOrLemma: id)
+                case .inscription(let id):
+                    InscriptionDetailView(appState: appState, idOrSignum: id)
+                case .descendants(let desc):
+                    DescendantsDetailView(
+                        appState: appState,
+                        entryID: desc.entryID,
+                        lemma: desc.lemma,
+                        gloss: desc.gloss,
+                        attested: desc.attested
+                    )
+                }
+            }
             .navigationDestination(for: MoreRoute.self) { route in
                 switch route {
                 case .inscriptions:
-                    InscriptionsListView(appState: appState, metadata: metadata)
+                    InscriptionsListView(
+                        appState: appState,
+                        metadata: metadata,
+                        onSelectInscription: { id in
+                            compactPath.append(.inscription(id))
+                        }
+                    )
                 case .labels:
                     LabelsGuideView()
                 case .licences:
@@ -265,7 +394,9 @@ public struct MoreTabView: View {
                 .buttonStyle(.plain)
                 .wurdaPointerHover()
             } else {
-                NavigationLink(value: MoreRoute.inscriptions) {
+                Button {
+                    compactPath.append(.inscriptions)
+                } label: {
                     menuRow(
                         title: "Inscriptions",
                         subtitle: "\(AppFormatting.formatCount(metadata.inscriptionCount)) inscriptions in the released data"
@@ -289,7 +420,9 @@ public struct MoreTabView: View {
                 .buttonStyle(.plain)
                 .wurdaPointerHover()
             } else {
-                NavigationLink(value: MoreRoute.labels) {
+                Button {
+                    compactPath.append(.labels)
+                } label: {
                     menuRow(
                         title: "How to read the labels",
                         subtitle: "Attested, reconstructed, and what the asterisk means"
@@ -313,7 +446,9 @@ public struct MoreTabView: View {
                 .buttonStyle(.plain)
                 .wurdaPointerHover()
             } else {
-                NavigationLink(value: MoreRoute.licences) {
+                Button {
+                    compactPath.append(.licences)
+                } label: {
                     menuRow(
                         title: "Data and licences",
                         subtitle: AppConfig.current.licencesSubtitle
@@ -380,7 +515,9 @@ public struct MoreTabView: View {
                 .buttonStyle(.plain)
                 .wurdaPointerHover()
             } else {
-                NavigationLink(value: WordRoute(idOrLemma: wotd.id)) {
+                Button {
+                    compactPath.append(.word(wotd.id))
+                } label: {
                     wordOfTheDayCard(wotd)
                 }
                 .buttonStyle(.plain)
@@ -408,7 +545,9 @@ public struct MoreTabView: View {
                 .buttonStyle(.plain)
                 .wurdaPointerHover()
             } else {
-                NavigationLink(value: WordRoute(idOrLemma: wotdIndex.id)) {
+                Button {
+                    compactPath.append(.word(wotdIndex.id))
+                } label: {
                     card
                 }
                 .buttonStyle(.plain)
@@ -452,7 +591,9 @@ public struct MoreTabView: View {
                             .buttonStyle(.plain)
                             .wurdaPointerHover()
                         } else {
-                            NavigationLink(value: WordRoute(idOrLemma: item.id)) {
+                            Button {
+                                compactPath.append(.word(item.id))
+                            } label: {
                                 rowLabel
                             }
                             .buttonStyle(.plain)

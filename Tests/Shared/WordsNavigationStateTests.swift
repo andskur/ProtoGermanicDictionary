@@ -75,6 +75,19 @@ final class WordsNavigationStateTests: XCTestCase {
         var defaultBridge = WordsSplitBridge(selectedWordID: nil, detailPath: [.inscription("dr-12")])
         defaultBridge.transitionToCompact(defaultWordID: "gem-pro/hrabnaz-1")
         XCTAssertEqual(defaultBridge.compactPath, [.word("gem-pro/hrabnaz-1"), .inscription("dr-12")])
+
+        // Popping back to list in compact clears stale selection when widening back to regular
+        var poppedBridge = WordsSplitBridge(selectedWordID: "gem-pro/hurna-1", detailPath: [], compactPath: [])
+        poppedBridge.transitionToRegular()
+        XCTAssertNil(poppedBridge.selectedWordID)
+        XCTAssertTrue(poppedBridge.detailPath.isEmpty)
+    }
+
+    func testWordsKeyboardShortcutGatingRequiresRegularPadAtRoot() {
+        XCTAssertTrue(WordsKeyboardNavigator.areListShortcutsEnabled(isRegularPad: true, detailPathIsEmpty: true))
+        XCTAssertFalse(WordsKeyboardNavigator.areListShortcutsEnabled(isRegularPad: false, detailPathIsEmpty: true))
+        XCTAssertFalse(WordsKeyboardNavigator.areListShortcutsEnabled(isRegularPad: true, detailPathIsEmpty: false))
+        XCTAssertFalse(WordsKeyboardNavigator.areListShortcutsEnabled(isRegularPad: false, detailPathIsEmpty: false))
     }
 
     func testWordsKeyboardNavigatorStepsAndClamps() {

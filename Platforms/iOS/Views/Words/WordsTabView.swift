@@ -85,7 +85,10 @@ public struct WordsTabView: View {
             }
         }
         .background {
-            if isPad {
+            if WordsKeyboardNavigator.areListShortcutsEnabled(
+                isRegularPad: isRegularPad,
+                detailPathIsEmpty: splitBridge.detailPath.isEmpty
+            ) {
                 padKeyboardShortcuts
             }
         }
@@ -372,7 +375,7 @@ public struct WordsTabView: View {
                 selectedEntryID: isRegularSplit ? activeRightPaneWordID : nil,
                 keyboardFocusedEntryID: isRegularSplit ? keyboardFocusedEntryID : nil,
                 showsSelectionHighlight: isRegularSplit,
-                scrollStore: scrollStore,
+                scrollStore: isPad ? scrollStore : nil,
                 revealEntryRequest: revealRequest,
                 onVisibleLetterChange: { letter in
                     if activeLetter != letter {
@@ -501,11 +504,12 @@ public struct WordsTabView: View {
     }
 
     private func openWord(id: String) {
-        keyboardFocusedEntryID = id
         if isRegularPad {
+            keyboardFocusedEntryID = id
             splitBridge.selectedWordID = id
             splitBridge.detailPath = []
         } else {
+            keyboardFocusedEntryID = nil
             splitBridge.compactPath.append(.word(id))
         }
     }

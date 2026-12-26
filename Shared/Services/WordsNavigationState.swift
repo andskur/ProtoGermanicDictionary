@@ -68,6 +68,9 @@ public struct WordsSplitBridge: Equatable, Sendable {
         if case .word(let id) = compactPath.first {
             selectedWordID = id
             detailPath = Array(compactPath.dropFirst())
+        } else if compactPath.isEmpty {
+            selectedWordID = nil
+            detailPath = []
         } else {
             detailPath = compactPath
         }
@@ -76,6 +79,10 @@ public struct WordsSplitBridge: Equatable, Sendable {
 
 /// Computes keyboard arrow movement across an ordered list of word IDs.
 public enum WordsKeyboardNavigator {
+    public static func areListShortcutsEnabled(isRegularPad: Bool, detailPathIsEmpty: Bool) -> Bool {
+        isRegularPad && detailPathIsEmpty
+    }
+
     public static func nextID(current: String?, in orderedIDs: [String], delta: Int) -> String? {
         guard !orderedIDs.isEmpty else { return nil }
         guard let current, let index = orderedIDs.firstIndex(of: current) else {

@@ -17,6 +17,14 @@ public struct SavedTabView: View {
         case draft(String)
     }
 
+    private enum SavedCompactRoute: Hashable, Sendable {
+        case word(String)
+        case inscription(String)
+        case descendants(DescendantsRoute)
+        case compare([String])
+        case draft(String)
+    }
+
     @Bindable var appState: AppState
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -26,9 +34,9 @@ public struct SavedTabView: View {
     @State private var exportDoc = JSONExportDocument(data: Data())
     @State private var statusMessage: String?
     @State private var statusIsError = false
-    @State private var createdDraftID: String?
     @State private var padSelection: PadDetailSelection?
     @State private var detailPath: [DetailPushRoute] = []
+    @State private var compactPath: [SavedCompactRoute] = []
 
     public init(appState: AppState) {
         self.appState = appState
@@ -78,6 +86,14 @@ public struct SavedTabView: View {
         .onChange(of: mode) { _, _ in
             KeyboardDismissal.dismiss()
             detailPath = []
+        }
+        .onChange(of: isRegularPad) { wasRegular, nowRegular in
+            guard wasRegular != nowRegular else { return }
+            if nowRegular {
+                transitionSavedToRegular()
+            } else {
+                transitionSavedToCompact()
+            }
         }
         .fileExporter(
             isPresented: $showExporter,
@@ -215,8 +231,60 @@ public struct SavedTabView: View {
         }
     }
 
+    private func transitionSavedToCompact() {
+        let extra = detailPath.map { route -> SavedCompactRoute in
+            switch route {
+            case .word(let id): return .word(id)
+            case .inscription(let id): return .inscription(id)
+            case .descendants(let desc): return .descendants(desc)
+            }
+        }
+        switch padSelection {
+        case .word(let id):
+            compactPath = [.word(id)] + extra
+        case .compare(let ids):
+            compactPath = [.compare(ids)] + extra
+        case .draft(let id):
+            compactPath = [.draft(id)] + extra
+        case nil:
+            compactPath = extra
+        }
+    }
+
+    private func transitionSavedToRegular() {
+        guard let first = compactPath.first else {
+            padSelection = nil
+            detailPath = []
+            return
+        }
+        let rest = compactPath.dropFirst().compactMap { route -> DetailPushRoute? in
+            switch route {
+            case .word(let id): return .word(id)
+            case .inscription(let id): return .inscription(id)
+            case .descendants(let desc): return .descendants(desc)
+            case .compare, .draft: return nil
+            }
+        }
+        switch first {
+        case .word(let id):
+            mode = .words
+            padSelection = .word(id)
+            detailPath = rest
+        case .compare(let ids):
+            mode = .words
+            padSelection = .compare(ids)
+            detailPath = rest
+        case .draft(let id):
+            mode = .drafts
+            padSelection = .draft(id)
+            detailPath = rest
+        case .inscription, .descendants:
+            detailPath = rest
+        }
+    }
+
     private var compactStackBody: some View {
-        NavigationStack {
+        NavigationStack(path: $compactPath) {
             ScrollView {
                 sidebarContent(isRegularSplit: false)
                     .padding(.horizontal, WurdaSpace.s4)
@@ -229,6 +297,26 @@ public struct SavedTabView: View {
             .scrollDismissesKeyboard(.immediately)
             .dismissKeyboardOnBackgroundTap()
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: SavedCompactRoute.self) { route in
+                switch route {
+                case .word(let id):
+                    WordDetailView(appState: appState, entryIDOrLemma: id)
+                case .inscription(let id):
+                    InscriptionDetailView(appState: appState, idOrSignum: id)
+                case .descendants(let desc):
+                    DescendantsDetailView(
+                        appState: appState,
+                        entryID: desc.entryID,
+                        lemma: desc.lemma,
+                        gloss: desc.gloss,
+                        attested: desc.attested
+                    )
+                case .compare(let ids):
+                    CompareView(appState: appState, initialWords: ids)
+                case .draft(let id):
+                    DraftEditorView(appState: appState, draftID: id)
+                }
+            }
             .navigationDestination(for: WordRoute.self) { route in
                 WordDetailView(appState: appState, entryIDOrLemma: route.idOrLemma)
             }
@@ -249,9 +337,6 @@ public struct SavedTabView: View {
             }
             .navigationDestination(for: DraftRoute.self) { route in
                 DraftEditorView(appState: appState, draftID: route.draftID)
-            }
-            .navigationDestination(item: $createdDraftID) { id in
-                DraftEditorView(appState: appState, draftID: id)
             }
         }
     }
@@ -318,7 +403,9 @@ public struct SavedTabView: View {
                                 .buttonStyle(.plain)
                                 .wurdaPointerHover()
                             } else {
-                                NavigationLink(value: WordRoute(idOrLemma: entry.id)) {
+                                Button {
+                                    compactPath.append(.word(entry.id))
+                                } label: {
                                     ResultRow(
                                         lemma: AppFormatting.displayLemma(entry.lemma, attested: entry.attested),
                                         gloss: entry.gloss,
@@ -398,7 +485,9 @@ public struct SavedTabView: View {
                 .buttonStyle(.plain)
                 .wurdaPointerHover()
             } else {
-                NavigationLink(value: CompareRoute(entryIDs: Array(validIDs.prefix(8)))) {
+                Button {
+                    compactPath.append(.compare(Array(validIDs.prefix(8))))
+                } label: {
                     Text("Compare these words")
                         .font(WurdaTypography.bodySemibold)
                         .foregroundStyle(WurdaColor.accent)
@@ -455,7 +544,7 @@ public struct SavedTabView: View {
                 padSelection = .draft(created.id)
                 detailPath = []
             } else {
-                createdDraftID = created.id
+                compactPath.append(.draft(created.id))
             }
         } label: {
             Text("New draft")
@@ -488,7 +577,9 @@ public struct SavedTabView: View {
                             .buttonStyle(.plain)
                             .wurdaPointerHover()
                         } else {
-                            NavigationLink(value: DraftRoute(draftID: draft.id)) {
+                            Button {
+                                compactPath.append(.draft(draft.id))
+                            } label: {
                                 draftRowLabel(draft)
                             }
                             .buttonStyle(.plain)

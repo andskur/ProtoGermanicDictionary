@@ -591,6 +591,8 @@ public struct WordPageView: View {
         detail = nil
         paradigmData = nil
         descendantsResult = nil
+        showWhyRunes = false
+        showDraftPicker = false
         draftConfirmation = nil
         onLoadedDetail?(nil)
 
