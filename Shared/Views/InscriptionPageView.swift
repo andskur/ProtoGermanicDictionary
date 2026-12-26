@@ -151,8 +151,10 @@ public struct InscriptionPageView: View {
         isLoading = true
         loadError = nil
         entryLemmasByID = [:]
+        onLoadedInscription?(idOrSignum, nil)
         guard let engine = appState.engine else {
             loadError = "Dictionary engine is unavailable."
+            onLoadedInscription?(idOrSignum, nil)
             isLoading = false
             return
         }
@@ -174,6 +176,7 @@ public struct InscriptionPageView: View {
                 entryLemmasByID = map
             }
         } catch {
+            onLoadedInscription?(idOrSignum, nil)
             loadError = "Could not open this inscription."
         }
         isLoading = false

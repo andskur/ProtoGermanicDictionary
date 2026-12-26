@@ -188,10 +188,18 @@ public final class MacAppModel {
 
     public var activeWordDetail: EntryDetail?
     public var activeInscriptionRunes: String?
+    public var activeToolRunes: String?
+    public var activeShareImagePayload: MacRuneSharePayload?
     public var activeToolbarTitle: String = AppConfig.current.appDisplayName
     public var copiedRunesNotice = false
     public var compareQueue: [String] = []
+    public var selectedDraftID: String?
+    public var wordsQuery = ""
+    public var wordsFilter: WordIndexBrowsing.KindFilter = .all
+    public var pendingFocusSearch = false
     public var focusSearchNonce = 0
+    public var requestImportNonce = 0
+    public var requestExportNonce = 0
 
     private var copiedResetTask: Task<Void, Never>?
 
@@ -248,19 +256,29 @@ public final class MacAppModel {
     }
 
     public var currentRunesText: String? {
-        switch currentDestination {
-        case .word:
-            if let text = activeWordDetail?.runes?.text, !text.isEmpty {
+        switch selectedSection {
+        case .runes, .names, .drafts:
+            if let text = activeToolRunes, !text.isEmpty {
                 return text
             }
             return nil
-        case .inscription:
-            if let text = activeInscriptionRunes, !text.isEmpty {
-                return text
+        case .verse, .compare:
+            return nil
+        case .words, .wordOfTheDay, .carvedInRunes, .savedWords:
+            switch currentDestination {
+            case .word:
+                if let text = activeWordDetail?.runes?.text, !text.isEmpty {
+                    return text
+                }
+                return nil
+            case .inscription:
+                if let text = activeInscriptionRunes, !text.isEmpty {
+                    return text
+                }
+                return nil
+            case .descendants, nil:
+                return nil
             }
-            return nil
-        case .descendants, nil:
-            return nil
         }
     }
 
@@ -312,6 +330,7 @@ public final class MacAppModel {
         if selectedSection != .words && selectedSection != .carvedInRunes {
             selectedSection = .words
         }
+        pendingFocusSearch = true
         focusSearchNonce += 1
     }
 
@@ -320,14 +339,37 @@ public final class MacAppModel {
         appState.toggleSaved(detail.id)
     }
 
+    public func openWordInWords(_ id: String) {
+        wordsHistory.open(.word(id))
+        selectedSection = .words
+    }
+
+    public func openInscriptionInCarved(_ id: String) {
+        carvedHistory.open(.inscription(id))
+        selectedSection = .carvedInRunes
+    }
+
+    public func requestExportSavedData() {
+        selectedSection = .savedWords
+        requestExportNonce += 1
+    }
+
+    public func requestImportSavedData() {
+        selectedSection = .savedWords
+        requestImportNonce += 1
+    }
+
+    public func addToCompareQueue(_ entryID: String) {
+        guard !compareQueue.contains(entryID) else { return }
+        if compareQueue.count >= 8 {
+            compareQueue.removeFirst()
+        }
+        compareQueue.append(entryID)
+    }
+
     public func compareCurrentWord() {
         guard isViewingWord, let detail = activeWordDetail else { return }
-        if !compareQueue.contains(detail.id) {
-            if compareQueue.count >= 8 {
-                compareQueue.removeFirst()
-            }
-            compareQueue.append(detail.id)
-        }
+        addToCompareQueue(detail.id)
         selectedSection = .compare
     }
 
@@ -363,6 +405,12 @@ public final class MacAppModel {
             // Keep inscription runes if already on an inscription
         } else {
             activeInscriptionRunes = nil
+        }
+        if selectedSection != .runes && selectedSection != .names && selectedSection != .drafts {
+            activeToolRunes = nil
+        }
+        if selectedSection != .runes {
+            activeShareImagePayload = nil
         }
         if currentDestination == nil {
             activeToolbarTitle = selectedSection.title

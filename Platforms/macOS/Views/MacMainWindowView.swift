@@ -6,6 +6,7 @@ public struct MacMainWindowView: View {
     @Bindable var appState: AppState
     @Bindable var macModel: MacAppModel
     let metadata: LoadedPackMetadata
+    @State private var shareStatusMessage: String?
 
     public init(appState: AppState, macModel: MacAppModel, metadata: LoadedPackMetadata) {
         self.appState = appState
@@ -28,6 +29,14 @@ public struct MacMainWindowView: View {
         }
         .background(MacWindowAutosaveAccessor())
         .frame(minWidth: 900, minHeight: 600)
+        .alert("Rune Image", isPresented: Binding(
+            get: { shareStatusMessage != nil },
+            set: { if !$0 { shareStatusMessage = nil } }
+        )) {
+            Button("OK") { shareStatusMessage = nil }
+        } message: {
+            Text(shareStatusMessage ?? "")
+        }
     }
 
     private var sidebarView: some View {
@@ -86,18 +95,18 @@ public struct MacMainWindowView: View {
             MacWordOfTheDayView(appState: appState, macModel: macModel)
         case .carvedInRunes:
             MacCarvedInRunesView(appState: appState, macModel: macModel, metadata: metadata)
-        case .savedWords:
-            MacSavedPreviewView(appState: appState, macModel: macModel)
         case .runes:
-            MacToolPlaceholderView(title: "Runes", subtitle: "Write and read \(AppConfig.current.scriptName) runes.")
+            MacRunesView(appState: appState, macModel: macModel)
         case .names:
-            MacToolPlaceholderView(title: "Names", subtitle: "Build \(AppConfig.current.languageName) personal names.")
+            MacNamesView(appState: appState, macModel: macModel)
         case .verse:
-            MacToolPlaceholderView(title: "Verse", subtitle: "Find words that alliterate or rhyme.")
+            MacVerseView(appState: appState, macModel: macModel)
+        case .savedWords:
+            MacSavedWordsView(appState: appState, macModel: macModel)
         case .compare:
-            MacComparePlaceholderView(appState: appState, macModel: macModel)
+            MacCompareView(appState: appState, macModel: macModel)
         case .drafts:
-            MacToolPlaceholderView(title: "Drafts", subtitle: "Compose and export runic inscription drafts.")
+            MacDraftsView(appState: appState, macModel: macModel)
         }
     }
 
@@ -147,10 +156,25 @@ public struct MacMainWindowView: View {
                 Button {
                     macModel.copyCurrentRunes()
                 } label: {
-                    Text(macModel.copiedRunesNotice ? "Copied" : "Copy runes")
+                    Text(macModel.copiedRunesNotice ? "Copied" : "Copy runes \u{2318}\u{21E7}C")
                 }
                 .help("Copy runes (\u{21E7}\u{2318}C)")
                 .accessibilityIdentifier("mac-toolbar-copy-runes")
+            }
+
+            if macModel.selectedSection == .runes, let payload = macModel.activeShareImagePayload {
+                Menu("Share image") {
+                    Button("Share...") {
+                        MacRuneImageRenderer.presentShareMenu(payload: payload, from: nil)
+                    }
+                    Button("Save PNG...") {
+                        if let outcome = MacRuneImageRenderer.savePNGWithPanel(payload: payload), outcome.isError {
+                            shareStatusMessage = outcome.message
+                        }
+                    }
+                }
+                .help("Share or save the runes card as PNG")
+                .accessibilityIdentifier("mac-toolbar-share-image")
             }
         }
     }
@@ -158,8 +182,7 @@ public struct MacMainWindowView: View {
 
 private struct MacWindowAutosaveAccessor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
-        let view = WindowConfigView()
-        return view
+        WindowConfigView()
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {}
