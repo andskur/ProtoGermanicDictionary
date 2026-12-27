@@ -1,3 +1,4 @@
+import WurdaDictionaryCore
 import XCTest
 #if os(iOS)
 @testable import ProtoGermanicDictionary
@@ -103,9 +104,9 @@ final class WordsNavigationStateTests: XCTestCase {
     }
 
     func testWordOfTheDayIsAvailableForDefaultSplitDetail() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let bundle = await service.startupBundle()
-        let wotd = FeaturedContent.pickWordOfTheDay(from: bundle.wordIndex)
+        let wotd = FeaturedContent.pickWordOfTheDay(from: bundle.wordIndex, config: ProtoGermanicConfig.current)
         XCTAssertNotNil(wotd)
         XCTAssertFalse(wotd?.id.isEmpty ?? true)
     }

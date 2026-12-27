@@ -1,4 +1,5 @@
 import Foundation
+import WurdaDictionaryCore
 import XCTest
 #if os(iOS)
 @testable import ProtoGermanicDictionary
@@ -125,10 +126,10 @@ final class SavedWordsSyncTests: XCTestCase {
         let dir = try makeTempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let savedURL = dir.appendingPathComponent(SavedDataStore.fileName)
-        let syncURL = dir.appendingPathComponent(SavedWordsSyncStore.fileName)
+        let savedURL = dir.appendingPathComponent(ProtoGermanicConfig.current.savedDataFileName)
+        let syncURL = dir.appendingPathComponent(ProtoGermanicConfig.current.syncStateFileName)
 
-        let state = AppState(savedDataURL: savedURL, syncStateURL: syncURL)
+        let state = AppState(config: ProtoGermanicConfig.current, savedDataURL: savedURL, syncStateURL: syncURL)
         state.toggleSaved("gem-pro/hrabnaz-1")
         state.toggleSaved("gem-pro/hurna-1")
         let draft = state.createDraft(name: "Horn draft")
@@ -157,8 +158,8 @@ final class SavedWordsSyncTests: XCTestCase {
         // Upgrade from 2.0.0: saved file exists, sync file missing -> reconcile creates entries
         let upgradeDir = try makeTempDir()
         defer { try? FileManager.default.removeItem(at: upgradeDir) }
-        let upgradeSavedURL = upgradeDir.appendingPathComponent(SavedDataStore.fileName)
-        let upgradeSyncURL = upgradeDir.appendingPathComponent(SavedWordsSyncStore.fileName)
+        let upgradeSavedURL = upgradeDir.appendingPathComponent(ProtoGermanicConfig.current.savedDataFileName)
+        let upgradeSyncURL = upgradeDir.appendingPathComponent(ProtoGermanicConfig.current.syncStateFileName)
         SavedDataStore.save(
             SavedDataStore.PersistedState(
                 savedWords: [SavedWordRecord(entryId: "gem-pro/hunaga-1", savedAt: "2026-12-01T08:00:00.000Z")],
@@ -166,7 +167,7 @@ final class SavedWordsSyncTests: XCTestCase {
             ),
             to: upgradeSavedURL
         )
-        let upgraded = AppState(savedDataURL: upgradeSavedURL, syncStateURL: upgradeSyncURL)
+        let upgraded = AppState(config: ProtoGermanicConfig.current, savedDataURL: upgradeSavedURL, syncStateURL: upgradeSyncURL)
         XCTAssertEqual(upgraded.savedWords.map(\.entryId), ["gem-pro/hunaga-1"])
         XCTAssertEqual(upgraded.savedWordsSyncState.entries["gem-pro/hunaga-1"]?.state, .saved)
         XCTAssertEqual(upgraded.drafts.count, 1)

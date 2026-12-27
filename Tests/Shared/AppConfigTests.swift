@@ -1,4 +1,5 @@
 import Foundation
+import WurdaDictionaryCore
 import XCTest
 #if os(macOS)
 @testable import ProtoGermanicDictionaryMac
@@ -10,14 +11,14 @@ import XCTest
 
 final class AppConfigTests: XCTestCase {
     func testCurrentConfigProvidesExpectedLanguageScriptAndCredits() {
-        let config = AppConfig.current
+        let config = ProtoGermanicConfig.current
         XCTAssertEqual(config.appDisplayName, "Proto-Germanic Dictionary")
         XCTAssertEqual(config.languageName, "Proto-Germanic")
         XCTAssertEqual(config.languageCode, "gem-pro")
         XCTAssertEqual(config.scriptName, "Elder Futhark")
-        XCTAssertEqual(config.accentColorAssetName, "AccentColor")
-        XCTAssertEqual(config.lexiconPackPrefix, "wurda-lexicon-")
-        XCTAssertEqual(config.inscriptionsPackPrefix, "wurda-inscriptions-")
+        XCTAssertEqual(config.accent, .red)
+        XCTAssertEqual(config.lexiconPackPrefixes, ["wurda-lexicon-"])
+        XCTAssertEqual(config.inscriptionsPackPrefixes, ["wurda-inscriptions-"])
         XCTAssertEqual(config.wordIndexResourceName, "word-index")
         XCTAssertEqual(config.wordIndexExtension, "json")
         XCTAssertTrue(config.inscriptionsCredit.contains("Scandinavian Runic-text Database"))
@@ -29,10 +30,10 @@ final class AppConfigTests: XCTestCase {
         XCTAssertFalse(config.appLicenseSummary.contains("wurda-swift, and wurda-design are released under the MIT"))
         XCTAssertEqual(config.fontCredits.count, 4)
         XCTAssertEqual(config.carvedInRunes.count, 7)
-        XCTAssertEqual(FeaturedContent.wotdAllowedPOS, config.wotdAllowedPOS)
-        XCTAssertEqual(FeaturedContent.wotdExcludedIDs, config.wotdExcludedIDs)
-        XCTAssertEqual(AppFormatting.rundataCredit, config.inscriptionsCredit)
-        XCTAssertEqual(IssueReportURL.baseURLString, config.issueReportBaseURLString)
+        if case .attestedPool(let pos, _) = config.wordOfTheDayStrategy { XCTAssertEqual(pos, ["noun", "adj", "propn", "verb"]) } else { XCTFail() }
+        if case .attestedPool(_, let excluded) = config.wordOfTheDayStrategy { XCTAssertEqual(excluded, ["gem-pro/isti-1", "gem-pro/was-1"]) } else { XCTFail() }
+        XCTAssertEqual(ProtoGermanicConfig.current.inscriptionsCredit, config.inscriptionsCredit)
+        XCTAssertEqual(ProtoGermanicConfig.current.issueReportBaseURLString, config.issueReportBaseURLString)
     }
 
     func testPrivacyManifestIsBundledInMainBundle() throws {
@@ -59,8 +60,8 @@ final class AppConfigTests: XCTestCase {
 
         XCTAssertThrowsError(
             try EngineService.loadFromFiles(
-                lexiconURL: badLex,
-                inscriptionsURL: badIns,
+                lexiconURLs: [badLex],
+                inscriptionsURLs: [badIns],
                 wordIndexURL: nil
             )
         ) { error in

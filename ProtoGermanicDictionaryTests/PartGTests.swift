@@ -1,10 +1,11 @@
 import Wurda
+import WurdaDictionaryCore
 import XCTest
 @testable import ProtoGermanicDictionary
 
 final class PartGTests: XCTestCase {
     func testDraftEkHrabnazHurnaTawidoHas20RunesAndMatchesDR12() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let write = try await service.write(WriteRequest(
             textOrId: "ek hrabnaz hurną tawidǭ",
             pairing: "gem-pro.elder-futhark",
@@ -90,7 +91,7 @@ final class PartGTests: XCTestCase {
     }
 
     func testCompareReturnsAlliterationGroupForHurnaAndHrabnaz() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let res = try await service.compare(CompareRequest(
             words: ["gem-pro/hurna-1", "gem-pro/hrabnaz-1", "gem-pro/wulfaz-1"],
             language: "gem-pro"
