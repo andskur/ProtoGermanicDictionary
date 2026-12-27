@@ -15,10 +15,12 @@ public struct MacWordsJumpRequest: Equatable, Sendable {
 public struct MacWordsRevealRequest: Equatable, Sendable {
     public let entryID: String
     public let nonce: Int
+    public let centered: Bool
 
-    public init(entryID: String, nonce: Int) {
+    public init(entryID: String, nonce: Int, centered: Bool = false) {
         self.entryID = entryID
         self.nonce = nonce
+        self.centered = centered
     }
 }
 
@@ -59,6 +61,8 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
     private var lastMeasuredWidth: CGFloat = 0
     private var cachedBucketWidth: CGFloat = 0
     private var cachedRowHeights: [Int: CGFloat] = [:]
+    private var pendingReveal: (entryID: String, centered: Bool)?
+    private var autoScrollAnchor: (entryID: String, centered: Bool)?
 
     private static let columnID = NSUserInterfaceItemIdentifier("WordColumn")
     private static let headerCellID = NSUserInterfaceItemIdentifier("MacLetterHeaderCell")
@@ -227,50 +231,145 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
             return
         }
 
+        autoScrollAnchor = nil
+        pendingReveal = nil
         isProgrammaticScroll = true
         defer { isProgrammaticScroll = false }
 
+        syncRowHeightCacheToCurrentWidth()
         let clipView = scrollView.contentView
-        tableView.layoutSubtreeIfNeeded()
-        alignRowToTop(headerRow, in: clipView)
-        tableView.layoutSubtreeIfNeeded()
-        alignRowToTop(headerRow, in: clipView)
+        for _ in 0..<6 {
+            tableView.layoutSubtreeIfNeeded()
+            let headerRect = tableView.rect(ofRow: headerRow)
+            let maxScrollY = max(0, tableView.bounds.height - clipView.bounds.height)
+            let targetY = min(max(0, headerRect.minY), maxScrollY)
+            clipView.scroll(to: NSPoint(x: 0, y: targetY))
+            scrollView.reflectScrolledClipView(clipView)
+            tableView.layoutSubtreeIfNeeded()
+            let settledRect = tableView.rect(ofRow: headerRow)
+            if abs(settledRect.minY - clipView.bounds.minY) < 2.0 || targetY == 0 || targetY == maxScrollY {
+                break
+            }
+        }
 
         reportVisibleLetter(letter)
     }
 
     public func revealEntryIfNeeded(_ entryID: String) {
+        revealEntry(entryID, centered: false)
+    }
+
+    public func revealEntry(_ entryID: String, centered: Bool) {
         guard let row = rowByEntryID[entryID], rows.indices.contains(row) else { return }
-        let rowRect = tableView.rect(ofRow: row)
-        let visible = scrollView.contentView.bounds
-        guard rowRect.minY < visible.minY || rowRect.maxY > visible.maxY else { return }
+        autoScrollAnchor = (entryID: entryID, centered: centered)
+        let clipView = scrollView.contentView
+        guard clipView.bounds.height > 0, clipView.bounds.width > 0 else {
+            pendingReveal = (entryID: entryID, centered: centered)
+            return
+        }
+        pendingReveal = nil
+        syncRowHeightCacheToCurrentWidth()
+        tableView.layoutSubtreeIfNeeded()
+        let initialRect = tableView.rect(ofRow: row)
+        let visible = clipView.bounds
+
+        if !centered && initialRect.minY >= visible.minY && initialRect.maxY <= visible.maxY {
+            refreshVisibleSelectionState()
+            return
+        }
 
         isProgrammaticScroll = true
         defer { isProgrammaticScroll = false }
-        tableView.scrollRowToVisible(row)
-        scrollView.reflectScrolledClipView(scrollView.contentView)
-        reportActiveLetterFromScrollPosition()
+
+        if centered {
+            // Materialize rows near the target first, then converge so NSTableView's
+            // internal height estimation settles on the exact row coordinates.
+            tableView.scrollRowToVisible(row)
+            scrollView.reflectScrolledClipView(clipView)
+            for _ in 0..<6 {
+                tableView.layoutSubtreeIfNeeded()
+                let rowRect = tableView.rect(ofRow: row)
+                let maxScrollY = max(0, tableView.bounds.height - clipView.bounds.height)
+                let targetY = min(max(0, rowRect.midY - clipView.bounds.height / 2), maxScrollY)
+                clipView.scroll(to: NSPoint(x: 0, y: targetY))
+                scrollView.reflectScrolledClipView(clipView)
+                tableView.layoutSubtreeIfNeeded()
+                let settledRect = tableView.rect(ofRow: row)
+                if abs(settledRect.midY - clipView.bounds.midY) < 2.0 || targetY == 0 || targetY == maxScrollY {
+                    break
+                }
+            }
+        } else {
+            tableView.scrollRowToVisible(row)
+            scrollView.reflectScrolledClipView(clipView)
+        }
+
+        refreshVisibleSelectionState()
+        if let letter = sectionLetter(forRow: row) {
+            reportVisibleLetter(letter)
+        } else {
+            reportActiveLetterFromScrollPosition()
+        }
     }
 
-    private func alignRowToTop(_ row: Int, in clipView: NSClipView) {
-        let headerRect = tableView.rect(ofRow: row)
-        let maxScrollY = max(0, tableView.bounds.height - clipView.bounds.height)
-        let targetY = min(max(0, headerRect.minY), maxScrollY)
-        clipView.scroll(to: NSPoint(x: 0, y: targetY))
-        scrollView.reflectScrolledClipView(clipView)
+    private func refreshVisibleSelectionState() {
+        let visibleRows = tableView.rows(in: scrollView.contentView.bounds)
+        guard visibleRows.location != NSNotFound, visibleRows.length > 0 else { return }
+        for row in visibleRows.location..<(visibleRows.location + visibleRows.length) {
+            guard rows.indices.contains(row),
+                  case .entry(let entry, _, _) = rows[row],
+                  let cell = tableView.view(atColumn: 0, row: row, makeIfNecessary: false) as? MacWordRowCellView else {
+                continue
+            }
+            cell.applyState(
+                isSelected: entry.id == selectedEntryID,
+                isKeyboardFocused: entry.id == keyboardFocusedEntryID
+            )
+        }
     }
 
-    private func handleWidthChangeIfNeeded() {
-        let width = max(180, scrollView.contentView.bounds.width)
-        guard abs(width - lastMeasuredWidth) >= 4.0 else { return }
-        lastMeasuredWidth = width
+    private func currentBucketWidth() -> CGFloat {
+        let width = max(180, scrollView.contentView.bounds.width > 0 ? scrollView.contentView.bounds.width : 280)
+        return (width / 4.0).rounded() * 4.0
+    }
+
+    private func syncRowHeightCacheToCurrentWidth() {
+        let bucket = currentBucketWidth()
+        guard bucket != cachedBucketWidth else { return }
+        cachedBucketWidth = bucket
+        lastMeasuredWidth = bucket
+        cachedRowHeights.removeAll(keepingCapacity: true)
         if !rows.isEmpty {
             tableView.noteHeightOfRows(withIndexesChanged: IndexSet(integersIn: 0..<rows.count))
         }
     }
 
+    private func sectionLetter(forRow row: Int) -> String? {
+        guard rows.indices.contains(row) else { return nil }
+        switch rows[row] {
+        case .header(let letter, _): return letter
+        case .entry(_, let letter, _): return letter
+        }
+    }
+
+    private func handleWidthChangeIfNeeded() {
+        let bucket = currentBucketWidth()
+        if bucket != cachedBucketWidth {
+            cachedBucketWidth = bucket
+            lastMeasuredWidth = bucket
+            cachedRowHeights.removeAll(keepingCapacity: true)
+            if !rows.isEmpty {
+                tableView.noteHeightOfRows(withIndexesChanged: IndexSet(integersIn: 0..<rows.count))
+            }
+        }
+        if let anchor = pendingReveal ?? autoScrollAnchor, scrollView.contentView.bounds.height > 0 {
+            revealEntry(anchor.entryID, centered: anchor.centered)
+        }
+    }
+
     private func reportActiveLetterFromScrollPosition() {
         guard !isProgrammaticScroll, !rows.isEmpty else { return }
+        autoScrollAnchor = nil
         let topPoint = NSPoint(x: 16, y: scrollView.contentView.bounds.minY + 4)
         let row = max(0, min(rows.count - 1, tableView.row(at: topPoint)))
         let letter: String
@@ -304,17 +403,17 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
         case .header:
             return 28
         case .entry(let entry, _, _):
-            let width = max(180, scrollView.contentView.bounds.width > 0 ? scrollView.contentView.bounds.width : 280)
-            let bucketWidth = (width / 4.0).rounded() * 4.0
-            if bucketWidth != cachedBucketWidth {
-                cachedRowHeights.removeAll(keepingCapacity: true)
+            let bucketWidth = currentBucketWidth()
+            if cachedBucketWidth == 0 {
                 cachedBucketWidth = bucketWidth
             }
-            if let cached = cachedRowHeights[row] {
+            if let cached = cachedRowHeights[row], bucketWidth == cachedBucketWidth {
                 return cached
             }
             let measured = MacWordRowCellView.measuredHeight(for: entry, width: bucketWidth)
-            cachedRowHeights[row] = measured
+            if bucketWidth == cachedBucketWidth {
+                cachedRowHeights[row] = measured
+            }
             return measured
         }
     }
@@ -360,6 +459,8 @@ public final class MacWordsTableController: NSObject, NSTableViewDataSource, NST
             return
         }
         tableView.deselectRow(row)
+        autoScrollAnchor = nil
+        pendingReveal = nil
         updateSelection(selectedEntryID: entry.id, keyboardFocusedEntryID: entry.id)
         onSelectEntry(entry)
     }
@@ -414,6 +515,10 @@ public struct MacWordsTableView: NSViewRepresentable {
         let controller = context.coordinator
         controller.updateData(sections: sections, filterKey: filterKey)
         controller.updateSelection(selectedEntryID: selectedEntryID, keyboardFocusedEntryID: keyboardFocusedEntryID)
+        if let revealEntryRequest, revealEntryRequest.nonce != controller.lastHandledRevealNonce {
+            controller.lastHandledRevealNonce = revealEntryRequest.nonce
+            controller.revealEntry(revealEntryRequest.entryID, centered: revealEntryRequest.centered)
+        }
         return controller.scrollView
     }
 
@@ -432,7 +537,7 @@ public struct MacWordsTableView: NSViewRepresentable {
         }
         if let revealEntryRequest, revealEntryRequest.nonce != controller.lastHandledRevealNonce {
             controller.lastHandledRevealNonce = revealEntryRequest.nonce
-            controller.revealEntryIfNeeded(revealEntryRequest.entryID)
+            controller.revealEntry(revealEntryRequest.entryID, centered: revealEntryRequest.centered)
         }
     }
 }

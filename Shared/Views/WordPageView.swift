@@ -9,6 +9,7 @@ public struct WordPageView: View {
     @Bindable var appState: AppState
     let entryIDOrLemma: String
     let allowTwoColumns: Bool
+    let showsInlineSaveButton: Bool
     let onOpenWord: (String) -> Void
     let onOpenInscription: (String) -> Void
     let onOpenDescendants: (DescendantsRoute) -> Void
@@ -29,6 +30,7 @@ public struct WordPageView: View {
         appState: AppState,
         entryIDOrLemma: String,
         allowTwoColumns: Bool,
+        showsInlineSaveButton: Bool = false,
         onOpenWord: @escaping (String) -> Void,
         onOpenInscription: @escaping (String) -> Void,
         onOpenDescendants: @escaping (DescendantsRoute) -> Void,
@@ -37,6 +39,7 @@ public struct WordPageView: View {
         self.appState = appState
         self.entryIDOrLemma = entryIDOrLemma
         self.allowTwoColumns = allowTwoColumns
+        self.showsInlineSaveButton = showsInlineSaveButton
         self.onOpenWord = onOpenWord
         self.onOpenInscription = onOpenInscription
         self.onOpenDescendants = onOpenDescendants
@@ -138,6 +141,11 @@ public struct WordPageView: View {
                     .accessibilityLabel("\(lemmaText), \(status.displayName)")
 
                 LabelPill(status)
+
+                if showsInlineSaveButton {
+                    Spacer(minLength: WurdaSpace.s2)
+                    inlineSaveButton(for: detail)
+                }
             }
 
             if !classLine.isEmpty {
@@ -204,11 +212,23 @@ public struct WordPageView: View {
         let primaryGloss = detail.senses.first?.glosses.first?.text ?? ""
 
         // 1. Headword and label
-        HeadwordHeader(
-            lemma: detail.lemma,
-            status: AppFormatting.attestationStatus(for: detail.label),
-            classLine: classLine
-        )
+        if showsInlineSaveButton {
+            HStack(alignment: .top, spacing: WurdaSpace.s2) {
+                HeadwordHeader(
+                    lemma: detail.lemma,
+                    status: AppFormatting.attestationStatus(for: detail.label),
+                    classLine: classLine
+                )
+                Spacer(minLength: WurdaSpace.s2)
+                inlineSaveButton(for: detail)
+            }
+        } else {
+            HeadwordHeader(
+                lemma: detail.lemma,
+                status: AppFormatting.attestationStatus(for: detail.label),
+                classLine: classLine
+            )
+        }
 
         // 2. Meaning(s)
         meaningsBlock(detail)
@@ -240,6 +260,34 @@ public struct WordPageView: View {
 
         // 7. Etymology and source with Wiktionary link
         etymologyCard(detail)
+    }
+
+    private func inlineSaveButton(for detail: EntryDetail) -> some View {
+        let isSaved = appState.isSaved(detail.id)
+        return Button {
+            appState.toggleSaved(detail.id)
+        } label: {
+            Label(
+                isSaved ? "Saved" : "Save",
+                systemImage: isSaved ? "bookmark.fill" : "bookmark"
+            )
+            .labelStyle(.titleAndIcon)
+            .font(WurdaTypography.bodySemibold)
+            .foregroundStyle(WurdaColor.accent)
+            .padding(.horizontal, WurdaSpace.s3)
+            .frame(minHeight: WurdaLayout.minTouchTarget)
+            .background(
+                Capsule()
+                    .fill(WurdaColor.bgCard)
+            )
+            .overlay(
+                Capsule()
+                    .stroke(WurdaColor.border, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .wurdaPointerHover()
+        .accessibilityIdentifier("word-inline-save-button")
     }
 
     private func meaningsBlock(_ detail: EntryDetail) -> some View {

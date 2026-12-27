@@ -210,7 +210,7 @@ public struct MoreTabView: View {
                             }
                         )
                     }
-                    .background(WurdaColor.bgPage)
+                    .background(WurdaColor.bgPage.ignoresSafeArea())
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: WurdaSpace.s4) {
@@ -228,7 +228,7 @@ public struct MoreTabView: View {
                         .padding(.bottom, WurdaSpace.s6)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .background(WurdaColor.bgPage)
+                    .background(WurdaColor.bgPage.ignoresSafeArea())
                 }
             }
             .toolbar(removing: .sidebarToggle)
@@ -264,8 +264,11 @@ public struct MoreTabView: View {
                         }
                     }
             }
+            .background(WurdaColor.bgPage.ignoresSafeArea())
         }
         .navigationSplitViewStyle(.balanced)
+        .background(WurdaColor.bgPage.ignoresSafeArea())
+        .background(PadContainerBackground())
     }
 
     @ViewBuilder
@@ -275,6 +278,7 @@ public struct MoreTabView: View {
             WordDetailView(
                 appState: appState,
                 entryIDOrLemma: id,
+                isSplitDetailRoot: true,
                 onOpenWord: { next in detailPath.append(.word(next)) },
                 onOpenInscription: { next in detailPath.append(.inscription(next)) },
                 onOpenDescendants: { next in detailPath.append(.descendants(next)) }
@@ -283,16 +287,18 @@ public struct MoreTabView: View {
             InscriptionDetailView(
                 appState: appState,
                 idOrSignum: id,
+                isSplitDetailRoot: true,
                 onOpenWord: { next in detailPath.append(.word(next)) }
             )
         case .labels:
-            LabelsGuideView()
+            LabelsGuideView(isSplitDetailRoot: true)
         case .licences:
-            DataLicencesView(metadata: metadata)
+            DataLicencesView(metadata: metadata, isSplitDetailRoot: true)
         case nil:
             ProgressView("Opening dictionary...")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(WurdaColor.bgPage)
+                .background(WurdaColor.bgPage.ignoresSafeArea())
+                .toolbar(.hidden, for: .navigationBar)
         }
     }
 

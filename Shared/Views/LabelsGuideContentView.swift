@@ -5,14 +5,23 @@ import WurdaDesignUI
 /// Shared guide explaining attested, reconstructed, name builder, and descendant labels.
 public struct LabelsGuideContentView: View {
     let maxWidth: CGFloat
+    let headerTitle: String?
 
-    public init(maxWidth: CGFloat = 700) {
+    public init(maxWidth: CGFloat = 700, headerTitle: String? = nil) {
         self.maxWidth = maxWidth
+        self.headerTitle = headerTitle
     }
 
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: WurdaSpace.s4) {
+                if let headerTitle {
+                    Text(headerTitle)
+                        .font(WurdaTypography.title)
+                        .foregroundStyle(WurdaColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                }
+
                 SectionCard(title: "Word labels") {
                     VStack(alignment: .leading, spacing: WurdaSpace.s4) {
                         VStack(alignment: .leading, spacing: WurdaSpace.s2) {

@@ -127,7 +127,7 @@ public struct SavedTabView: View {
                     .padding(.bottom, WurdaSpace.s6)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .background(WurdaColor.bgPage)
+            .background(WurdaColor.bgPage.ignoresSafeArea())
             .scrollDismissesKeyboard(.immediately)
             .dismissKeyboardOnBackgroundTap()
             .toolbar(removing: .sidebarToggle)
@@ -178,8 +178,11 @@ public struct SavedTabView: View {
                         )
                     }
             }
+            .background(WurdaColor.bgPage.ignoresSafeArea())
         }
         .navigationSplitViewStyle(.balanced)
+        .background(WurdaColor.bgPage.ignoresSafeArea())
+        .background(PadContainerBackground())
     }
 
     @ViewBuilder
@@ -189,14 +192,17 @@ public struct SavedTabView: View {
             WordDetailView(
                 appState: appState,
                 entryIDOrLemma: id,
+                isSplitDetailRoot: true,
                 onOpenWord: { next in detailPath.append(.word(next)) },
                 onOpenInscription: { next in detailPath.append(.inscription(next)) },
                 onOpenDescendants: { next in detailPath.append(.descendants(next)) }
             )
         case .compare(let ids):
             CompareView(appState: appState, initialWords: ids)
+                .toolbar(.hidden, for: .navigationBar)
         case .draft(let draftID):
             DraftEditorView(appState: appState, draftID: draftID)
+                .toolbar(.hidden, for: .navigationBar)
         case nil:
             VStack(spacing: WurdaSpace.s3) {
                 if mode == .words {

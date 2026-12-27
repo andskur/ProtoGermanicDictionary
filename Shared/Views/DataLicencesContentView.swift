@@ -6,16 +6,25 @@ import WurdaDesignUI
 public struct DataLicencesContentView: View {
     let metadata: LoadedPackMetadata
     let maxWidth: CGFloat
+    let headerTitle: String?
     @State private var showFullOFL = false
 
-    public init(metadata: LoadedPackMetadata, maxWidth: CGFloat = 700) {
+    public init(metadata: LoadedPackMetadata, maxWidth: CGFloat = 700, headerTitle: String? = nil) {
         self.metadata = metadata
         self.maxWidth = maxWidth
+        self.headerTitle = headerTitle
     }
 
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: WurdaSpace.s4) {
+                if let headerTitle {
+                    Text(headerTitle)
+                        .font(WurdaTypography.title)
+                        .foregroundStyle(WurdaColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                }
+
                 SectionCard(title: "Installed data packs") {
                     VStack(alignment: .leading, spacing: WurdaSpace.s2) {
                         LabeledContent("Lexicon", value: metadata.lexiconVersion)

@@ -5,20 +5,35 @@ import WurdaDesign
 public struct InscriptionDetailView: View {
     @Bindable var appState: AppState
     let idOrSignum: String
+    private let isSplitDetailRoot: Bool
     private let onOpenWord: ((String) -> Void)?
     @State private var pushWordRoute: WordRoute?
 
     public init(
         appState: AppState,
         idOrSignum: String,
+        isSplitDetailRoot: Bool = false,
         onOpenWord: ((String) -> Void)? = nil
     ) {
         self.appState = appState
         self.idOrSignum = idOrSignum
+        self.isSplitDetailRoot = isSplitDetailRoot
         self.onOpenWord = onOpenWord
     }
 
     public var body: some View {
+        Group {
+            if isSplitDetailRoot {
+                baseView
+                    .toolbar(.hidden, for: .navigationBar)
+            } else {
+                baseView
+                    .navigationBarTitleDisplayMode(.inline)
+            }
+        }
+    }
+
+    private var baseView: some View {
         InscriptionPageView(
             appState: appState,
             idOrSignum: idOrSignum,
@@ -33,7 +48,6 @@ public struct InscriptionDetailView: View {
             }
         )
         .background(WurdaColor.bgPage.ignoresSafeArea())
-        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $pushWordRoute) { route in
             WordDetailView(appState: appState, entryIDOrLemma: route.idOrLemma)
         }

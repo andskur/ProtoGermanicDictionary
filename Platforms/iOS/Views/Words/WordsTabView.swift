@@ -132,7 +132,7 @@ public struct WordsTabView: View {
                     searchResultsContent(isRegularSplit: true)
                 }
             }
-            .background(WurdaColor.bgPage)
+            .background(WurdaColor.bgPage.ignoresSafeArea())
             .dismissKeyboardOnBackgroundTap()
             .toolbar(removing: .sidebarToggle)
             .toolbar(.hidden, for: .navigationBar)
@@ -144,6 +144,7 @@ public struct WordsTabView: View {
                         WordDetailView(
                             appState: appState,
                             entryIDOrLemma: wordID,
+                            isSplitDetailRoot: true,
                             onOpenWord: { id in
                                 splitBridge.detailPath.append(.word(id))
                             },
@@ -157,15 +158,19 @@ public struct WordsTabView: View {
                     } else {
                         ProgressView("Opening dictionary...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(WurdaColor.bgPage)
+                            .background(WurdaColor.bgPage.ignoresSafeArea())
+                            .toolbar(.hidden, for: .navigationBar)
                     }
                 }
                 .navigationDestination(for: DetailPushRoute.self) { route in
                     destinationView(for: route, inDetailStack: true)
                 }
             }
+            .background(WurdaColor.bgPage.ignoresSafeArea())
         }
         .navigationSplitViewStyle(.balanced)
+        .background(WurdaColor.bgPage.ignoresSafeArea())
+        .background(PadContainerBackground())
     }
 
     private var compactStackBody: some View {

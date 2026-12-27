@@ -47,4 +47,5 @@ The app verifies pack signatures offline before opening them and makes no networ
 - Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, CC BY-SA 4.0.
 - Inscription data: Based on the Scandinavian Runic-text Database, Uppsala University (ODbL).
 - Code license: [MIT License](LICENSE).
+- Engine library (`wurda-swift`): Mozilla Public License 2.0 (MPL-2.0).
 - Privacy policy: [PrivacyPolicy.md](PrivacyPolicy.md).

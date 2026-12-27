@@ -7,6 +7,7 @@ import WurdaDesignUI
 public struct WordDetailView: View {
     @Bindable var appState: AppState
     let entryIDOrLemma: String
+    private let isSplitDetailRoot: Bool
     private let onOpenWord: ((String) -> Void)?
     private let onOpenInscription: ((String) -> Void)?
     private let onOpenDescendants: ((DescendantsRoute) -> Void)?
@@ -19,22 +20,55 @@ public struct WordDetailView: View {
     public init(
         appState: AppState,
         entryIDOrLemma: String,
+        isSplitDetailRoot: Bool = false,
         onOpenWord: ((String) -> Void)? = nil,
         onOpenInscription: ((String) -> Void)? = nil,
         onOpenDescendants: ((DescendantsRoute) -> Void)? = nil
     ) {
         self.appState = appState
         self.entryIDOrLemma = entryIDOrLemma
+        self.isSplitDetailRoot = isSplitDetailRoot
         self.onOpenWord = onOpenWord
         self.onOpenInscription = onOpenInscription
         self.onOpenDescendants = onOpenDescendants
     }
 
     public var body: some View {
+        Group {
+            if isSplitDetailRoot {
+                baseWordPage
+                    .toolbar(.hidden, for: .navigationBar)
+            } else {
+                baseWordPage
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        if let detail = loadedDetail {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Button {
+                                    appState.toggleSaved(detail.id)
+                                } label: {
+                                    Label(
+                                        appState.isSaved(detail.id) ? "Saved" : "Save",
+                                        systemImage: appState.isSaved(detail.id) ? "bookmark.fill" : "bookmark"
+                                    )
+                                    .labelStyle(.titleAndIcon)
+                                    .font(WurdaTypography.bodySemibold)
+                                    .foregroundStyle(WurdaColor.accent)
+                                }
+                                .wurdaPointerHover()
+                            }
+                        }
+                    }
+            }
+        }
+    }
+
+    private var baseWordPage: some View {
         WordPageView(
             appState: appState,
             entryIDOrLemma: entryIDOrLemma,
             allowTwoColumns: UIDevice.current.userInterfaceIdiom == .pad,
+            showsInlineSaveButton: isSplitDetailRoot,
             onOpenWord: { id in
                 KeyboardDismissal.dismiss()
                 if let onOpenWord {
@@ -64,7 +98,6 @@ public struct WordDetailView: View {
             }
         )
         .background(WurdaColor.bgPage.ignoresSafeArea())
-        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $pushWordRoute) { route in
             WordDetailView(appState: appState, entryIDOrLemma: route.idOrLemma)
         }
@@ -79,24 +112,6 @@ public struct WordDetailView: View {
                 gloss: route.gloss,
                 attested: route.attested
             )
-        }
-        .toolbar {
-            if let detail = loadedDetail {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        appState.toggleSaved(detail.id)
-                    } label: {
-                        Label(
-                            appState.isSaved(detail.id) ? "Saved" : "Save",
-                            systemImage: appState.isSaved(detail.id) ? "bookmark.fill" : "bookmark"
-                        )
-                        .labelStyle(.titleAndIcon)
-                        .font(WurdaTypography.bodySemibold)
-                        .foregroundStyle(WurdaColor.accent)
-                    }
-                    .wurdaPointerHover()
-                }
-            }
         }
         .onAppear {
             KeyboardDismissal.dismiss()
