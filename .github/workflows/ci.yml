@@ -159,13 +159,14 @@ jobs:
         id: mode
         env:
           EVENT_NAME: ${{ github.event_name }}
+          FULL_INPUT: ${{ inputs.full || false }}
         run: |
-          if [ "${EVENT_NAME}" = "pull_request" ]; then
-            echo "alphabet_sample=1" >> "$GITHUB_OUTPUT"
-            echo "job_key=ios-xcode-27-sample" >> "$GITHUB_OUTPUT"
-          else
+          if [ "${EVENT_NAME}" = "schedule" ] || [ "${FULL_INPUT}" = "true" ]; then
             echo "alphabet_sample=0" >> "$GITHUB_OUTPUT"
             echo "job_key=ios-xcode-27-full" >> "$GITHUB_OUTPUT"
+          else
+            echo "alphabet_sample=1" >> "$GITHUB_OUTPUT"
+            echo "job_key=ios-xcode-27-sample" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Check if identical tree already passed
@@ -190,7 +191,7 @@ jobs:
         if: steps.green.outputs.hit != 'true'
         run: ./scripts/build-word-index.sh
 
-      - name: Select and start booting iPhone Simulator in background
+      - name: Select iPhone Simulator
         id: sim
         if: steps.green.outputs.hit != 'true'
         run: |
@@ -208,8 +209,15 @@ jobs:
           ')
           echo "Using iPhone simulator UDID: ${sim_id}"
           echo "sim_id=${sim_id}" >> "$GITHUB_OUTPUT"
-          xcrun simctl boot "${sim_id}" || true
-          (xcrun simctl bootstatus "${sim_id}" -b >/tmp/ios-sim-boot.log 2>&1 &)
+
+      - name: Build generic iOS device target with embedded Watch app
+        if: steps.green.outputs.hit != 'true'
+        run: |
+          xcodebuild build \
+            -project ProtoGermanicDictionary.xcodeproj \
+            -scheme ProtoGermanicDictionary \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Build iOS app and tests for iPhone Simulator
         if: steps.green.outputs.hit != 'true'
@@ -222,6 +230,12 @@ jobs:
             -destination "platform=iOS Simulator,id=${SIM_ID}" \
             -derivedDataPath "${RUNNER_TEMP}/ios-derived-data" \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Boot iPhone Simulator
+        if: steps.green.outputs.hit != 'true'
+        env:
+          SIM_ID: ${{ steps.sim.outputs.sim_id }}
+        run: xcrun simctl bootstatus "${SIM_ID}" -b
 
       - name: Run iOS unit and UI tests on iPhone Simulator
         if: steps.green.outputs.hit != 'true'
@@ -241,20 +255,11 @@ jobs:
             --result-dir "${RUNNER_TEMP}/ios-sim-results" \
             --label "iOS Simulator Tests"
 
-      - name: Shut down iPhone Simulator before device build
-        if: steps.green.outputs.hit != 'true'
+      - name: Shut down iPhone Simulator
+        if: always() && steps.green.outputs.hit != 'true' && steps.sim.outputs.sim_id != ''
         env:
           SIM_ID: ${{ steps.sim.outputs.sim_id }}
         run: xcrun simctl shutdown "${SIM_ID}" || true
-
-      - name: Build generic iOS device target with embedded Watch app
-        if: steps.green.outputs.hit != 'true'
-        run: |
-          xcodebuild build \
-            -project ProtoGermanicDictionary.xcodeproj \
-            -scheme ProtoGermanicDictionary \
-            -destination "generic/platform=iOS" \
-            CODE_SIGNING_ALLOWED=NO
 
       - name: Upload iOS xcresult bundles on failure
         if: failure() && steps.green.outputs.hit != 'true'
@@ -399,7 +404,7 @@ jobs:
         if: steps.green.outputs.hit != 'true'
         run: ./scripts/build-word-index.sh
 
-      - name: Select and start booting watchOS Simulator in background
+      - name: Select watchOS Simulator
         id: sim
         if: steps.green.outputs.hit != 'true'
         run: |
@@ -417,11 +422,18 @@ jobs:
           echo "watch_id=${watch_id}" >> "$GITHUB_OUTPUT"
           if [[ -n "${watch_id}" ]]; then
             echo "Using watchOS simulator UDID: ${watch_id}"
-            xcrun simctl boot "${watch_id}" || true
-            (xcrun simctl bootstatus "${watch_id}" -b >/tmp/watch-sim-boot.log 2>&1 &)
           else
             echo "No watchOS 27 simulator device runtime found; will run build-for-testing for generic watchOS Simulator."
           fi
+
+      - name: Build generic watchOS device target
+        if: steps.green.outputs.hit != 'true'
+        run: |
+          xcodebuild build \
+            -project ProtoGermanicDictionary.xcodeproj \
+            -scheme ProtoGermanicDictionaryWatch \
+            -destination "generic/platform=watchOS" \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Build watchOS app for testing
         if: steps.green.outputs.hit != 'true'
@@ -443,6 +455,12 @@ jobs:
               CODE_SIGNING_ALLOWED=NO
           fi
 
+      - name: Boot watchOS Simulator
+        if: steps.green.outputs.hit != 'true' && steps.sim.outputs.watch_id != ''
+        env:
+          WATCH_ID: ${{ steps.sim.outputs.watch_id }}
+        run: xcrun simctl bootstatus "${WATCH_ID}" -b
+
       - name: Run watchOS tests on watchOS Simulator
         if: steps.green.outputs.hit != 'true' && steps.sim.outputs.watch_id != ''
         env:
@@ -457,20 +475,11 @@ jobs:
             --result-dir "${RUNNER_TEMP}/watchos-sim-results" \
             --label "watchOS Simulator Tests"
 
-      - name: Shut down watchOS Simulator before device build
-        if: steps.green.outputs.hit != 'true' && steps.sim.outputs.watch_id != ''
+      - name: Shut down watchOS Simulator
+        if: always() && steps.green.outputs.hit != 'true' && steps.sim.outputs.watch_id != ''
         env:
           WATCH_ID: ${{ steps.sim.outputs.watch_id }}
         run: xcrun simctl shutdown "${WATCH_ID}" || true
-
-      - name: Build generic watchOS device target
-        if: steps.green.outputs.hit != 'true'
-        run: |
-          xcodebuild build \
-            -project ProtoGermanicDictionary.xcodeproj \
-            -scheme ProtoGermanicDictionaryWatch \
-            -destination "generic/platform=watchOS" \
-            CODE_SIGNING_ALLOWED=NO
 
       - name: Upload watchOS xcresult bundles on failure
         if: failure() && steps.green.outputs.hit != 'true'
