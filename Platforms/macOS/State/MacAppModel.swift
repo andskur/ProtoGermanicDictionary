@@ -340,6 +340,8 @@ public final class MacAppModel {
     }
 
     public func openWordInWords(_ id: String) {
+        wordsQuery = ""
+        wordsFilter = .all
         wordsHistory.open(.word(id))
         selectedSection = .words
     }

@@ -167,4 +167,21 @@ final class MacToolsTests: XCTestCase {
         }
         XCTAssertEqual(payload.words.count, 8)
     }
+
+    func testMacRunesFontSizingMatchesLargePanelAndShrinksLongWords() {
+        let shortSize = MacRunesView.runeFontSize(for: "ᚺᚢᚱᚾᚨ", panelInnerWidth: 880)
+        XCTAssertEqual(shortSize, 80, accuracy: 0.1)
+
+        let mediumSize = MacRunesView.runeFontSize(for: "ᚹᚨᛃᚨᛗᛖᚱᛁᛃᚨᛉ", panelInnerWidth: 880)
+        XCTAssertEqual(mediumSize, 80, accuracy: 0.1)
+
+        let longUnbroken = String(repeating: "ᚨ", count: 24)
+        let longSize = MacRunesView.runeFontSize(for: longUnbroken, panelInnerWidth: 640)
+        XCTAssertLessThan(longSize, 45)
+        XCTAssertGreaterThanOrEqual(longSize, 32)
+
+        let veryLong = String(repeating: "ᚨ", count: 50)
+        let minClamped = MacRunesView.runeFontSize(for: veryLong, panelInnerWidth: 500)
+        XCTAssertEqual(minClamped, 32, accuracy: 0.1)
+    }
 }

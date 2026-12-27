@@ -50,7 +50,7 @@ public struct MacRunesView: View {
                     case .write:
                         writeContent(availableWidth: proxy.size.width - WurdaSpace.s6 * 2)
                     case .read:
-                        readContent
+                        readContent(availableWidth: proxy.size.width - WurdaSpace.s6 * 2)
                     }
                 }
                 .padding(.horizontal, WurdaSpace.s6)
@@ -116,6 +116,17 @@ public struct MacRunesView: View {
         )
     }
 
+    public static func runeFontSize(for runes: String, panelInnerWidth: CGFloat) -> CGFloat {
+        let trimmed = runes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let longestToken = max(1, trimmed.split(whereSeparator: \.isWhitespace).map(\.count).max() ?? trimmed.count)
+        let totalCount = max(1, trimmed.count)
+        let usableWidth = max(120, panelInnerWidth)
+        let glyphAdvanceRatio: CGFloat = 0.72
+        let wordFit = usableWidth / (CGFloat(longestToken) * glyphAdvanceRatio)
+        let totalFit = (usableWidth * 1.85) / (CGFloat(totalCount) * glyphAdvanceRatio)
+        return min(80, max(32, min(wordFit, totalFit)))
+    }
+
     @ViewBuilder
     private func writeContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: WurdaSpace.s2) {
@@ -151,11 +162,13 @@ public struct MacRunesView: View {
                 .foregroundStyle(WurdaColor.accent)
                 .wurdaSelectableText()
         } else if let result = writeResult {
-            RunePanel(
+            let panelWidth = min(max(availableWidth, 240), 980)
+            MacLargeRunePanel(
                 runes: result.text,
                 transliteration: result.transliteration,
                 scriptName: AppConfig.current.scriptName,
-                status: AppFormatting.attestationStatus(for: result.label)
+                status: AppFormatting.attestationStatus(for: result.label),
+                fontSize: Self.runeFontSize(for: result.text, panelInnerWidth: panelWidth - WurdaSpace.s6 * 2)
             )
 
             let firstAtt = attestations.first
@@ -239,7 +252,7 @@ public struct MacRunesView: View {
     }
 
     @ViewBuilder
-    private var readContent: some View {
+    private func readContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: WurdaSpace.s2) {
             TextField("Click runes below or paste runes", text: $readInput)
                 .textFieldStyle(.plain)
@@ -288,11 +301,13 @@ public struct MacRunesView: View {
                 .font(WurdaTypography.body)
                 .foregroundStyle(WurdaColor.accent)
         } else if let readResult {
-            RunePanel(
+            let panelWidth = min(max(availableWidth, 240), 980)
+            MacLargeRunePanel(
                 runes: trimmedReadInput,
                 transliteration: readResult.transliteration,
                 scriptName: AppConfig.current.scriptName,
-                status: AppFormatting.attestationStatus(for: readResult.label)
+                status: AppFormatting.attestationStatus(for: readResult.label),
+                fontSize: Self.runeFontSize(for: trimmedReadInput, panelInnerWidth: panelWidth - WurdaSpace.s6 * 2)
             )
 
             let allCandidates = readResult.words.flatMap { word in
@@ -447,5 +462,49 @@ public struct MacRunesView: View {
                 readError = "Could not read these runes."
             }
         }
+    }
+}
+
+private struct MacLargeRunePanel: View {
+    let runes: String
+    let transliteration: String
+    let scriptName: String
+    let status: WurdaAttestationStatus
+    let fontSize: CGFloat
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: WurdaSpace.s3) {
+            Text(runes)
+                .font(.custom(WurdaFonts.notoSansRunic.postScriptName, size: fontSize))
+                .foregroundStyle(WurdaColor.runePanelFg)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .wurdaSelectableText()
+                .accessibilityLabel(Text("\(scriptName) runes: \(transliteration)"))
+
+            Text(transliteration)
+                .font(.custom(WurdaFonts.sourceSerifRegular.postScriptName, size: 20))
+                .foregroundStyle(WurdaColor.runePanelMeta)
+                .fixedSize(horizontal: false, vertical: true)
+                .wurdaSelectableText()
+                .accessibilityLabel(Text("Transliteration: \(transliteration)"))
+
+            HStack(spacing: WurdaSpace.s2) {
+                LabelPill(status)
+                Text(scriptName)
+                    .font(WurdaTypography.small)
+                    .foregroundStyle(WurdaColor.runePanelMeta)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, WurdaSpace.s6)
+        .padding(.vertical, WurdaSpace.s5)
+        .background(
+            RoundedRectangle(cornerRadius: WurdaRadius.runePanel, style: .continuous)
+                .fill(WurdaColor.runePanelBg)
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("\(scriptName) rune panel, \(transliteration), \(status.displayName)"))
     }
 }

@@ -81,7 +81,7 @@ public struct AppConfig: Sendable, Equatable {
         wiktionaryCreditFull: "Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, licensed under CC BY-SA 4.0.",
         wiktionaryLicenseName: "CC BY-SA 4.0",
         inscriptionsLicenseName: "ODbL 1.0",
-        appLicenseSummary: "Proto-Germanic Dictionary, wurda-swift, and wurda-design are released under the MIT License.",
+        appLicenseSummary: "Proto-Germanic Dictionary and wurda-design are released under the MIT License. wurda-swift is released under the Mozilla Public License 2.0 (MPL-2.0).",
         fontCredits: [
             FontCredit(name: "Inter v4.1", copyright: "Copyright (c) 2016 The Inter Project Authors."),
             FontCredit(name: "Source Serif 4 (4.005R)", copyright: "Copyright 2014 - 2023 Adobe, with Reserved Font Name 'Source'."),

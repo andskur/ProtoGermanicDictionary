@@ -20,6 +20,7 @@ public struct MacWordsSectionView: View {
     @State private var keyboardFocusedEntryID: String?
     @State private var revealRequest: MacWordsRevealRequest?
     @State private var revealNonce = 0
+    @State private var listPickedEntryID: String?
 
     public init(appState: AppState, macModel: MacAppModel) {
         self.appState = appState
@@ -94,12 +95,20 @@ public struct MacWordsSectionView: View {
                 macModel.pendingFocusSearch = false
                 isSearchFocused = true
             }
+            revealActiveWordInListIfExternal()
         }
         .onChange(of: macModel.wordsFilter) { _, _ in
             rebuildSectionsIfNeeded(force: true)
         }
         .onChange(of: appState.wordIndex?.count) { _, _ in
             rebuildSectionsIfNeeded(force: true)
+            revealActiveWordInListIfExternal()
+        }
+        .onChange(of: activeWordID) { _, _ in
+            revealActiveWordInListIfExternal()
+        }
+        .onChange(of: cachedSections.count) { _, _ in
+            revealActiveWordInListIfExternal()
         }
         .onChange(of: macModel.wordsQuery) { _, _ in
             keyboardFocusedEntryID = nil
@@ -172,6 +181,7 @@ public struct MacWordsSectionView: View {
                             }
                         },
                         onSelectEntry: { entry in
+                            listPickedEntryID = entry.id
                             openWord(entry.id)
                         },
                         onMoveFocus: { delta in
@@ -375,8 +385,23 @@ public struct MacWordsSectionView: View {
 
     private func openFocusedWord() {
         if let focused = keyboardFocusedEntryID {
+            listPickedEntryID = focused
             openWord(focused)
         }
+    }
+
+    private func revealActiveWordInListIfExternal() {
+        guard let id = activeWordID, trimmedQuery.isEmpty, !cachedSections.isEmpty else {
+            return
+        }
+        if listPickedEntryID == id {
+            listPickedEntryID = nil
+            return
+        }
+        listPickedEntryID = nil
+        keyboardFocusedEntryID = id
+        revealNonce += 1
+        revealRequest = MacWordsRevealRequest(entryID: id, nonce: revealNonce, centered: true)
     }
 
     private func rebuildSectionsIfNeeded(force: Bool) {

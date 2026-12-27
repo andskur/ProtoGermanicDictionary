@@ -173,5 +173,51 @@ final class MacWordsAndNavigationTests: XCTestCase {
         controller.updateSelection(selectedEntryID: "gem-pro/hurna-1", keyboardFocusedEntryID: "gem-pro/hurna-1")
         let afterY = controller.scrollView.contentView.bounds.minY
         XCTAssertLessThanOrEqual(abs(afterY - beforeY), 0.5, "Selecting a word must not scroll the list")
+
+        // Externally revealing a word scrolls the list to it, centers it, highlights it, and reports its letter.
+        controller.updateData(sections: sections, filterKey: WordIndexBrowsing.KindFilter.all.rawValue)
+        controller.tableView.layoutSubtreeIfNeeded()
+        var reportedLetters: [String] = []
+        controller.onVisibleLetterChange = { reportedLetters.append($0) }
+        controller.jumpToLetter("a")
+        controller.updateSelection(selectedEntryID: "gem-pro/hurna-1", keyboardFocusedEntryID: "gem-pro/hurna-1")
+        controller.revealEntry("gem-pro/hurna-1", centered: true)
+        controller.tableView.layoutSubtreeIfNeeded()
+        await Task.yield()
+
+        let hurnaRow = try XCTUnwrap(controller.rowByEntryID["gem-pro/hurna-1"])
+        let hurnaRect = controller.tableView.rect(ofRow: hurnaRow)
+        let visibleBounds = controller.scrollView.contentView.bounds
+        XCTAssertTrue(
+            visibleBounds.contains(NSPoint(x: visibleBounds.midX, y: hurnaRect.midY)),
+            "Expected hurna row \(hurnaRect) to be visible inside \(visibleBounds)"
+        )
+        XCTAssertEqual(controller.selectedEntryID, "gem-pro/hurna-1")
+        XCTAssertEqual(reportedLetters.last, "h")
+
+        // Resizing the list column after an external reveal must keep the word centered.
+        window.setContentSize(NSSize(width: 280, height: 700))
+        controller.scrollView.frame = NSRect(x: 0, y: 0, width: 280, height: 700)
+        controller.tableView.layoutSubtreeIfNeeded()
+        controller.revealEntry("gem-pro/hurna-1", centered: true)
+        controller.tableView.layoutSubtreeIfNeeded()
+
+        window.setContentSize(NSSize(width: 396, height: 764))
+        controller.scrollView.frame = NSRect(x: 0, y: 0, width: 396, height: 764)
+        controller.tableView.layoutSubtreeIfNeeded()
+        await Task.yield()
+
+        let resizedRect = controller.tableView.rect(ofRow: hurnaRow)
+        let resizedBounds = controller.scrollView.contentView.bounds
+        XCTAssertTrue(
+            resizedBounds.contains(NSPoint(x: resizedBounds.midX, y: resizedRect.midY)),
+            "Expected hurna row \(resizedRect) to stay visible after resize inside \(resizedBounds)"
+        )
+        XCTAssertLessThanOrEqual(
+            abs(resizedRect.midY - resizedBounds.midY),
+            120.0,
+            "Expected hurna row \(resizedRect) to stay near center after resize inside \(resizedBounds)"
+        )
+        XCTAssertEqual(controller.selectedEntryID, "gem-pro/hurna-1")
     }
 }

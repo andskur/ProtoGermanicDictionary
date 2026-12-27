@@ -8,7 +8,7 @@ final class MacFoundationTests: XCTestCase {
         XCTAssertEqual(bundle.bundleIdentifier, "Andskur.ProtoGermanicDictionary")
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "Proto-Germanic Dictionary")
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, "2.1.0")
-        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "3")
+        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "4")
         XCTAssertNotNil(bundle.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         XCTAssertNotNil(bundle.url(forResource: "word-index", withExtension: "json", subdirectory: "Packs"))
         let wpks = bundle.urls(forResourcesWithExtension: "wpk", subdirectory: "Packs") ?? []
