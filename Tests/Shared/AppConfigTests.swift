@@ -72,4 +72,43 @@ final class AppConfigTests: XCTestCase {
             XCTAssertFalse(startupError.message.isEmpty)
         }
     }
+
+    #if !os(watchOS)
+    func testBundledPhotosMatchCountsAndRequiredInscriptions() async throws {
+        let store = InscriptionPhotoStore.loadFromBundle(
+            subdirectory: ProtoGermanicConfig.current.photosSubdirectory
+        )
+        let summary = try XCTUnwrap(store.summary)
+        XCTAssertEqual(summary.photoCount, 152)
+        XCTAssertEqual(summary.inscriptionsWithPhotosCount, 106)
+        XCTAssertEqual(summary.linksOnlyCount, 165)
+
+        if case .photos(let nkj72) = await store.content(for: "n-kj72") {
+            XCTAssertEqual(nkj72.count, 3)
+        } else {
+            XCTFail("Expected 3 photos for n-kj72")
+        }
+
+        if case .photos(let dr12) = await store.content(for: "dr-12") {
+            XCTAssertEqual(dr12.count, 1)
+            XCTAssertEqual(dr12[0].photo.kind, .copy)
+            let caption = String(InscriptionPhotoCaptionBuilder.caption(for: dr12[0].photo).characters)
+            XCTAssertTrue(caption.contains("Modern copy."))
+        } else {
+            XCTFail("Expected copy photo for dr-12")
+        }
+
+        if case .photos(let dr207) = await store.content(for: "dr-207") {
+            XCTAssertEqual(dr207.count, 2)
+            for item in dr207 {
+                let caption = InscriptionPhotoCaptionBuilder.caption(for: item.photo)
+                let links = caption.runs.compactMap(\.link)
+                XCTAssertTrue(links.contains(item.photo.licenceURL))
+                XCTAssertTrue(links.contains(item.photo.sourceURL))
+            }
+        } else {
+            XCTFail("Expected 2 photos for dr-207")
+        }
+    }
+    #endif
 }
