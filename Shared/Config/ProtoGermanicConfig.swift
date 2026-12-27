@@ -11,6 +11,7 @@ enum ProtoGermanicConfig {
         scriptName: "Elder Futhark",
         orthographyNote: "Proto-Germanic in Elder Futhark, a convention based on inscriptions of the 2nd to 5th century.",
         packsSubdirectory: "Packs",
+        photosSubdirectory: "Photos",
         lexiconPackPrefixes: ["wurda-lexicon-"],
         inscriptionsPackPrefixes: ["wurda-inscriptions-"],
         wordIndexResourceName: "word-index",
@@ -49,6 +50,17 @@ enum ProtoGermanicConfig {
         wiktionaryCreditFull: "Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, licensed under CC BY-SA 4.0.",
         wiktionaryLicenseName: "CC BY-SA 4.0",
         inscriptionsLicenseName: "ODbL 1.0",
+        photosCredit: AppConfig.PhotosCredit(
+            summary: "All bundled photos and drawings are stored offline inside this app on iPhone, iPad, and Mac. No photos are loaded from a network. Each picture is in the public domain or under a Creative Commons licence, and its page lists the creator, licence, changes, and source.",
+            collectionTitle: "Inscription photo collection (photos-2026.12.25-5)",
+            collectionURL: URL(string: "https://github.com/andskur/wurda-inscriptions/releases/tag/photos-2026.12.25-5")!,
+            sources: [
+                AppConfig.PhotosCredit.SourceLink(name: "National Museum of Denmark (Nationalmuseet)", url: URL(string: "https://samlinger.natmus.dk/")!),
+                AppConfig.PhotosCredit.SourceLink(name: "Swedish National Heritage Board (Riksantikvarieämbetet)", url: URL(string: "https://pub.raa.se/")!),
+                AppConfig.PhotosCredit.SourceLink(name: "Swedish History Museum (Historiska museet)", url: URL(string: "https://samlingar.shm.se/")!),
+                AppConfig.PhotosCredit.SourceLink(name: "Wikimedia Commons", url: URL(string: "https://commons.wikimedia.org/")!),
+            ]
+        ),
         appLicenseSummary: "Proto-Germanic Dictionary, wurda-dictionary-ui, and wurda-design are released under the MIT License. wurda-swift is released under the Mozilla Public License 2.0 (MPL-2.0).",
         fontCredits: [
             AppConfig.FontCredit(name: "Inter v4.1", copyright: "Copyright (c) 2016 The Inter Project Authors."),

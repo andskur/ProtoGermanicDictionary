@@ -23,6 +23,10 @@ final class WatchFoundationTests: XCTestCase {
         let sigs = bundle.urls(forResourcesWithExtension: "minisig", subdirectory: "Packs") ?? []
         XCTAssertGreaterThanOrEqual(wpks.count, 2)
         XCTAssertGreaterThanOrEqual(sigs.count, 2)
+        XCTAssertNil(bundle.url(forResource: "photos", withExtension: "json", subdirectory: "Photos"))
+        if let resURL = bundle.resourceURL {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: resURL.appendingPathComponent("Photos").path))
+        }
     }
 
     func testWatchAccentColorMatchesLightDarkThemeToken() throws {
