@@ -3,6 +3,14 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      full:
+        description: Ignore green tree markers and run all tests including every alphabet letter
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 6 * * *"
   push:
     branches: [main]
 
@@ -12,10 +20,67 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  schedule-gate:
+    name: Nightly Change Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.gate.outputs.skip }}
+    steps:
+      - name: Skip nightly run when main has not moved since last scheduled success
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GH_API_URL: ${{ github.api_url }}
+          GH_SERVER_URL: ${{ github.server_url }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${EVENT_NAME}" != "schedule" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, urllib.request
+          api_url = os.environ["GH_API_URL"].rstrip("/")
+          server_url = os.environ["GH_SERVER_URL"].rstrip("/")
+          repo = os.environ["GH_REPOSITORY"]
+          sha = os.environ["GH_SHA"]
+          token = os.environ["GH_TOKEN"]
+          out_path = os.environ["GITHUB_OUTPUT"]
+          sum_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          url = f"{api_url}/repos/{repo}/actions/workflows/ci.yml/runs?event=schedule&status=success&branch=main&per_page=1"
+          req = urllib.request.Request(url, headers={
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Authorization": f"Bearer {token}",
+              "User-Agent": "wurda-nightly-gate",
+          })
+          skip = False
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  runs = json.loads(resp.read().decode("utf-8")).get("workflow_runs") or []
+              if runs and runs[0].get("head_sha") == sha:
+                  skip = True
+                  run_id = runs[0].get("id")
+                  if sum_path:
+                      with open(sum_path, "a", encoding="utf-8") as fh:
+                          fh.write(f"Skipped nightly run: main has no commit since last scheduled success ([run {run_id}]({server_url}/{repo}/actions/runs/{run_id})).\n")
+          except Exception as exc:
+              print(f"schedule-gate: lookup failed, proceeding: {exc}")
+              skip = False
+          with open(out_path, "a", encoding="utf-8") as fh:
+              fh.write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
   hygiene:
     name: Hygiene Checks
+    needs: schedule-gate
+    if: "!cancelled() && needs.schedule-gate.outputs.skip != 'true'"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -80,6 +145,8 @@ jobs:
 
   ios-build-and-test:
     name: iOS Build and Tests
+    needs: schedule-gate
+    if: "!cancelled() && needs.schedule-gate.outputs.skip != 'true'"
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -88,18 +155,36 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Choose iOS test mode
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            echo "alphabet_sample=1" >> "$GITHUB_OUTPUT"
+            echo "job_key=ios-xcode-27-sample" >> "$GITHUB_OUTPUT"
+          else
+            echo "alphabet_sample=0" >> "$GITHUB_OUTPUT"
+            echo "job_key=ios-xcode-27-full" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check if identical tree already passed
+        id: green
+        uses: andskur/wurda-ci/.github/actions/already-green@66631040a5de14f017783450a4643086d57275f0 # already-green
+        with:
+          mode: check
+          job-key: ${{ steps.mode.outputs.job_key }}
+          bypass: ${{ inputs.full || github.event_name == 'schedule' }}
+
       - name: Check Xcode and SDK versions
+        if: steps.green.outputs.hit != 'true'
         run: |
           xcodebuild -version
           xcodebuild -showsdks
 
-      - name: Fetch signed data packs
-        run: ./scripts/fetch-packs.sh
-
-      - name: Generate word index from signed packs
-        run: ./scripts/build-word-index.sh
-
-      - name: Build and run unit tests on iPhone Simulator
+      - name: Select and start booting iPhone Simulator in background
+        id: sim
+        if: steps.green.outputs.hit != 'true'
         run: |
           sim_id=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -113,13 +198,51 @@ jobs:
                       sys.exit(0)
           sys.exit(1)
           ')
-          xcodebuild test \
+          echo "Using iPhone simulator UDID: ${sim_id}"
+          echo "sim_id=${sim_id}" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "${sim_id}" || true
+          (xcrun simctl bootstatus "${sim_id}" -b >/tmp/ios-sim-boot.log 2>&1 &)
+
+      - name: Fetch signed data packs
+        if: steps.green.outputs.hit != 'true'
+        run: ./scripts/fetch-packs.sh
+
+      - name: Generate word index from signed packs
+        if: steps.green.outputs.hit != 'true'
+        run: ./scripts/build-word-index.sh
+
+      - name: Build iOS app and tests for iPhone Simulator
+        if: steps.green.outputs.hit != 'true'
+        env:
+          SIM_ID: ${{ steps.sim.outputs.sim_id }}
+        run: |
+          xcodebuild build-for-testing \
             -project ProtoGermanicDictionary.xcodeproj \
             -scheme ProtoGermanicDictionary \
-            -destination "id=${sim_id}" \
+            -destination "platform=iOS Simulator,id=${SIM_ID}" \
+            -derivedDataPath "${RUNNER_TEMP}/ios-derived-data" \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Run iOS unit and UI tests on iPhone Simulator
+        if: steps.green.outputs.hit != 'true'
+        env:
+          SIM_ID: ${{ steps.sim.outputs.sim_id }}
+          ALPHABET_SAMPLE: ${{ steps.mode.outputs.alphabet_sample }}
+        run: |
+          if [ "${ALPHABET_SAMPLE}" = "1" ]; then
+            export TEST_RUNNER_WURDA_ALPHABET_SAMPLE=1
+          fi
+          ./scripts/run-sim-tests.sh \
+            --project ProtoGermanicDictionary.xcodeproj \
+            --scheme ProtoGermanicDictionary \
+            --derived-data "${RUNNER_TEMP}/ios-derived-data" \
+            --sim-id "${SIM_ID}" \
+            --destination-prefix "platform=iOS Simulator" \
+            --result-dir "${RUNNER_TEMP}/ios-sim-results" \
+            --label "iOS Simulator Tests"
+
       - name: Build generic iOS device target with embedded Watch app
+        if: steps.green.outputs.hit != 'true'
         run: |
           xcodebuild build \
             -project ProtoGermanicDictionary.xcodeproj \
@@ -127,8 +250,26 @@ jobs:
             -destination "generic/platform=iOS" \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Upload iOS xcresult bundles on failure
+        if: failure() && steps.green.outputs.hit != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-sim-xcresult
+          path: ${{ runner.temp }}/ios-sim-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Record green marker
+        if: success() && steps.green.outputs.hit != 'true'
+        uses: andskur/wurda-ci/.github/actions/already-green@66631040a5de14f017783450a4643086d57275f0 # already-green
+        with:
+          mode: record
+          job-key: ${{ steps.mode.outputs.job_key }}
+
   macos-build-and-test:
     name: macOS Build and Tests
+    needs: schedule-gate
+    if: "!cancelled() && needs.schedule-gate.outputs.skip != 'true'"
     runs-on: xcode-27
     timeout-minutes: 35
     steps:
@@ -137,26 +278,41 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check if identical tree already passed
+        id: green
+        uses: andskur/wurda-ci/.github/actions/already-green@66631040a5de14f017783450a4643086d57275f0 # already-green
+        with:
+          mode: check
+          job-key: macos-xcode-27
+          bypass: ${{ inputs.full || github.event_name == 'schedule' }}
+
       - name: Check Xcode and SDK versions
+        if: steps.green.outputs.hit != 'true'
         run: |
           xcodebuild -version
           xcodebuild -showsdks
 
       - name: Fetch signed data packs
+        if: steps.green.outputs.hit != 'true'
         run: ./scripts/fetch-packs.sh
 
       - name: Generate word index from signed packs
+        if: steps.green.outputs.hit != 'true'
         run: ./scripts/build-word-index.sh
 
       - name: Build and run macOS unit tests
+        if: steps.green.outputs.hit != 'true'
         run: |
+          mkdir -p "${RUNNER_TEMP}/macos-results"
           xcodebuild test \
             -project ProtoGermanicDictionary.xcodeproj \
             -scheme ProtoGermanicDictionaryMac \
             -destination "platform=macOS" \
+            -resultBundlePath "${RUNNER_TEMP}/macos-results/macos.xcresult" \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Build Release universal macOS app and verify bundle
+        if: steps.green.outputs.hit != 'true'
         run: |
           DERIVED="$(mktemp -d)"
           xcodebuild build \
@@ -172,8 +328,8 @@ jobs:
           BIN="${APP}/Contents/MacOS/Proto-Germanic Dictionary"
           lipo_out="$(lipo -info "${BIN}")"
           echo "${lipo_out}"
-          echo "${lipo_out}" | grep -q 'arm64'
-          echo "${lipo_out}" | grep -q 'x86_64'
+          grep -q 'arm64' <<< "${lipo_out}"
+          grep -q 'x86_64' <<< "${lipo_out}"
           test -f "${APP}/Contents/Resources/PrivacyInfo.xcprivacy"
           test -f "${APP}/Contents/Resources/Packs/word-index.json"
           ls "${APP}/Contents/Resources/Packs/"*.wpk
@@ -187,8 +343,26 @@ jobs:
           fi
           rm -rf "${DERIVED}"
 
+      - name: Upload macOS xcresult bundle on failure
+        if: failure() && steps.green.outputs.hit != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-xcresult
+          path: ${{ runner.temp }}/macos-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Record green marker
+        if: success() && steps.green.outputs.hit != 'true'
+        uses: andskur/wurda-ci/.github/actions/already-green@66631040a5de14f017783450a4643086d57275f0 # already-green
+        with:
+          mode: record
+          job-key: macos-xcode-27
+
   watchos-build-and-test:
     name: watchOS Build and Tests
+    needs: schedule-gate
+    if: "!cancelled() && needs.schedule-gate.outputs.skip != 'true'"
     runs-on: xcode-27
     timeout-minutes: 35
     steps:
@@ -197,18 +371,23 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check if identical tree already passed
+        id: green
+        uses: andskur/wurda-ci/.github/actions/already-green@66631040a5de14f017783450a4643086d57275f0 # already-green
+        with:
+          mode: check
+          job-key: watchos-xcode-27
+          bypass: ${{ inputs.full || github.event_name == 'schedule' }}
+
       - name: Check Xcode and SDK versions
+        if: steps.green.outputs.hit != 'true'
         run: |
           xcodebuild -version
           xcodebuild -showsdks
 
-      - name: Fetch signed data packs
-        run: ./scripts/fetch-packs.sh
-
-      - name: Generate word index from signed packs
-        run: ./scripts/build-word-index.sh
-
-      - name: Build and test watchOS app
+      - name: Select and start booting watchOS Simulator in background
+        id: sim
+        if: steps.green.outputs.hit != 'true'
         run: |
           watch_id=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -221,15 +400,36 @@ jobs:
                       print(d["udid"])
                       sys.exit(0)
           ' || true)
+          echo "watch_id=${watch_id}" >> "$GITHUB_OUTPUT"
           if [[ -n "${watch_id}" ]]; then
             echo "Using watchOS simulator UDID: ${watch_id}"
-            xcodebuild test \
+            xcrun simctl boot "${watch_id}" || true
+            (xcrun simctl bootstatus "${watch_id}" -b >/tmp/watch-sim-boot.log 2>&1 &)
+          else
+            echo "No watchOS 27 simulator device runtime found; will run build-for-testing for generic watchOS Simulator."
+          fi
+
+      - name: Fetch signed data packs
+        if: steps.green.outputs.hit != 'true'
+        run: ./scripts/fetch-packs.sh
+
+      - name: Generate word index from signed packs
+        if: steps.green.outputs.hit != 'true'
+        run: ./scripts/build-word-index.sh
+
+      - name: Build watchOS app for testing
+        if: steps.green.outputs.hit != 'true'
+        env:
+          WATCH_ID: ${{ steps.sim.outputs.watch_id }}
+        run: |
+          if [[ -n "${WATCH_ID}" ]]; then
+            xcodebuild build-for-testing \
               -project ProtoGermanicDictionary.xcodeproj \
               -scheme ProtoGermanicDictionaryWatch \
-              -destination "platform=watchOS Simulator,id=${watch_id}" \
+              -destination "platform=watchOS Simulator,id=${WATCH_ID}" \
+              -derivedDataPath "${RUNNER_TEMP}/watchos-derived-data" \
               CODE_SIGNING_ALLOWED=NO
           else
-            echo "No watchOS 27 simulator device runtime found; running build-for-testing for generic watchOS Simulator."
             xcodebuild build-for-testing \
               -project ProtoGermanicDictionary.xcodeproj \
               -scheme ProtoGermanicDictionaryWatch \
@@ -237,10 +437,70 @@ jobs:
               CODE_SIGNING_ALLOWED=NO
           fi
 
+      - name: Run watchOS tests on watchOS Simulator
+        if: steps.green.outputs.hit != 'true' && steps.sim.outputs.watch_id != ''
+        env:
+          WATCH_ID: ${{ steps.sim.outputs.watch_id }}
+        run: |
+          ./scripts/run-sim-tests.sh \
+            --project ProtoGermanicDictionary.xcodeproj \
+            --scheme ProtoGermanicDictionaryWatch \
+            --derived-data "${RUNNER_TEMP}/watchos-derived-data" \
+            --sim-id "${WATCH_ID}" \
+            --destination-prefix "platform=watchOS Simulator" \
+            --result-dir "${RUNNER_TEMP}/watchos-sim-results" \
+            --label "watchOS Simulator Tests"
+
       - name: Build generic watchOS device target
+        if: steps.green.outputs.hit != 'true'
         run: |
           xcodebuild build \
             -project ProtoGermanicDictionary.xcodeproj \
             -scheme ProtoGermanicDictionaryWatch \
             -destination "generic/platform=watchOS" \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload watchOS xcresult bundles on failure
+        if: failure() && steps.green.outputs.hit != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: watchos-sim-xcresult
+          path: ${{ runner.temp }}/watchos-sim-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Record green marker
+        if: success() && steps.green.outputs.hit != 'true'
+        uses: andskur/wurda-ci/.github/actions/already-green@66631040a5de14f017783450a4643086d57275f0 # already-green
+        with:
+          mode: record
+          job-key: watchos-xcode-27
+
+  report-nightly-failure:
+    name: Report Nightly CI Failure
+    needs: [schedule-gate, hygiene, ios-build-and-test, macos-build-and-test, watchos-build-and-test]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Nightly CI failed"
+          BODY=$(cat <<EOF
+          Scheduled nightly CI run failed on \`main\` (\`${{ github.sha }}\`).
+
+          - Run: ${RUN_URL}
+          - Event: \`${{ github.event_name }}\`
+          EOF
+          )
+          EXISTING=$(gh issue list -R "${{ github.repository }}" --state open --search '"Nightly CI failed" in:title' --json number,title --jq '[.[] | select(.title == "Nightly CI failed")][0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment -R "${{ github.repository }}" "$EXISTING" --body "$BODY"
+          else
+            gh issue create -R "${{ github.repository }}" --title "$TITLE" --body "$BODY"
+          fi

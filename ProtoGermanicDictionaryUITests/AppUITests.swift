@@ -8,6 +8,9 @@ final class AppUITests: XCTestCase {
         "w", "-",
     ]
 
+    private static let sampleForwardLetters: [String] = ["a", "h", "s", "þ", "w", "-"]
+    private static let sampleBackwardLetters: [String] = ["w", "a"]
+
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
@@ -16,7 +19,7 @@ final class AppUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = extraArguments
         app.launch()
-        XCTAssertTrue(app.staticTexts["Words"].waitForExistence(timeout: 20), "Words tab should appear after signed packs load")
+        XCTAssertTrue(existsOrWait(app.staticTexts["Words"], timeout: 20), "Words tab should appear after signed packs load")
         return app
     }
 
@@ -26,7 +29,7 @@ final class AppUITests: XCTestCase {
             tabButton.tap()
         } else {
             let fallback = app.buttons[name].firstMatch
-            XCTAssertTrue(fallback.waitForExistence(timeout: 5), "Expected tab button \(name)")
+            XCTAssertTrue(existsOrWait(fallback, timeout: 5), "Expected tab button \(name)")
             fallback.tap()
         }
     }
@@ -35,28 +38,28 @@ final class AppUITests: XCTestCase {
         element.exists || element.waitForExistence(timeout: timeout)
     }
 
+    private func waitForNonExistence(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        !element.exists || element.waitForNonExistence(timeout: timeout)
+    }
+
     private func waitForKeyboard(_ app: XCUIApplication, visible: Bool, timeout: TimeInterval = 5, context: String) {
         let keyboard = app.keyboards.firstMatch
         if visible {
-            XCTAssertTrue(keyboard.waitForExistence(timeout: timeout), "Expected keyboard to appear: \(context)")
+            XCTAssertTrue(existsOrWait(keyboard, timeout: timeout), "Expected keyboard to appear: \(context)")
         } else {
-            let deadline = Date().addingTimeInterval(timeout)
-            while keyboard.exists && Date() < deadline {
-                RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-            }
-            XCTAssertFalse(keyboard.exists, "Expected keyboard to dismiss: \(context)")
+            XCTAssertTrue(waitForNonExistence(keyboard, timeout: timeout), "Expected keyboard to dismiss: \(context)")
         }
     }
 
     private func tapReturnKey(_ app: XCUIApplication) {
-        let kb = app.keyboards.firstMatch
-        let candidates = ["Search", "search", "Done", "done", "Return", "return", "Go", "go"]
-        for name in candidates {
-            let key = kb.buttons[name]
-            if key.exists && key.isHittable {
-                key.tap()
-                return
-            }
+        let returnKey = app.keyboards.firstMatch.buttons.matching(
+            NSPredicate(
+                format: "label ==[c] 'search' OR label ==[c] 'done' OR label ==[c] 'return' OR label ==[c] 'go' OR identifier ==[c] 'search' OR identifier ==[c] 'done' OR identifier ==[c] 'return' OR identifier ==[c] 'go'"
+            )
+        ).firstMatch
+        if returnKey.exists && returnKey.isHittable {
+            returnKey.tap()
+            return
         }
         app.typeText("\n")
     }
@@ -146,38 +149,34 @@ final class AppUITests: XCTestCase {
         let app = launchApp()
 
         let rail = app.buttons["alphabet-a"].firstMatch
-        XCTAssertTrue(rail.waitForExistence(timeout: 5), "Alphabet rail should appear on Words tab")
+        XCTAssertTrue(existsOrWait(rail, timeout: 5), "Alphabet rail should appear on Words tab")
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Browse all")).firstMatch.exists, "Old Browse all button should be removed")
 
         let searchField = app.textFields.firstMatch
-        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(searchField, timeout: 5))
         searchField.tap()
         searchField.typeText("horn")
 
         // Side alphabet hides while searching.
-        let deadline = Date().addingTimeInterval(3)
-        while rail.exists && Date() < deadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        }
-        XCTAssertFalse(rail.exists, "Alphabet rail must hide while search query is non-empty")
+        XCTAssertTrue(waitForNonExistence(rail, timeout: 3), "Alphabet rail must hide while search query is non-empty")
 
         let hurna = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "hurną")).firstMatch
-        XCTAssertTrue(hurna.waitForExistence(timeout: 10), "Expected hurną in search results for 'horn'")
+        XCTAssertTrue(existsOrWait(hurna, timeout: 10), "Expected hurną in search results for 'horn'")
         // Single tap opens the word AND closes the keyboard.
         hurna.tap()
         waitForKeyboard(app, visible: false, context: "Opening word from search result")
 
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Why these runes")).firstMatch.waitForExistence(timeout: 10)
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Why these runes")).firstMatch, timeout: 10)
             || app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Why these runes")).firstMatch.exists)
 
         let fullTreeButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Open the full tree")).firstMatch
         for _ in 0..<8 where !fullTreeButton.exists {
             app.swipeUp()
         }
-        XCTAssertTrue(fullTreeButton.waitForExistence(timeout: 5), "Expected link to full descendants tree")
+        XCTAssertTrue(existsOrWait(fullTreeButton, timeout: 5), "Expected link to full descendants tree")
         fullTreeButton.tap()
 
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "37 languages")).firstMatch.waitForExistence(timeout: 10)
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "37 languages")).firstMatch, timeout: 10)
             || app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Descendants")).firstMatch.exists)
 
         // Return to Words and clear search to verify A-Z list & rail return.
@@ -190,10 +189,10 @@ final class AppUITests: XCTestCase {
             back.tap()
         }
         let clearButton = app.buttons["Clear search"]
-        if clearButton.waitForExistence(timeout: 3) {
+        if existsOrWait(clearButton, timeout: 3) {
             clearButton.tap()
         }
-        XCTAssertTrue(rail.waitForExistence(timeout: 5), "Alphabet rail should return after clearing search")
+        XCTAssertTrue(existsOrWait(rail, timeout: 5), "Alphabet rail should return after clearing search")
     }
 
     // MARK: - Alphabet Rail (Forwards, Backwards, Slide, Filter, Large Text)
@@ -201,18 +200,22 @@ final class AppUITests: XCTestCase {
     func testAlphabetJumpEveryLetterForwardsAndBackwards() {
         let app = launchApp()
         let searchField = app.textFields.firstMatch
-        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(searchField, timeout: 5))
 
-        // Forward pass through every letter.
-        for letter in Self.allLetters {
+        let useSample = ProcessInfo.processInfo.environment["WURDA_ALPHABET_SAMPLE"] == "1"
+        let forwardLetters = useSample ? Self.sampleForwardLetters : Self.allLetters
+        let backwardLetters = useSample ? Self.sampleBackwardLetters : Array(Self.allLetters.reversed())
+
+        // Forward pass through letters.
+        for letter in forwardLetters {
             let railItem = app.buttons["alphabet-\(letter)"].firstMatch
             XCTAssertTrue(existsOrWait(railItem, timeout: 5), "Missing rail item \(letter)")
             railItem.tap()
             assertLetterJumpLanded(app, letter: letter, searchField: searchField, context: "forward-\(letter)")
         }
 
-        // Backward pass through every letter.
-        for letter in Self.allLetters.reversed() {
+        // Backward pass through letters.
+        for letter in backwardLetters {
             let railItem = app.buttons["alphabet-\(letter)"].firstMatch
             XCTAssertTrue(existsOrWait(railItem, timeout: 3), "Missing rail item \(letter)")
             railItem.tap()
@@ -360,11 +363,7 @@ final class AppUITests: XCTestCase {
             let dragEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
             dragStart.press(forDuration: 0.05, thenDragTo: dragEnd)
         }
-        let pickerDismissDeadline = Date().addingTimeInterval(5)
-        while app.searchFields.firstMatch.exists && Date() < pickerDismissDeadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        }
-        XCTAssertFalse(app.searchFields.firstMatch.exists, "Expected Name picker sheet to close before switching tab")
+        XCTAssertTrue(waitForNonExistence(app.searchFields.firstMatch, timeout: 5), "Expected Name picker sheet to close before switching tab")
 
         // 5. Verse: Return, tap empty area, drag, and mode switch.
         tapTab(app, "Verse")
@@ -461,40 +460,40 @@ final class AppUITests: XCTestCase {
         let app = launchApp()
         tapTab(app, "Runes")
 
-        XCTAssertTrue(app.staticTexts["Runes"].waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(app.staticTexts["Runes"], timeout: 5))
         app.buttons["Read"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Elder Futhark")).firstMatch.waitForExistence(timeout: 5)
-            || app.buttons["\u{16A0}"].waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Elder Futhark")).firstMatch, timeout: 5)
+            || existsOrWait(app.buttons["\u{16A0}"], timeout: 5))
 
         app.buttons["Name"].tap()
-        XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 5)
-            || app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Hlewagastiz")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(existsOrWait(app.switches.firstMatch, timeout: 5)
+            || existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Hlewagastiz")).firstMatch, timeout: 10))
     }
 
     func testVerseAlliterateAndRhymePath() {
         let app = launchApp()
         tapTab(app, "Verse")
 
-        XCTAssertTrue(app.staticTexts["Verse"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Rhymes on")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(existsOrWait(app.staticTexts["Verse"], timeout: 5))
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Rhymes on")).firstMatch, timeout: 10))
 
         app.buttons["Alliterate"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Alliterates on")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Alliterates on")).firstMatch, timeout: 10))
     }
 
     func testSavedWordsAndDraftsPath() {
         let app = launchApp()
         tapTab(app, "Saved")
 
-        XCTAssertTrue(app.staticTexts["Saved"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Export"].waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(app.staticTexts["Saved"], timeout: 5))
+        XCTAssertTrue(existsOrWait(app.buttons["Export"], timeout: 5))
         XCTAssertTrue(app.buttons["Import"].exists)
 
         app.buttons["Drafts"].tap()
         let newDraft = app.buttons["New draft"]
-        XCTAssertTrue(newDraft.waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(newDraft, timeout: 5))
         newDraft.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "The app does not check grammar")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "The app does not check grammar")).firstMatch, timeout: 10))
     }
 
     private func returnToMoreRoot(_ app: XCUIApplication) {
@@ -506,7 +505,7 @@ final class AppUITests: XCTestCase {
         let sidebarMoreBack = app.buttons["inscriptions-back-to-more"].firstMatch
         if sidebarMoreBack.exists && sidebarMoreBack.isHittable {
             sidebarMoreBack.tap()
-            if app.staticTexts["More"].waitForExistence(timeout: 3) {
+            if existsOrWait(app.staticTexts["More"], timeout: 3) {
                 return
             }
         }
@@ -514,7 +513,7 @@ final class AppUITests: XCTestCase {
         let navBack = app.navigationBars.buttons.matching(
             NSPredicate(format: "label != 'Save' AND label != 'Saved'")
         ).firstMatch
-        if navBack.waitForExistence(timeout: 2), navBack.isHittable {
+        if existsOrWait(navBack, timeout: 2), navBack.isHittable {
             navBack.tap()
         } else if app.buttons["Back"].firstMatch.exists, app.buttons["Back"].firstMatch.isHittable {
             app.buttons["Back"].firstMatch.tap()
@@ -522,52 +521,52 @@ final class AppUITests: XCTestCase {
             tapTab(app, "More")
         }
 
-        if !app.staticTexts["More"].waitForExistence(timeout: 3) {
+        if !existsOrWait(app.staticTexts["More"], timeout: 3) {
             let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
             let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
             start.press(forDuration: 0.05, thenDragTo: end)
         }
 
-        XCTAssertTrue(app.staticTexts["More"].waitForExistence(timeout: 5), "Expected to return to More root view")
+        XCTAssertTrue(existsOrWait(app.staticTexts["More"], timeout: 5), "Expected to return to More root view")
     }
 
     func testMoreFeaturedInscriptionsLabelsAndLicencesPath() {
         let app = launchApp()
         tapTab(app, "More")
 
-        XCTAssertTrue(app.staticTexts["More"].waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(app.staticTexts["More"], timeout: 5))
 
         // Word of the day and Carved in runes must appear above Inscriptions.
         let wotd = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Word of the day")).firstMatch
         let carvedHeader = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Carved in runes")).firstMatch
         let inscriptionsRow = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Inscriptions")).firstMatch
-        XCTAssertTrue(wotd.waitForExistence(timeout: 10), "Expected Word of the day on More tab")
-        XCTAssertTrue(carvedHeader.waitForExistence(timeout: 10), "Expected Carved in runes on More tab")
-        XCTAssertTrue(inscriptionsRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(wotd, timeout: 10), "Expected Word of the day on More tab")
+        XCTAssertTrue(existsOrWait(carvedHeader, timeout: 10), "Expected Carved in runes on More tab")
+        XCTAssertTrue(existsOrWait(inscriptionsRow, timeout: 5))
         XCTAssertLessThan(wotd.frame.minY, inscriptionsRow.frame.minY, "Word of the day should sit above Inscriptions")
         XCTAssertLessThan(carvedHeader.frame.minY, inscriptionsRow.frame.minY, "Carved in runes should sit above Inscriptions")
 
         // Verify tapping Word of the day opens a word detail view.
         wotd.tap()
-        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 10) || app.buttons["Saved"].exists, "Expected WordDetailView after tapping Word of the day")
+        XCTAssertTrue(existsOrWait(app.buttons["Save"], timeout: 10) || app.buttons["Saved"].exists, "Expected WordDetailView after tapping Word of the day")
         returnToMoreRoot(app)
 
         inscriptionsRow.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "278")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "278")).firstMatch, timeout: 10))
         returnToMoreRoot(app)
 
         let labelsRow = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "How to read the labels")).firstMatch
         for _ in 0..<4 where !labelsRow.isHittable { app.swipeUp() }
-        XCTAssertTrue(labelsRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(labelsRow, timeout: 5))
         labelsRow.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Word labels")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Word labels")).firstMatch, timeout: 5))
         returnToMoreRoot(app)
 
         let licencesRow = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Data and licences")).firstMatch
         for _ in 0..<4 where !licencesRow.isHittable { app.swipeUp() }
-        XCTAssertTrue(licencesRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(licencesRow, timeout: 5))
         licencesRow.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Bundled fonts")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(existsOrWait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Bundled fonts")).firstMatch, timeout: 5))
     }
 
     func testIPadWordsSplitViewAndTwoColumnWordPage() throws {

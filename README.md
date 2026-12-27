@@ -42,6 +42,10 @@ xcodebuild test \
 
 The app verifies pack signatures offline before opening them and makes no network requests on its own. On iPhone and Apple Watch, saved words sync directly between your paired devices using Apple's WatchConnectivity framework without a server or iCloud. Links open in your browser only when tapped.
 
+## CI and release gate
+
+Pull requests run a sampled alphabet jump pass (`a`, `h`, `s`, `þ`, `w`, `-` forwards and `w`, `a` backwards) while local runs, `main` pushes, nightly runs, and manual `workflow_dispatch` runs test all 22 letters. Before submitting an app build to the App Store, a `CI` run with `full` enabled must be green on the exact commit.
+
 ## Data and licences
 
 - Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, CC BY-SA 4.0.
