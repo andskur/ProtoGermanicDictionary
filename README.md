@@ -44,7 +44,7 @@ The app verifies pack signatures offline before opening them and makes no networ
 
 ## CI and release gate
 
-Pull requests run a sampled alphabet jump pass (`a`, `h`, `s`, `þ`, `w`, `-` forwards and `w`, `a` backwards) while local runs, `main` pushes, nightly runs, and manual `workflow_dispatch` runs test all 22 letters. Before submitting an app build to the App Store, a `CI` run with `full` enabled must be green on the exact commit.
+Pull requests and `main` pushes run a sampled alphabet jump pass (`a`, `h`, `s`, `þ`, `w`, `-` forwards and `w`, `a` backwards) and share the `ios-xcode-27-sample` marker so identical code is skipped after merge. Local runs, nightly scheduled runs, and manual `workflow_dispatch` runs with `full` enabled test all 22 letters (and CI records `ios-xcode-27-full` for nightly and `full` runs). Before submitting an app build to the App Store, a `CI` run with `full` enabled must be green on the exact commit.
 
 ## Data and licences
 
