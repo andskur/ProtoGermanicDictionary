@@ -39,7 +39,11 @@ struct ProtoGermanicDictionaryMacApp: App {
         }
 
         Window("About \(ProtoGermanicConfig.current.appDisplayName)", id: "about") {
-            MacAboutWindowView(config: ProtoGermanicConfig.current, metadata: loadedMetadata)
+            MacAboutWindowView(
+                config: ProtoGermanicConfig.current,
+                metadata: loadedMetadata,
+                photoSummary: appState.photoSummary
+            )
         }
         .windowResizability(.contentSize)
 
@@ -49,7 +53,11 @@ struct ProtoGermanicDictionaryMacApp: App {
         .defaultSize(width: 680, height: 640)
 
         Window("Data and licences", id: "data-licences") {
-            MacDataLicencesWindowView(config: ProtoGermanicConfig.current, metadata: loadedMetadata)
+            MacDataLicencesWindowView(
+                config: ProtoGermanicConfig.current,
+                metadata: loadedMetadata,
+                photoSummary: appState.photoSummary
+            )
         }
         .defaultSize(width: 680, height: 660)
     }

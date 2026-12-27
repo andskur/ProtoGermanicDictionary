@@ -668,7 +668,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nSRC=\"${SRCROOT}/Resources/Packs\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Packs\"\nif [ -d \"${SRC}\" ]; then\n  rm -rf \"${DST}\"\n  mkdir -p \"${DST}\"\n  for f in \"${SRC}\"/*.wpk \"${SRC}\"/*.wpk.minisig \"${SRC}\"/word-index.json; do\n    if [ -f \"$f\" ]; then\n      cp -f \"$f\" \"${DST}/\"\n    fi\n  done\nfi\n";
+			shellScript = "set -eu\nSRC=\"${SRCROOT}/Resources/Packs\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Packs\"\nif [ -d \"${SRC}\" ]; then\n  rm -rf \"${DST}\"\n  mkdir -p \"${DST}\"\n  for f in \"${SRC}\"/*.wpk \"${SRC}\"/*.wpk.minisig \"${SRC}\"/word-index.json; do\n    if [ -f \"$f\" ]; then\n      cp -f \"$f\" \"${DST}/\"\n    fi\n  done\nfi\nPHOTOS_SRC=\"${SRCROOT}/Resources/Photos\"\nPHOTOS_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Photos\"\nif [ -d \"${PHOTOS_SRC}\" ]; then\n  rm -rf \"${PHOTOS_DST}\"\n  mkdir -p \"${PHOTOS_DST}\"\n  cp -R \"${PHOTOS_SRC}/.\" \"${PHOTOS_DST}/\"\nfi\n";
 		};
 		AD0000000000000000000024 /* Copy Verified Packs */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -683,7 +683,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nSRC=\"${SRCROOT}/Resources/Packs\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Packs\"\nif [ -d \"${SRC}\" ]; then\n  rm -rf \"${DST}\"\n  mkdir -p \"${DST}\"\n  for f in \"${SRC}\"/*.wpk \"${SRC}\"/*.wpk.minisig \"${SRC}\"/word-index.json; do\n    if [ -f \"$f\" ]; then\n      cp -f \"$f\" \"${DST}/\"\n    fi\n  done\nfi\n";
+			shellScript = "set -eu\nSRC=\"${SRCROOT}/Resources/Packs\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Packs\"\nif [ -d \"${SRC}\" ]; then\n  rm -rf \"${DST}\"\n  mkdir -p \"${DST}\"\n  for f in \"${SRC}\"/*.wpk \"${SRC}\"/*.wpk.minisig \"${SRC}\"/word-index.json; do\n    if [ -f \"$f\" ]; then\n      cp -f \"$f\" \"${DST}/\"\n    fi\n  done\nfi\nPHOTOS_SRC=\"${SRCROOT}/Resources/Photos\"\nPHOTOS_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Photos\"\nif [ -d \"${PHOTOS_SRC}\" ]; then\n  rm -rf \"${PHOTOS_DST}\"\n  mkdir -p \"${PHOTOS_DST}\"\n  cp -R \"${PHOTOS_SRC}/.\" \"${PHOTOS_DST}/\"\nfi\n";
 		};
 		AD0000000000000000000034 /* Copy Verified Packs */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1293,7 +1293,7 @@
 			repositoryURL = "https://github.com/andskur/wurda-swift.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.10.0;
+				version = 0.12.0;
 			};
 		};
 		AF0000000000000000000002 /* XCRemoteSwiftPackageReference "wurda-design" */ = {
@@ -1309,7 +1309,7 @@
 			repositoryURL = "https://github.com/andskur/wurda-dictionary-ui.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.0.0;
+				version = 1.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

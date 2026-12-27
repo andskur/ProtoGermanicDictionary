@@ -12,7 +12,7 @@ on:
   schedule:
     - cron: "0 6 * * *"
   push:
-    branches: [main]
+    branches: [main, photos]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -136,6 +136,13 @@ jobs:
             exit 1
           fi
 
+      - name: Check no prepared photos are committed
+        run: |
+          if git ls-files | grep -E '(^|/)(Resources/Photos/|photos\.json$)|\.(avif|webp)$'; then
+            echo "::error::Prepared photo files must never be committed." >&2
+            exit 1
+          fi
+
       - name: Check no metre checker references exist
         run: |
           if git grep -inE '\bmetre\b|\bmeter checker\b' -- Shared Platforms Tests ProtoGermanicDictionaryTests ProtoGermanicDictionaryUITests store; then
@@ -190,6 +197,18 @@ jobs:
       - name: Generate word index from signed packs
         if: steps.green.outputs.hit != 'true'
         run: ./scripts/build-word-index.sh
+
+      - name: Cache prepared inscription photos
+        id: photos-cache
+        if: steps.green.outputs.hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Resources/Photos
+          key: ${{ runner.os }}-pgd-photos-f17178bcc482ec94d5266db437047c912d35502119930051b8e55eeacc092e9e-1.1.0-${{ hashFiles('scripts/fetch-photos.sh') }}
+
+      - name: Fetch and prepare inscription photos
+        if: steps.green.outputs.hit != 'true' && steps.photos-cache.outputs.cache-hit != 'true'
+        run: ./scripts/fetch-photos.sh
 
       - name: Select iPhone Simulator
         id: sim
@@ -311,6 +330,18 @@ jobs:
         if: steps.green.outputs.hit != 'true'
         run: ./scripts/build-word-index.sh
 
+      - name: Cache prepared inscription photos
+        id: photos-cache
+        if: steps.green.outputs.hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Resources/Photos
+          key: ${{ runner.os }}-pgd-photos-f17178bcc482ec94d5266db437047c912d35502119930051b8e55eeacc092e9e-1.1.0-${{ hashFiles('scripts/fetch-photos.sh') }}
+
+      - name: Fetch and prepare inscription photos
+        if: steps.green.outputs.hit != 'true' && steps.photos-cache.outputs.cache-hit != 'true'
+        run: ./scripts/fetch-photos.sh
+
       - name: Build and run macOS unit tests
         if: steps.green.outputs.hit != 'true'
         run: |
@@ -343,6 +374,7 @@ jobs:
           grep -q 'x86_64' <<< "${lipo_out}"
           test -f "${APP}/Contents/Resources/PrivacyInfo.xcprivacy"
           test -f "${APP}/Contents/Resources/Packs/word-index.json"
+          test -f "${APP}/Contents/Resources/Photos/photos.json"
           ls "${APP}/Contents/Resources/Packs/"*.wpk
           ls "${APP}/Contents/Resources/Packs/"*.wpk.minisig
           plutil -p Platforms/macOS/ProtoGermanicDictionaryMac.entitlements
@@ -429,11 +461,19 @@ jobs:
       - name: Build generic watchOS device target
         if: steps.green.outputs.hit != 'true'
         run: |
+          DERIVED="$(mktemp -d)"
           xcodebuild build \
             -project ProtoGermanicDictionary.xcodeproj \
             -scheme ProtoGermanicDictionaryWatch \
             -destination "generic/platform=watchOS" \
+            -derivedDataPath "${DERIVED}" \
             CODE_SIGNING_ALLOWED=NO
+          WATCH_APP="$(find "${DERIVED}/Build/Products" -maxdepth 2 -name '*.app' | head -n 1)"
+          if [[ -n "${WATCH_APP}" && -e "${WATCH_APP}/Photos" ]]; then
+            echo "::error::Watch app must not contain inscription photos." >&2
+            exit 1
+          fi
+          rm -rf "${DERIVED}"
 
       - name: Build watchOS app for testing
         if: steps.green.outputs.hit != 'true'

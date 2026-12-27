@@ -1,16 +1,6 @@
-Version 2.1 brings Proto-Germanic Dictionary to iPad split view, native Mac, and standalone Apple Watch.
+New in Proto-Germanic Dictionary 2.2.0:
 
-iPad:
-- Side-by-side Words list (with A to Z rail) and two-column word page in landscape and wide windows.
-- Split layouts for Saved words, Drafts, and Inscriptions, while compact Split View keeps the familiar iPhone layout.
-- Hardware keyboard support (Command-F, arrow keys, Return) and pointer hover.
-
-Mac:
-- Native SwiftUI app for Apple silicon and Intel (macOS 14 and later), fully offline and sandboxed with no network entitlement.
-- Sidebar navigation for Words, Word of the day, Carved in runes, Runes, Names, Verse, Saved words, Compare, and Drafts.
-- Full keyboard shortcuts (Command-F, arrow keys, Return, Command-[ and ], Command-S, Shift-Command-C, Command-1 to 9), selectable text everywhere, and native export/import using the same JSON file.
-- Share or save Elder Futhark rune cards as PNG images, reorder drafts by dragging, and read Help guides and data credits from the Help menu.
-
-Apple Watch:
-- Standalone watchOS 27 app that works without your iPhone nearby.
-- Word of the day, voice or text search, short word page with real carvings, full-screen runes, and saved words synced directly with your iPhone over WatchConnectivity.
+- 152 openly licensed photos and drawings of 106 early Scandinavian inscriptions, stored offline inside the app on iPhone, iPad, and Mac.
+- Step through multiple photos on inscriptions such as N KJ72, and tap any photo to open it full screen and zoom in.
+- Each picture shows its creator, licence, changes, and source directly below the image. Inscriptions without a bundled photo link to their museum page when available, and full photo credits appear in More > Data and licences.
+- The Apple Watch app keeps no photos so it stays compact and fast.

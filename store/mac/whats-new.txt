@@ -1,8 +1,5 @@
-Version 2.1 introduces the native macOS app for Proto-Germanic Dictionary, available on Apple silicon and Intel Macs (macOS 14 and later) inside the same free App Store listing.
+New in Proto-Germanic Dictionary 2.2.0 for Mac:
 
-- Three-column window with sidebar groups (Dictionary, Tools, Library), fast native A to Z word list with side alphabet rail, kind filter, and two-column word page.
-- Word of the day and Carved in runes with all 278 early runic inscriptions from Rundata (ODbL).
-- Full Runes (Write, Read, clickable rune keyboard, PNG export and share), Names, Verse, Saved words, Compare (2 to 8 words), and Drafts (drag-to-reorder).
-- Native Mac JSON export and import compatible with iPhone and the web app.
-- Complete keyboard shortcuts and menu bar commands, selectable text everywhere, light and dark appearance, and Help guides with full data credits.
-- Works completely offline with no account, no ads, no tracking, and no network entitlement.
+- 152 openly licensed photos and drawings of 106 early Scandinavian inscriptions, stored offline inside the app in Carved in runes and linked word pages.
+- Step through multiple photos on inscriptions such as N KJ72, and click any photo to open it full screen and zoom in.
+- Each picture shows its creator, licence, changes, and source directly below the image. Inscriptions without a bundled photo link to their museum page when available, and full photo credits appear in Help > Data and licences.
