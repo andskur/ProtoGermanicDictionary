@@ -1308,8 +1308,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/andskur/wurda-dictionary-ui.git";
 			requirement = {
-				kind = revision;
-				revision = 17bde03373af3d899d54ee397f27f6d34137b9d3;
+				kind = exactVersion;
+				version = 1.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

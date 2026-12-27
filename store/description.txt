@@ -7,6 +7,7 @@ What you can do:
 - Read full word pages with meanings, Elder Futhark spellings and spelling notes, real runic carvings, complete inflection tables, etymologies, and Wiktionary source links. On iPad and Mac, word pages open in a wide two-column layout beside the word list.
 - Explore descendants as an interactive tree showing full language names and Wiktionary's verbatim Latin spellings beside non-Latin scripts such as runes, Gothic, and Yiddish.
 - Browse and search 278 early runic inscriptions with runes, transliterations, English translations, find places, dates, and links to matching dictionary words.
+- View 152 openly licensed photos and drawings of 106 early Scandinavian inscriptions stored offline inside the app on iPhone, iPad, and Mac (not included in the Apple Watch app).
 - Write Proto-Germanic words in Elder Futhark, read runes back with a built-in rune keyboard, and build two-part historical Germanic names.
 - Look up words that alliterate or rhyme with any entry.
 - Save words and draft inscriptions on your device, compare up to 8 words side by side, and export or import your saved data as JSON compatible with the web app.
@@ -21,3 +22,4 @@ Private and offline:
 Data sources:
 - Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, CC BY-SA 4.0.
 - Runic inscription data: Based on the Scandinavian Runic-text Database, Uppsala University (ODbL).
+- Inscription photos: National Museum of Denmark, Swedish National Heritage Board, Swedish History Museum, and Wikimedia Commons (Public domain, Public Domain Mark 1.0, CC BY 2.5/4.0, CC BY-SA 2.0/2.5/3.0/4.0).

@@ -8,6 +8,7 @@ What you can do:
 - Browse and search 5,764 words with a sidebar, native A to Z list with side alphabet rail, kind filter, and two-column word page.
 - Read full word pages with meanings, Elder Futhark spellings and spelling notes, real runic carvings, complete inflection tables, etymologies, descendants tree, and Wiktionary links.
 - Explore 278 early runic inscriptions in Carved in runes with full runes, transliterations, translations, find places, dates, and links to matching dictionary words.
+- View 152 openly licensed photos and drawings of 106 early Scandinavian inscriptions stored offline inside the app, with multi-photo galleries and full-screen zoom.
 - Write Proto-Germanic words in Elder Futhark, read runes with a clickable rune keyboard, copy runes, and share or save PNG rune cards.
 - Build two-part historical Germanic names and look up alliterating or rhyming words in Verse.
 - Keep Saved words, compare 2 to 8 words side by side, and build Draft inscriptions with drag-to-reorder.
@@ -21,3 +22,4 @@ Private and offline:
 Data sources:
 - Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, CC BY-SA 4.0.
 - Runic inscription data: Based on the Scandinavian Runic-text Database, Uppsala University (ODbL).
+- Inscription photos: National Museum of Denmark, Swedish National Heritage Board, Swedish History Museum, and Wikimedia Commons (Public domain, Public Domain Mark 1.0, CC BY 2.5/4.0, CC BY-SA 2.0/2.5/3.0/4.0).

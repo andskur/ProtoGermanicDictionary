@@ -2,15 +2,15 @@
 set -euo pipefail
 
 # Builds Resources/Packs/word-index.json from the signed lexicon and inscriptions
-# packs using WordIndexGenerator from wurda-dictionary-ui (pinned by revision).
+# packs using WordIndexGenerator from wurda-dictionary-ui (pinned to 1.1.0).
 # The output includes packSha256 so the app verifies the index belongs to the
 # exact lexicon pack bundled with the app.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PACKS_DIR="${WURDA_PACKS_DIR:-${REPO_ROOT}/Resources/Packs}"
-TOOL_REV="17bde03373af3d899d54ee397f27f6d34137b9d3"
-TOOL_DIR="${WURDA_UI_PACKAGE_DIR:-${REPO_ROOT}/.build/wurda-dictionary-ui-${TOOL_REV:0:12}}"
+TOOL_TAG="1.1.0"
+TOOL_DIR="${WURDA_UI_PACKAGE_DIR:-${REPO_ROOT}/.build/wurda-dictionary-ui-${TOOL_TAG}}"
 
 if [[ ! -d "${PACKS_DIR}" ]]; then
   echo "error: packs directory missing at ${PACKS_DIR}; run ./scripts/fetch-packs.sh first." >&2
@@ -31,10 +31,7 @@ fi
 
 if [[ ! -d "${TOOL_DIR}" ]]; then
   mkdir -p "$(dirname "${TOOL_DIR}")"
-  git init "${TOOL_DIR}" >/dev/null
-  git -C "${TOOL_DIR}" remote add origin https://github.com/andskur/wurda-dictionary-ui.git
-  git -C "${TOOL_DIR}" fetch --depth 1 origin "${TOOL_REV}"
-  git -C "${TOOL_DIR}" checkout --detach "${TOOL_REV}"
+  git clone --depth 1 --branch "${TOOL_TAG}" https://github.com/andskur/wurda-dictionary-ui.git "${TOOL_DIR}"
 fi
 
 OUT_PATH="${PACKS_DIR}/word-index.json"
