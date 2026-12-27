@@ -182,6 +182,14 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
 
+      - name: Fetch signed data packs
+        if: steps.green.outputs.hit != 'true'
+        run: ./scripts/fetch-packs.sh
+
+      - name: Generate word index from signed packs
+        if: steps.green.outputs.hit != 'true'
+        run: ./scripts/build-word-index.sh
+
       - name: Select and start booting iPhone Simulator in background
         id: sim
         if: steps.green.outputs.hit != 'true'
@@ -202,14 +210,6 @@ jobs:
           echo "sim_id=${sim_id}" >> "$GITHUB_OUTPUT"
           xcrun simctl boot "${sim_id}" || true
           (xcrun simctl bootstatus "${sim_id}" -b >/tmp/ios-sim-boot.log 2>&1 &)
-
-      - name: Fetch signed data packs
-        if: steps.green.outputs.hit != 'true'
-        run: ./scripts/fetch-packs.sh
-
-      - name: Generate word index from signed packs
-        if: steps.green.outputs.hit != 'true'
-        run: ./scripts/build-word-index.sh
 
       - name: Build iOS app and tests for iPhone Simulator
         if: steps.green.outputs.hit != 'true'
@@ -240,6 +240,12 @@ jobs:
             --destination-prefix "platform=iOS Simulator" \
             --result-dir "${RUNNER_TEMP}/ios-sim-results" \
             --label "iOS Simulator Tests"
+
+      - name: Shut down iPhone Simulator before device build
+        if: steps.green.outputs.hit != 'true'
+        env:
+          SIM_ID: ${{ steps.sim.outputs.sim_id }}
+        run: xcrun simctl shutdown "${SIM_ID}" || true
 
       - name: Build generic iOS device target with embedded Watch app
         if: steps.green.outputs.hit != 'true'
@@ -385,6 +391,14 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
 
+      - name: Fetch signed data packs
+        if: steps.green.outputs.hit != 'true'
+        run: ./scripts/fetch-packs.sh
+
+      - name: Generate word index from signed packs
+        if: steps.green.outputs.hit != 'true'
+        run: ./scripts/build-word-index.sh
+
       - name: Select and start booting watchOS Simulator in background
         id: sim
         if: steps.green.outputs.hit != 'true'
@@ -408,14 +422,6 @@ jobs:
           else
             echo "No watchOS 27 simulator device runtime found; will run build-for-testing for generic watchOS Simulator."
           fi
-
-      - name: Fetch signed data packs
-        if: steps.green.outputs.hit != 'true'
-        run: ./scripts/fetch-packs.sh
-
-      - name: Generate word index from signed packs
-        if: steps.green.outputs.hit != 'true'
-        run: ./scripts/build-word-index.sh
 
       - name: Build watchOS app for testing
         if: steps.green.outputs.hit != 'true'
@@ -450,6 +456,12 @@ jobs:
             --destination-prefix "platform=watchOS Simulator" \
             --result-dir "${RUNNER_TEMP}/watchos-sim-results" \
             --label "watchOS Simulator Tests"
+
+      - name: Shut down watchOS Simulator before device build
+        if: steps.green.outputs.hit != 'true' && steps.sim.outputs.watch_id != ''
+        env:
+          WATCH_ID: ${{ steps.sim.outputs.watch_id }}
+        run: xcrun simctl shutdown "${WATCH_ID}" || true
 
       - name: Build generic watchOS device target
         if: steps.green.outputs.hit != 'true'
