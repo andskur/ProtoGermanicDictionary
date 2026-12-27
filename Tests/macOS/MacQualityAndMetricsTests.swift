@@ -2,6 +2,8 @@ import AppKit
 import Darwin
 import SwiftUI
 import Wurda
+import WurdaDictionaryCore
+import WurdaDictionaryMac
 import XCTest
 @testable import ProtoGermanicDictionaryMac
 
@@ -24,10 +26,10 @@ final class MacQualityAndMetricsTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        let model = MacAppModel(defaults: defaults)
-        XCTAssertEqual(MacSidebarSection.allCases.count, 9)
+        let model = MacAppModel(config: ProtoGermanicConfig.current, defaults: defaults)
+        XCTAssertEqual(model.availableItems.count, 9)
 
-        for section in MacSidebarSection.allCases {
+        for section in model.availableItems {
             model.selectedSection = section
             XCTAssertEqual(model.selectedSection, section)
         }
@@ -83,13 +85,14 @@ final class MacQualityAndMetricsTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let appState = AppState(
-            savedDataURL: dir.appendingPathComponent(SavedDataStore.fileName),
-            syncStateURL: dir.appendingPathComponent(SavedWordsSyncStore.fileName)
+            config: ProtoGermanicConfig.current,
+            savedDataURL: dir.appendingPathComponent(ProtoGermanicConfig.current.savedDataFileName),
+            syncStateURL: dir.appendingPathComponent(ProtoGermanicConfig.current.syncStateFileName)
         )
         let suiteName = "wurda.mac.render.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let macModel = MacAppModel(defaults: defaults)
+        let macModel = MacAppModel(config: ProtoGermanicConfig.current, defaults: defaults)
 
         await appState.startIfNeeded()
         guard case .ready(let metadata) = appState.phase else {
@@ -106,7 +109,7 @@ final class MacQualityAndMetricsTests: XCTestCase {
                 AnyView(MacSavedWordsView(appState: appState, macModel: macModel)),
                 AnyView(MacCompareView(appState: appState, macModel: macModel)),
                 AnyView(MacDraftsView(appState: appState, macModel: macModel)),
-                AnyView(MacAboutWindowView(metadata: metadata)),
+                AnyView(MacAboutWindowView(config: ProtoGermanicConfig.current, metadata: metadata)),
             ]
             for view in views {
                 let host = NSHostingView(rootView: view)
@@ -122,7 +125,7 @@ final class MacQualityAndMetricsTests: XCTestCase {
         let beforeMB = Self.physFootprintMB()
         let loadStart = CFAbsoluteTimeGetCurrent()
         let service = try await Task.detached(priority: .userInitiated) {
-            try EngineService.loadFromBundle()
+            try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         }.value
         let loadMs = (CFAbsoluteTimeGetCurrent() - loadStart) * 1000.0
         let afterLoadMB = Self.physFootprintMB()
@@ -130,7 +133,7 @@ final class MacQualityAndMetricsTests: XCTestCase {
         let searchStart = CFAbsoluteTimeGetCurrent()
         let wolfResult = try await service.search(SearchRequest(
             query: "wolf",
-            language: AppConfig.current.languageCode,
+            language: ProtoGermanicConfig.current.languageCode,
             mode: .auto,
             limit: 25,
             typos: true,
@@ -141,7 +144,7 @@ final class MacQualityAndMetricsTests: XCTestCase {
         let hurnaSearchStart = CFAbsoluteTimeGetCurrent()
         let hurnaSearch = try await service.search(SearchRequest(
             query: "hurna",
-            language: AppConfig.current.languageCode,
+            language: ProtoGermanicConfig.current.languageCode,
             mode: .auto,
             limit: 25,
             typos: true,
@@ -152,7 +155,7 @@ final class MacQualityAndMetricsTests: XCTestCase {
         let entryStart = CFAbsoluteTimeGetCurrent()
         let hurnaResult = try await service.entry(EntryRequest(
             idOrLemma: "gem-pro/hurna-1",
-            language: AppConfig.current.languageCode,
+            language: ProtoGermanicConfig.current.languageCode,
             withRunes: true
         ))
         let entryMs = (CFAbsoluteTimeGetCurrent() - entryStart) * 1000.0

@@ -1,6 +1,8 @@
 import Darwin
 import Foundation
 import Wurda
+import WurdaDictionaryCore
+import WurdaDictionaryWatch
 import XCTest
 @testable import ProtoGermanicDictionaryWatch
 
@@ -27,7 +29,7 @@ final class WatchMemoryAndSearchTests: XCTestCase {
 
         let loadStart = CFAbsoluteTimeGetCurrent()
         let service = try await Task.detached(priority: .userInitiated) {
-            try EngineService.loadFromBundle()
+            try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         }.value
         let loadMs = (CFAbsoluteTimeGetCurrent() - loadStart) * 1000.0
 
@@ -39,7 +41,7 @@ final class WatchMemoryAndSearchTests: XCTestCase {
         let searchStart = CFAbsoluteTimeGetCurrent()
         let wolfResult = try await service.search(SearchRequest(
             query: "wolf",
-            language: AppConfig.current.languageCode,
+            language: ProtoGermanicConfig.current.languageCode,
             mode: .auto,
             limit: 25,
             typos: true,
@@ -62,7 +64,7 @@ final class WatchMemoryAndSearchTests: XCTestCase {
         let entryStart = CFAbsoluteTimeGetCurrent()
         let hurnaResult = try await service.entry(EntryRequest(
             idOrLemma: "gem-pro/hurna-1",
-            language: AppConfig.current.languageCode,
+            language: ProtoGermanicConfig.current.languageCode,
             withRunes: true
         ))
         let entryMs = (CFAbsoluteTimeGetCurrent() - entryStart) * 1000.0
@@ -75,7 +77,7 @@ final class WatchMemoryAndSearchTests: XCTestCase {
         XCTAssertEqual(hurna.label.kind, LabelKind.attested)
         XCTAssertFalse(hurna.attestations?.isEmpty ?? true)
 
-        let wotd = FeaturedContent.pickWordOfTheDay(from: bundle.wordIndex)
+        let wotd = FeaturedContent.pickWordOfTheDay(from: bundle.wordIndex, config: ProtoGermanicConfig.current)
         XCTAssertNotNil(wotd)
 
         let hurnaRunes = hurna.runes?.text ?? "nil"

@@ -1,5 +1,7 @@
 import Foundation
 import Wurda
+import WurdaDictionaryCore
+import WurdaDictionaryMac
 import XCTest
 @testable import ProtoGermanicDictionaryMac
 
@@ -118,7 +120,7 @@ final class MacToolsTests: XCTestCase {
     @MainActor
     func testCompareQueueCapsAtEightWords() {
         let defaults = UserDefaults(suiteName: "mac-tools-test-\(UUID().uuidString)")!
-        let model = MacAppModel(defaults: defaults)
+        let model = MacAppModel(config: ProtoGermanicConfig.current, defaults: defaults)
         for idx in 1...10 {
             model.addToCompareQueue("gem-pro/word-\(idx)")
         }
@@ -129,7 +131,7 @@ final class MacToolsTests: XCTestCase {
 
     func testToolsEngineRoundTripOnRealPacks() async throws {
         let service = try await Task.detached(priority: .userInitiated) {
-            try EngineService.loadFromBundle()
+            try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         }.value
 
         let writeRes = try await service.write(WriteRequest(
@@ -168,6 +170,7 @@ final class MacToolsTests: XCTestCase {
         XCTAssertEqual(payload.words.count, 8)
     }
 
+    @MainActor
     func testMacRunesFontSizingMatchesLargePanelAndShrinksLongWords() {
         let shortSize = MacRunesView.runeFontSize(for: "ᚺᚢᚱᚾᚨ", panelInnerWidth: 880)
         XCTAssertEqual(shortSize, 80, accuracy: 0.1)

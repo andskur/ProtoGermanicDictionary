@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import Wurda
+import WurdaDictionaryCore
 import XCTest
 @testable import ProtoGermanicDictionary
 
@@ -21,7 +22,7 @@ final class PerformanceMetricsTests: XCTestCase {
         let beforeMB = Self.physFootprintMB()
         let loadStart = CFAbsoluteTimeGetCurrent()
         let service = try await Task.detached(priority: .userInitiated) {
-            try EngineService.loadFromBundle()
+            try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         }.value
         let loadMs = (CFAbsoluteTimeGetCurrent() - loadStart) * 1000.0
         let afterLoadMB = Self.physFootprintMB()
@@ -29,7 +30,7 @@ final class PerformanceMetricsTests: XCTestCase {
         let searchStart = CFAbsoluteTimeGetCurrent()
         let wolfResult = try await service.search(SearchRequest(
             query: "wolf",
-            language: AppConfig.current.languageCode,
+            language: ProtoGermanicConfig.current.languageCode,
             mode: .auto,
             limit: 25,
             typos: true,
@@ -40,7 +41,7 @@ final class PerformanceMetricsTests: XCTestCase {
         let hurnaSearchStart = CFAbsoluteTimeGetCurrent()
         let hurnaSearch = try await service.search(SearchRequest(
             query: "hurna",
-            language: AppConfig.current.languageCode,
+            language: ProtoGermanicConfig.current.languageCode,
             mode: .auto,
             limit: 25,
             typos: true,
@@ -51,7 +52,7 @@ final class PerformanceMetricsTests: XCTestCase {
         let entryStart = CFAbsoluteTimeGetCurrent()
         let hurnaResult = try await service.entry(EntryRequest(
             idOrLemma: "gem-pro/hurna-1",
-            language: AppConfig.current.languageCode,
+            language: ProtoGermanicConfig.current.languageCode,
             withRunes: true
         ))
         let entryMs = (CFAbsoluteTimeGetCurrent() - entryStart) * 1000.0

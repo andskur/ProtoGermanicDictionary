@@ -1,5 +1,7 @@
 import AppKit
 import Foundation
+import WurdaDictionaryCore
+import WurdaDictionaryMac
 import XCTest
 @testable import ProtoGermanicDictionaryMac
 
@@ -34,26 +36,20 @@ final class MacWordsAndNavigationTests: XCTestCase {
         XCTAssertEqual(history.current, .word("gem-pro/wulfaz-1"))
     }
 
+    @MainActor
     func testMacSidebarSectionsHaveNineItemsWithShortcuts1Through9() {
-        let groups = MacSidebarGroup.allCases
-        XCTAssertEqual(groups.map(\.rawValue), ["Dictionary", "Tools", "Library"])
-        XCTAssertEqual(MacSidebarSection.allCases.count, 9)
+        let groups = ProtoGermanicConfig.current.macSidebarGroups
+        XCTAssertEqual(groups.map(\.title), ["Dictionary", "Tools", "Library"])
+        let items = groups.flatMap(\.items)
+        XCTAssertEqual(items.count, 9)
+        let model = MacAppModel(config: ProtoGermanicConfig.current)
         XCTAssertEqual(
-            MacSidebarSection.allCases.map(\.shortcutCharacter),
+            model.availableItems.compactMap { model.shortcutCharacter(for: $0).map(String.init) },
             ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
         )
-        XCTAssertEqual(
-            MacSidebarGroup.dictionary.sections.map(\.title),
-            ["Words", "Word of the day", "Carved in runes"]
-        )
-        XCTAssertEqual(
-            MacSidebarGroup.tools.sections.map(\.title),
-            ["Runes", "Names", "Verse"]
-        )
-        XCTAssertEqual(
-            MacSidebarGroup.library.sections.map(\.title),
-            ["Saved words", "Compare", "Drafts"]
-        )
+        XCTAssertEqual(groups[0].items.map(\.defaultTitle), ["Words", "Word of the day", "Carved in runes"])
+        XCTAssertEqual(groups[1].items.map(\.defaultTitle), ["Runes", "Names", "Verse"])
+        XCTAssertEqual(groups[2].items.map(\.defaultTitle), ["Saved words", "Compare", "Drafts"])
     }
 
     @MainActor
@@ -62,14 +58,14 @@ final class MacWordsAndNavigationTests: XCTestCase {
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        let model = MacAppModel(defaults: defaults)
+        let model = MacAppModel(config: ProtoGermanicConfig.current, defaults: defaults)
         XCTAssertEqual(model.selectedSection, .words)
         XCTAssertEqual(model.columnVisibility, .all)
 
         model.selectSection(.carvedInRunes)
         model.columnVisibility = .detailOnly
 
-        let reloaded = MacAppModel(defaults: defaults)
+        let reloaded = MacAppModel(config: ProtoGermanicConfig.current, defaults: defaults)
         XCTAssertEqual(reloaded.selectedSection, .carvedInRunes)
         XCTAssertEqual(reloaded.columnVisibility, .detailOnly)
     }
@@ -86,11 +82,11 @@ final class MacWordsAndNavigationTests: XCTestCase {
     }
 
     func testMacCarvedInRunesLoadsFeaturedAndAll278Inscriptions() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let bundle = await service.startupBundle()
         let byID = Dictionary(uniqueKeysWithValues: bundle.wordIndex.entries.map { ($0.id, $0) })
 
-        for featured in FeaturedContent.carvedInRunes {
+        for featured in ProtoGermanicConfig.current.carvedInRunes {
             XCTAssertNotNil(byID[featured.entryId], "Missing featured entry \(featured.entryId)")
         }
 
@@ -101,9 +97,9 @@ final class MacWordsAndNavigationTests: XCTestCase {
 
     @MainActor
     func testMacWordsTableDeterministicLetterJumpsAcrossAll5764WordsAfterFastScrollAndFilter() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let bundle = await service.startupBundle()
-        let sections = WordIndexBrowsing.sections(from: bundle.wordIndex.entries, filter: .all)
+        let sections = WordIndexBrowsing.sections(from: bundle.wordIndex.entries, filter: .all, alphabet: ProtoGermanicConfig.current.alphabetConfig)
         XCTAssertEqual(bundle.wordIndex.count, 5764)
 
         let controller = MacWordsTableController(
@@ -148,7 +144,7 @@ final class MacWordsAndNavigationTests: XCTestCase {
         }
 
         // Apply Verbs filter and jump to thorn, w, and a.
-        let verbSections = WordIndexBrowsing.sections(from: bundle.wordIndex.entries, filter: .verb)
+        let verbSections = WordIndexBrowsing.sections(from: bundle.wordIndex.entries, filter: .verb, alphabet: ProtoGermanicConfig.current.alphabetConfig)
         controller.updateData(sections: verbSections, filterKey: WordIndexBrowsing.KindFilter.verb.rawValue)
         controller.tableView.layoutSubtreeIfNeeded()
 

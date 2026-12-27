@@ -1,3 +1,4 @@
+import WurdaDictionaryCore
 import XCTest
 #if os(macOS)
 @testable import ProtoGermanicDictionaryMac
@@ -70,11 +71,11 @@ final class WordIndexTests: XCTestCase {
     }
 
     func testBundledWordIndexKindFilterCounts() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let index = await service.startupBundle().wordIndex
 
         func count(for filter: WordIndexBrowsing.KindFilter) -> Int {
-            WordIndexBrowsing.sections(from: index.entries, filter: filter)
+            WordIndexBrowsing.sections(from: index.entries, filter: filter, alphabet: ProtoGermanicConfig.current.alphabetConfig)
                 .reduce(0) { $0 + $1.entries.count }
         }
 
@@ -119,7 +120,7 @@ final class WordIndexTests: XCTestCase {
         XCTAssertEqual(AppFormatting.humanPOS("suffix"), "suffix")
         XCTAssertEqual(AppFormatting.humanClassLine(pos: "adp", gender: nil, wordClass: nil), "preposition")
 
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let index = await service.startupBundle().wordIndex
         let uniquePOS = Set(index.entries.map { $0.pos.lowercased() })
         for pos in uniquePOS {

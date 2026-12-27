@@ -1,3 +1,4 @@
+import WurdaDictionaryCore
 import XCTest
 #if os(macOS)
 @testable import ProtoGermanicDictionaryMac
@@ -16,8 +17,8 @@ final class EngineServiceTests: XCTestCase {
 
         XCTAssertThrowsError(
             try EngineService.loadFromFiles(
-                lexiconURL: missingLex,
-                inscriptionsURL: missingIns,
+                lexiconURLs: [missingLex],
+                inscriptionsURLs: [missingIns],
                 wordIndexURL: nil
             )
         ) { error in
@@ -30,7 +31,7 @@ final class EngineServiceTests: XCTestCase {
     }
 
     func testBundlePacksOpenWithSignatureVerification() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let bundle = await service.startupBundle()
         XCTAssertGreaterThan(bundle.metadata.entryCount, 5000)
         XCTAssertEqual(bundle.wordIndex.count, bundle.metadata.entryCount)

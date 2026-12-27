@@ -1,10 +1,11 @@
 import Wurda
+import WurdaDictionaryCore
 import XCTest
 @testable import ProtoGermanicDictionary
 
 final class PartFTests: XCTestCase {
     func testWriteHurnaReturnsElderFutharkReconstructedWithTrace() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let res = try await service.write(WriteRequest(
             textOrId: "hurną",
             pairing: "gem-pro.elder-futhark",
@@ -17,7 +18,7 @@ final class PartFTests: XCTestCase {
     }
 
     func testReadWithPairingReturnsWordCandidates() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
         let hildiz = try await service.read(ReadRequest(
             runes: "ᚺᛁᛚᛞᛁᛉ",
             pairing: "gem-pro.elder-futhark",
@@ -36,7 +37,7 @@ final class PartFTests: XCTestCase {
     }
 
     func testNameBuilderHlewagastizAndWulfaharjaz() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
 
         let hlewagastiz = try await service.buildName(first: "hlewa", second: "gastiz", female: false)
         XCTAssertEqual(hlewagastiz.name, "Hlewagastiz")
@@ -53,7 +54,7 @@ final class PartFTests: XCTestCase {
     }
 
     func testVerseAlliterateAndRhymeHurna() async throws {
-        let service = try EngineService.loadFromBundle()
+        let service = try EngineService.loadFromBundle(config: ProtoGermanicConfig.current)
 
         let allit = try await service.alliterate(AlliterateRequest(word: "hurną", language: "gem-pro", limit: 20))
         XCTAssertEqual(allit.stave.kind, .consonant)

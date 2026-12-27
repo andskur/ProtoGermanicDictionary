@@ -1,19 +1,20 @@
 import Darwin
 import Foundation
 import Wurda
+import WurdaDictionaryCore
 import XCTest
 @testable import ProtoGermanicDictionary
 
 final class PartHTests: XCTestCase {
     private func loadService() throws -> EngineService {
-        try EngineService.loadFromBundle(bundle: .main, subdirectory: "Packs")
+        try EngineService.loadFromBundle(config: ProtoGermanicConfig.current, bundle: .main, subdirectory: "Packs")
     }
 
     func testIssueReportURLPrefillsOnlyEntryID() {
-        let baseURL = IssueReportURL.build()
+        let baseURL = IssueReportURL.build(baseURLString: ProtoGermanicConfig.current.issueReportBaseURLString)
         XCTAssertEqual(baseURL.absoluteString, "https://github.com/andskur/wurda-lexicon-data/issues/new")
 
-        let url = IssueReportURL.build(entryID: "gem-pro:hurną:noun")
+        let url = IssueReportURL.build(baseURLString: ProtoGermanicConfig.current.issueReportBaseURLString, entryID: "gem-pro:hurną:noun")
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         XCTAssertEqual(components?.scheme, "https")
         XCTAssertEqual(components?.host, "github.com")
