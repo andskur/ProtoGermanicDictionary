@@ -36,11 +36,17 @@ final class MacWordsAndNavigationTests: XCTestCase {
         XCTAssertEqual(history.current, .word("gem-pro/wulfaz-1"))
     }
 
+    @MainActor
     func testMacSidebarSectionsHaveNineItemsWithShortcuts1Through9() {
         let groups = ProtoGermanicConfig.current.macSidebarGroups
         XCTAssertEqual(groups.map(\.title), ["Dictionary", "Tools", "Library"])
         let items = groups.flatMap(\.items)
         XCTAssertEqual(items.count, 9)
+        let model = MacAppModel(config: ProtoGermanicConfig.current)
+        XCTAssertEqual(
+            model.availableItems.compactMap { model.shortcutCharacter(for: $0).map(String.init) },
+            ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+        )
         XCTAssertEqual(groups[0].items.map(\.defaultTitle), ["Words", "Word of the day", "Carved in runes"])
         XCTAssertEqual(groups[1].items.map(\.defaultTitle), ["Runes", "Names", "Verse"])
         XCTAssertEqual(groups[2].items.map(\.defaultTitle), ["Saved words", "Compare", "Drafts"])
