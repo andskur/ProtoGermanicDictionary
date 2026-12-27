@@ -68,4 +68,63 @@ final class WordIndexTests: XCTestCase {
             XCTAssertEqual(error as? WordIndex.LoadError, .unsupportedFormat(2))
         }
     }
+
+    func testBundledWordIndexKindFilterCounts() async throws {
+        let service = try EngineService.loadFromBundle()
+        let index = await service.startupBundle().wordIndex
+
+        func count(for filter: WordIndexBrowsing.KindFilter) -> Int {
+            WordIndexBrowsing.sections(from: index.entries, filter: filter)
+                .reduce(0) { $0 + $1.entries.count }
+        }
+
+        XCTAssertEqual(index.count, 5_764)
+        XCTAssertEqual(count(for: .all), 5_764)
+        XCTAssertEqual(count(for: .prep), 28)
+        XCTAssertEqual(count(for: .conj), 15)
+        XCTAssertEqual(count(for: .other), 144)
+
+        let specificFilters = WordIndexBrowsing.KindFilter.allCases.filter { $0 != .all }
+        var total = 0
+        for filter in specificFilters {
+            let filterCount = count(for: filter)
+            XCTAssertGreaterThan(filterCount, 0, "Expected at least one word for \(filter.rawValue)")
+            total += filterCount
+        }
+        XCTAssertEqual(total, 5_764)
+        XCTAssertEqual(total, index.count)
+
+        for entry in index.entries {
+            let matching = specificFilters.filter { $0.matches(pos: entry.pos) }
+            XCTAssertEqual(matching.count, 1, "Expected \(entry.id) (pos: \(entry.pos)) to match exactly one filter")
+        }
+    }
+
+    func testHumanPOSMapsUniversalDependenciesTags() async throws {
+        for raw in ["adp", "cconj", "x"] {
+            XCTAssertNotEqual(AppFormatting.humanPOS(raw), raw)
+            XCTAssertNotEqual(AppFormatting.humanPOS(raw.uppercased()), raw)
+            XCTAssertNotEqual(AppFormatting.humanPOS(raw.uppercased()), raw.uppercased())
+        }
+
+        XCTAssertEqual(AppFormatting.humanPOS("adp"), "preposition")
+        XCTAssertEqual(AppFormatting.humanPOS("prep"), "preposition")
+        XCTAssertEqual(AppFormatting.humanPOS("preposition"), "preposition")
+        XCTAssertEqual(AppFormatting.humanPOS("cconj"), "conjunction")
+        XCTAssertEqual(AppFormatting.humanPOS("conj"), "conjunction")
+        XCTAssertEqual(AppFormatting.humanPOS("conjunction"), "conjunction")
+        XCTAssertEqual(AppFormatting.humanPOS("x"), "affix")
+        XCTAssertEqual(AppFormatting.humanPOS("affix"), "affix")
+        XCTAssertEqual(AppFormatting.humanPOS("prefix"), "prefix")
+        XCTAssertEqual(AppFormatting.humanPOS("suffix"), "suffix")
+        XCTAssertEqual(AppFormatting.humanClassLine(pos: "adp", gender: nil, wordClass: nil), "preposition")
+
+        let service = try EngineService.loadFromBundle()
+        let index = await service.startupBundle().wordIndex
+        let uniquePOS = Set(index.entries.map { $0.pos.lowercased() })
+        for pos in uniquePOS {
+            let label = AppFormatting.humanPOS(pos)
+            XCTAssertFalse(["adp", "cconj", "x"].contains(label), "Raw UD tag \(pos) leaked from humanPOS")
+        }
+    }
 }

@@ -54,13 +54,14 @@ public enum AppFormatting {
         case "adj", "adjective": return "adjective"
         case "pron", "pronoun": return "pronoun"
         case "adv", "adverb": return "adverb"
-        case "prep", "preposition": return "preposition"
-        case "conj", "conjunction": return "conjunction"
+        case "adp", "prep", "preposition": return "preposition"
+        case "cconj", "conj", "conjunction": return "conjunction"
         case "num", "numeral": return "numeral"
         case "propn": return "proper noun"
         case "det", "determiner": return "determiner"
         case "intj", "interjection": return "interjection"
         case "part", "particle": return "particle"
+        case "x": return "affix"
         case "affix", "prefix", "suffix": return pos.lowercased()
         default: return pos
         }
