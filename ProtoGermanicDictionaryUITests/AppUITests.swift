@@ -683,6 +683,75 @@ final class AppUITests: XCTestCase {
         tapTab(app, "Verse")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Rhymes on")).firstMatch.waitForExistence(timeout: 10))
     }
+
+    // MARK: - Inscription Photo Viewer Gestures
+
+    func testInscriptionPhotoViewerSwipeAndDismissSyncsCarousel() {
+        let app = launchApp()
+        tapTab(app, "More")
+
+        let inscriptionsRow = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Inscriptions")).firstMatch
+        XCTAssertTrue(existsOrWait(inscriptionsRow, timeout: 10), "Expected Inscriptions row in More tab")
+        inscriptionsRow.tap()
+
+        let insSearch = app.textFields.firstMatch
+        XCTAssertTrue(existsOrWait(insSearch, timeout: 10), "Expected Inscriptions search field")
+        insSearch.tap()
+        insSearch.typeText("N KJ72")
+        tapReturnKey(app)
+
+        let kj72Row = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "N KJ72")).firstMatch
+        XCTAssertTrue(existsOrWait(kj72Row, timeout: 10), "Expected N KJ72 row in search results")
+        kj72Row.tap()
+
+        let carouselCount = app.staticTexts["inscription-photo-count"].firstMatch
+        XCTAssertTrue(existsOrWait(carouselCount, timeout: 10), "Expected photo carousel counter on N KJ72")
+        XCTAssertTrue(
+            carouselCount.label.contains("1 of 3"),
+            "Expected carousel to start on 1 of 3, got '\(carouselCount.label)'"
+        )
+
+        let photoButton = app.buttons["inscription-photo-button"].firstMatch
+        XCTAssertTrue(existsOrWait(photoButton, timeout: 5), "Expected tappable photo button on N KJ72")
+        photoButton.tap()
+
+        let closeButton = app.buttons["inscription-photo-close"].firstMatch
+        XCTAssertTrue(existsOrWait(closeButton, timeout: 5), "Expected full-screen photo viewer close button")
+        let viewerCount = app.staticTexts["inscription-photo-viewer-count"].firstMatch
+        XCTAssertTrue(existsOrWait(viewerCount, timeout: 5), "Expected viewer counter label")
+        XCTAssertTrue(
+            viewerCount.label.contains("1 of 3"),
+            "Expected viewer to start on 1 of 3, got '\(viewerCount.label)'"
+        )
+
+        let viewerImage = app.images["inscription-photo-viewer-image"].firstMatch
+        XCTAssertTrue(existsOrWait(viewerImage, timeout: 5), "Expected zoomable viewer image")
+
+        // Swipe left: 1 of 3 -> 2 of 3
+        let leftStart = viewerImage.coordinate(withNormalizedOffset: CGVector(dx: 0.82, dy: 0.5))
+        let leftEnd = viewerImage.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.5))
+        leftStart.press(forDuration: 0.05, thenDragTo: leftEnd)
+        let count2Predicate = NSPredicate(format: "label CONTAINS[c] '2 of 3'")
+        expectation(for: count2Predicate, evaluatedWith: viewerCount)
+        waitForExpectations(timeout: 5)
+
+        // Swipe left again: 2 of 3 -> 3 of 3
+        leftStart.press(forDuration: 0.05, thenDragTo: leftEnd)
+        let count3Predicate = NSPredicate(format: "label CONTAINS[c] '3 of 3'")
+        expectation(for: count3Predicate, evaluatedWith: viewerCount)
+        waitForExpectations(timeout: 5)
+
+        // Swipe down to close the viewer.
+        let downStart = viewerImage.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.30))
+        let downEnd = viewerImage.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.88))
+        downStart.press(forDuration: 0.05, thenDragTo: downEnd)
+        XCTAssertTrue(waitForNonExistence(closeButton, timeout: 5), "Swipe down should dismiss the photo viewer")
+
+        // Small carousel should now show photo 3 of 3.
+        XCTAssertTrue(existsOrWait(carouselCount, timeout: 5), "Expected carousel counter after closing viewer")
+        expectation(for: count3Predicate, evaluatedWith: carouselCount)
+        waitForExpectations(timeout: 5)
+    }
 }
 
 private extension Unicode.GeneralCategory {
