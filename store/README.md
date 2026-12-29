@@ -1,6 +1,6 @@
 # App Store Preparation Notes
 
-This folder holds the store metadata, privacy answers, and real-data screenshots for version 2.2.0 (`Andskur.ProtoGermanicDictionary`, Watch app `Andskur.ProtoGermanicDictionary.watchkitapp`).
+This folder holds the store metadata, privacy answers, and real-data screenshots for version 2.3.0 (`Andskur.ProtoGermanicDictionary`, Watch app `Andskur.ProtoGermanicDictionary.watchkitapp`).
 
 ## Metadata limits
 
@@ -21,4 +21,4 @@ All screenshots are flattened opaque RGB PNGs with no alpha channel, captured wi
 - `screenshots/mac-2880x1800/`: 2880 x 1800 (native macOS app)
 - `screenshots/watch-422x514/`: 422 x 514 (Apple Watch Ultra 4 49mm)
 
-Before submitting, confirm version 2.1.0 is live on the App Store, compare build numbers against `CURRENT_PROJECT_VERSION` (`5`), and verify a `CI` workflow run with `full` enabled (all 22 alphabet letters, ignoring green tree markers) is green on the exact commit being submitted.
+Before submitting, confirm version 2.2.0 is live on the App Store, compare build numbers against `CURRENT_PROJECT_VERSION` (`7`), and verify a `CI` workflow run with `full` enabled (all 22 alphabet letters, ignoring green tree markers) is green on the exact commit being submitted.

@@ -1,5 +1,5 @@
-New in Proto-Germanic Dictionary 2.2.0 for Mac:
+New in Proto-Germanic Dictionary 2.3.0 for Mac:
 
-- 152 openly licensed photos and drawings of 106 early Scandinavian inscriptions, stored offline inside the app in Carved in runes and linked word pages.
-- Step through multiple photos on inscriptions such as N KJ72, and click any photo to open it full screen, swipe between photos, and zoom in.
-- Each picture shows its creator, licence, changes, and source directly below the image. Inscriptions without a bundled photo link to their museum page when available, and full photo credits appear in Help > Data and licences.
+- Every readable inscription now shows its runes, with a short plain note when runes cannot be shown.
+- Carved in runes and linked word pages now show a square photo thumbnail on the left of each inscription row, with a quiet empty tile when no photo is bundled.
+- Filter inscriptions with "With photo" to show only inscriptions that include a bundled photo or drawing.
