@@ -82,6 +82,11 @@ final class AppConfigTests: XCTestCase {
         XCTAssertEqual(summary.photoCount, 152)
         XCTAssertEqual(summary.inscriptionsWithPhotosCount, 106)
         XCTAssertEqual(summary.linksOnlyCount, 165)
+        XCTAssertEqual(store.bundledPhotoIDs.count, 106)
+        XCTAssertEqual(store.thumbnailURLs.count, 106)
+        XCTAssertNotNil(store.thumbnailURL(for: "dr-12"))
+        XCTAssertNotNil(store.thumbnailURL(for: "n-kj72"))
+        XCTAssertNotNil(store.thumbnailURL(for: "dr-207"))
 
         if case .photos(let nkj72) = await store.content(for: "n-kj72") {
             XCTAssertEqual(nkj72.count, 3)
