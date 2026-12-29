@@ -207,4 +207,32 @@ final class PartHTests: XCTestCase {
             }
         }
     }
+
+    func testEarlyInscriptionRunesNotesAndReasons() async throws {
+        let service = try loadService()
+        let list = try await service.inscriptions().inscriptions
+        XCTAssertEqual(list.count, 278)
+
+        let dr12 = try await service.inscription("DR 12")
+        XCTAssertFalse((dr12.runes ?? "").isEmpty)
+        XCTAssertFalse((dr12.runesNote ?? "").isEmpty)
+
+        let dr207 = try await service.inscription("DR 207")
+        XCTAssertFalse((dr207.runes ?? "").isEmpty)
+        XCTAssertFalse((dr207.runesNote ?? "").isEmpty)
+
+        var foundStarRuneWithNote = false
+        for summary in list where summary.transliteration.contains("A") {
+            let detail = try await service.inscription(summary.id)
+            if (detail.runes ?? "").contains("ᛡ") && !(detail.runesNote ?? "").isEmpty {
+                foundStarRuneWithNote = true
+                break
+            }
+        }
+        XCTAssertTrue(foundStarRuneWithNote, "Expected at least one early inscription with capital A rendered as ᛡ and a runesNote")
+
+        let noCertain = try XCTUnwrap(list.first { $0.runesReason == "no_certain_runes" })
+        XCTAssertNil(noCertain.runes)
+        XCTAssertEqual(AppFormatting.formatNoRunesReason(noCertain.runesReason), "No rune is read with certainty.")
+    }
 }
