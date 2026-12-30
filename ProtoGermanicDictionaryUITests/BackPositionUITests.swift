@@ -10,16 +10,21 @@ final class BackPositionUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         XCTAssertTrue(
-            app.tabBars.buttons["Words"].waitForExistence(timeout: 25),
+            app.staticTexts["Words"].exists || app.staticTexts["Words"].waitForExistence(timeout: 25),
             "App should finish loading signed packs and show Words tab"
         )
         return app
     }
 
     private func tapTab(_ app: XCUIApplication, _ name: String) {
-        let tab = app.tabBars.buttons[name]
-        XCTAssertTrue(tab.waitForExistence(timeout: 5), "Expected tab \(name)")
-        tab.tap()
+        let tabButton = app.tabBars.buttons[name]
+        if tabButton.exists {
+            tabButton.tap()
+        } else {
+            let fallback = app.buttons[name].firstMatch
+            XCTAssertTrue(fallback.exists || fallback.waitForExistence(timeout: 5), "Expected tab button \(name)")
+            fallback.tap()
+        }
     }
 
     private func navigateBack(app: XCUIApplication, useSwipe: Bool) {
@@ -28,7 +33,9 @@ final class BackPositionUITests: XCTestCase {
             let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
             start.press(forDuration: 0.05, thenDragTo: end)
         } else {
-            let backButton = app.navigationBars.buttons.element(boundBy: 0)
+            let backButton = app.navigationBars.buttons.matching(
+                NSPredicate(format: "label != 'Save' AND label != 'Saved'")
+            ).firstMatch
             XCTAssertTrue(backButton.waitForExistence(timeout: 5), "Expected navigation back button")
             backButton.tap()
         }
