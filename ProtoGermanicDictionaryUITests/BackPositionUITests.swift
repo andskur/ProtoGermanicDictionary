@@ -20,11 +20,60 @@ final class BackPositionUITests: XCTestCase {
         let tabButton = app.tabBars.buttons[name]
         if tabButton.exists {
             tabButton.tap()
-        } else {
-            let fallback = app.buttons[name].firstMatch
-            XCTAssertTrue(fallback.exists || fallback.waitForExistence(timeout: 5), "Expected tab button \(name)")
-            fallback.tap()
+            return
         }
+        // On side-rail layouts (e.g., iPhone Duo), toolbar actions share labels with tabs
+        // (for example, the Save toggle becomes "Saved" above the "Saved" tab button).
+        if name == "Saved" {
+            let bookmarkTab = app.buttons.matching(
+                NSPredicate(format: "label == 'Saved' AND identifier == 'bookmark'")
+            ).firstMatch
+            if bookmarkTab.exists || bookmarkTab.waitForExistence(timeout: 3) {
+                bookmarkTab.tap()
+                return
+            }
+        }
+        let matching = app.buttons.matching(NSPredicate(format: "label == %@", name))
+        XCTAssertTrue(matching.firstMatch.exists || matching.firstMatch.waitForExistence(timeout: 5), "Expected tab button \(name)")
+        matching.element(boundBy: matching.count - 1).tap()
+    }
+
+    private func waitForBackButton(in app: XCUIApplication, timeout: TimeInterval = 5) -> XCUIElement? {
+        let deadline = Date().addingTimeInterval(timeout)
+        let navBack = app.navigationBars.buttons.matching(
+            NSPredicate(format: "label != 'Save' AND label != 'Saved'")
+        ).firstMatch
+        let duoBack = app.buttons["BackButton"].firstMatch
+        let genericBack = app.buttons["Back"].firstMatch
+
+        while Date() < deadline {
+            if navBack.exists && navBack.isHittable {
+                return navBack
+            }
+            if duoBack.exists && duoBack.isHittable {
+                return duoBack
+            }
+            if genericBack.exists && genericBack.isHittable {
+                return genericBack
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        return nil
+    }
+
+    private func topChromeInsetY(in app: XCUIApplication, navTitle: String? = nil) -> CGFloat? {
+        if let navTitle {
+            let titleEl = app.staticTexts[navTitle].firstMatch
+            if titleEl.exists && titleEl.frame.height > 0 && titleEl.frame.maxY > 0 && titleEl.frame.maxY <= 120 {
+                return titleEl.frame.maxY
+            }
+            return 0
+        }
+        let navBar = app.navigationBars.firstMatch
+        if navBar.exists && navBar.frame.height > 0 {
+            return navBar.frame.maxY
+        }
+        return nil
     }
 
     private func navigateBack(app: XCUIApplication, useSwipe: Bool) {
@@ -33,10 +82,10 @@ final class BackPositionUITests: XCTestCase {
             let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
             start.press(forDuration: 0.05, thenDragTo: end)
         } else {
-            let backButton = app.navigationBars.buttons.matching(
-                NSPredicate(format: "label != 'Save' AND label != 'Saved'")
-            ).firstMatch
-            XCTAssertTrue(backButton.waitForExistence(timeout: 5), "Expected navigation back button")
+            guard let backButton = waitForBackButton(in: app, timeout: 5) else {
+                XCTFail("Expected navigation back button")
+                return
+            }
             backButton.tap()
         }
     }
@@ -82,6 +131,8 @@ final class BackPositionUITests: XCTestCase {
         app: XCUIApplication,
         identifierLabel: String,
         expectedMinY: CGFloat,
+        beforeInsetY: CGFloat? = nil,
+        navTitle: String? = "Inscriptions",
         context: String,
         tolerance: CGFloat = 18
     ) {
@@ -90,11 +141,20 @@ final class BackPositionUITests: XCTestCase {
             match.waitForExistence(timeout: 5),
             "[\(context)] Expected row '\(identifierLabel)' to remain visible after going back"
         )
-        let delta = abs(match.frame.minY - expectedMinY)
+        let afterInsetY = topChromeInsetY(in: app, navTitle: navTitle)
+        let rawInsetShift: CGFloat
+        if let beforeInsetY, let afterInsetY {
+            rawInsetShift = afterInsetY - beforeInsetY
+        } else {
+            rawInsetShift = 0
+        }
+        // Only account for a top navigation chrome reveal (e.g., iPhone Duo auto-hiding title bar).
+        let insetShift = (rawInsetShift >= 0 && rawInsetShift <= 100) ? rawInsetShift : 0
+        let delta = abs((match.frame.minY - insetShift) - expectedMinY)
         XCTAssertLessThanOrEqual(
             delta,
             tolerance,
-            "[\(context)] Row '\(identifierLabel)' jumped from minY=\(expectedMinY) to minY=\(match.frame.minY) (delta=\(delta))"
+            "[\(context)] Row '\(identifierLabel)' jumped from minY=\(expectedMinY) to minY=\(match.frame.minY) (beforeInsetY=\(String(describing: beforeInsetY)), afterInsetY=\(String(describing: afterInsetY)), insetShift=\(insetShift), adjustedDelta=\(delta))"
         )
     }
 
@@ -113,16 +173,17 @@ final class BackPositionUITests: XCTestCase {
         }
         let targetLabel = target.label
         let targetMinY = target.frame.minY
+        let beforeInsetY = topChromeInsetY(in: app, navTitle: "Inscriptions")
         XCTAssertFalse(targetLabel.isEmpty)
 
         target.tap()
         Thread.sleep(forTimeInterval: 0.8)
-        XCTAssertTrue(app.navigationBars.buttons.element(boundBy: 0).waitForExistence(timeout: 5))
+        XCTAssertNotNil(waitForBackButton(in: app, timeout: 5), "Expected navigation back button on inscription detail")
 
         navigateBack(app: app, useSwipe: false)
         Thread.sleep(forTimeInterval: 0.8)
 
-        assertRowRestored(app: app, identifierLabel: targetLabel, expectedMinY: targetMinY, context: "Inscriptions Back button")
+        assertRowRestored(app: app, identifierLabel: targetLabel, expectedMinY: targetMinY, beforeInsetY: beforeInsetY, context: "Inscriptions Back button")
     }
 
     func testInscriptionsListKeepsPositionOnSwipeBack() {
@@ -138,6 +199,7 @@ final class BackPositionUITests: XCTestCase {
         }
         let targetLabel = target.label
         let targetMinY = target.frame.minY
+        let beforeInsetY = topChromeInsetY(in: app, navTitle: "Inscriptions")
 
         target.tap()
         Thread.sleep(forTimeInterval: 0.8)
@@ -145,7 +207,7 @@ final class BackPositionUITests: XCTestCase {
         navigateBack(app: app, useSwipe: true)
         Thread.sleep(forTimeInterval: 0.8)
 
-        assertRowRestored(app: app, identifierLabel: targetLabel, expectedMinY: targetMinY, context: "Inscriptions Swipe back")
+        assertRowRestored(app: app, identifierLabel: targetLabel, expectedMinY: targetMinY, beforeInsetY: beforeInsetY, context: "Inscriptions Swipe back")
     }
 
     func testInscriptionsListKeepsPositionWithPhotoFilterAndSearch() {
@@ -166,6 +228,7 @@ final class BackPositionUITests: XCTestCase {
         }
         let targetLabel = target.label
         let targetMinY = target.frame.minY
+        let beforeInsetY = topChromeInsetY(in: app, navTitle: "Inscriptions")
 
         target.tap()
         Thread.sleep(forTimeInterval: 0.8)
@@ -178,7 +241,7 @@ final class BackPositionUITests: XCTestCase {
             "On",
             "With photo filter must remain On after back"
         )
-        assertRowRestored(app: app, identifierLabel: targetLabel, expectedMinY: targetMinY, context: "Inscriptions With photo")
+        assertRowRestored(app: app, identifierLabel: targetLabel, expectedMinY: targetMinY, beforeInsetY: beforeInsetY, context: "Inscriptions With photo")
     }
 
     func testInscriptionsTwoStepNavigationBackBack() {
@@ -194,6 +257,7 @@ final class BackPositionUITests: XCTestCase {
         }
         let targetLabel = target.label
         let targetMinY = target.frame.minY
+        let beforeInsetY = topChromeInsetY(in: app, navTitle: "Inscriptions")
 
         target.tap()
         Thread.sleep(forTimeInterval: 1.0)
@@ -211,6 +275,7 @@ final class BackPositionUITests: XCTestCase {
         if let wordButton = wordButtons.first {
             let wordLabel = wordButton.label
             let wordMinY = wordButton.frame.minY
+            let wordBeforeInsetY = topChromeInsetY(in: app)
             wordButton.tap()
             Thread.sleep(forTimeInterval: 1.0)
 
@@ -220,14 +285,21 @@ final class BackPositionUITests: XCTestCase {
 
             let restoredWord = app.scrollViews.buttons.matching(NSPredicate(format: "label == %@", wordLabel)).firstMatch
             XCTAssertTrue(restoredWord.waitForExistence(timeout: 5), "Inscription page should stay at Words in the dictionary after back")
-            XCTAssertLessThanOrEqual(abs(restoredWord.frame.minY - wordMinY), 24, "Inscription page jumped on back")
+            let wordInsetShift: CGFloat
+            if let wordBeforeInsetY, let afterInset = topChromeInsetY(in: app) {
+                let raw = afterInset - wordBeforeInsetY
+                wordInsetShift = (raw >= 0 && raw <= 100) ? raw : 0
+            } else {
+                wordInsetShift = 0
+            }
+            XCTAssertLessThanOrEqual(abs((restoredWord.frame.minY - wordInsetShift) - wordMinY), 24, "Inscription page jumped on back")
         }
 
         // Back to inscriptions list
         navigateBack(app: app, useSwipe: false)
         Thread.sleep(forTimeInterval: 0.8)
 
-        assertRowRestored(app: app, identifierLabel: targetLabel, expectedMinY: targetMinY, context: "Two-step back back")
+        assertRowRestored(app: app, identifierLabel: targetLabel, expectedMinY: targetMinY, beforeInsetY: beforeInsetY, context: "Two-step back back")
     }
 
     // MARK: - Word Page, Descendants, Verse
@@ -368,7 +440,7 @@ final class BackPositionUITests: XCTestCase {
         let hurna = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "hurną")).firstMatch
         XCTAssertTrue(hurna.waitForExistence(timeout: 10))
         hurna.tap()
-        let saveButton = app.navigationBars.buttons.matching(NSPredicate(format: "label == 'Save' OR label == 'Saved'")).firstMatch
+        let saveButton = app.buttons.matching(NSPredicate(format: "label == 'Save' OR label == 'Saved'")).firstMatch
         XCTAssertTrue(saveButton.waitForExistence(timeout: 8))
         if saveButton.label == "Save" {
             saveButton.tap()
