@@ -99,10 +99,20 @@ final class InscriptionsMapUITests: XCTestCase {
         XCTAssertTrue(foundWhereCard, "Expected Where it was found card on find page")
 
         // Go back and confirm we return to Map with the sheet still present.
+        let duoBack = app.buttons["BackButton"].firstMatch
+        let filteredNavBack = app.navigationBars.buttons.matching(
+            NSPredicate(format: "label != 'Save' AND label != 'Saved'")
+        ).firstMatch
         if backToMap.exists && backToMap.isHittable {
             backToMap.tap()
+        } else if duoBack.exists && duoBack.isHittable {
+            duoBack.tap()
+        } else if filteredNavBack.exists && filteredNavBack.isHittable {
+            filteredNavBack.tap()
         } else if navBack.exists && navBack.isHittable {
             navBack.tap()
+        } else {
+            XCTFail("Expected a hittable back button on find page")
         }
         XCTAssertTrue(sheet.waitForExistence(timeout: 6) || sheetToggle.waitForExistence(timeout: 6), "Going back must restore the map and sheet")
 
