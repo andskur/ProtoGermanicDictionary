@@ -28,7 +28,7 @@ final class AppConfigTests: XCTestCase {
         XCTAssertTrue(config.appLicenseSummary.contains("MPL-2.0"))
         XCTAssertTrue(config.appLicenseSummary.contains("MIT License"))
         XCTAssertFalse(config.appLicenseSummary.contains("wurda-swift, and wurda-design are released under the MIT"))
-        XCTAssertEqual(config.fontCredits.count, 4)
+        XCTAssertEqual(config.fontCredits.count, 5)
         XCTAssertEqual(config.carvedInRunes.count, 7)
         if case .attestedPool(let pos, _) = config.wordOfTheDayStrategy { XCTAssertEqual(pos, ["noun", "adj", "propn", "verb"]) } else { XCTFail() }
         if case .attestedPool(_, let excluded) = config.wordOfTheDayStrategy { XCTAssertEqual(excluded, ["gem-pro/isti-1", "gem-pro/was-1"]) } else { XCTFail() }
