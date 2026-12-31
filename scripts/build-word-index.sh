@@ -2,14 +2,14 @@
 set -euo pipefail
 
 # Builds Resources/Packs/word-index.json from the signed lexicon and inscriptions
-# packs using WordIndexGenerator from wurda-dictionary-ui (pinned to 2.2.0).
+# packs using WordIndexGenerator from wurda-dictionary-ui (pinned to 2.3.0).
 # The output includes packSha256 so the app verifies the index belongs to the
 # exact lexicon pack bundled with the app.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PACKS_DIR="${WURDA_PACKS_DIR:-${REPO_ROOT}/Resources/Packs}"
-TOOL_TAG="2.2.0"
+TOOL_TAG="2.3.0"
 TOOL_DIR="${WURDA_UI_PACKAGE_DIR:-${REPO_ROOT}/.build/wurda-dictionary-ui-${TOOL_TAG}}"
 
 if [[ ! -d "${PACKS_DIR}" ]]; then

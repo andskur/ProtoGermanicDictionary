@@ -3,4 +3,4 @@ New in Proto-Germanic Dictionary 2.3.0:
 - Every readable inscription now shows its runes, with a short plain note when runes cannot be shown.
 - Every inscription list now shows a square photo thumbnail on the left of each row, with a quiet default drawing when no photo is bundled.
 - Filter any inscription list with "With photo" to show only inscriptions that include a bundled photo or drawing.
-- The Apple Watch app keeps no photos so it stays compact and fast.
+- Going back returns you to the same place in a list or page.
