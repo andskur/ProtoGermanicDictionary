@@ -10,7 +10,7 @@ final class WatchFoundationTests: XCTestCase {
         let bundle = Bundle.main
         XCTAssertEqual(bundle.bundleIdentifier, "Andskur.ProtoGermanicDictionary.watchkitapp")
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, "2.3.1")
-        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "10")
+        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "11")
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "WKApplication") as? Bool, true)
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "WKRunsIndependentlyOfCompanionApp") as? Bool, true)
         XCTAssertEqual(
