@@ -14,9 +14,12 @@ xcuserdata/
 # Downloaded signed data packs and generated word index (never committed)
 Resources/Packs/
 Resources/Photos/
+Resources/Map/
 ProtoGermanicDictionary/Resources/Packs/
 ProtoGermanicDictionary/Resources/Photos/
+ProtoGermanicDictionary/Resources/Map/
 .build/photos-venv/
+.build/map-cache/
 *.wpk
 *.wpk.minisig
 word-index.json
