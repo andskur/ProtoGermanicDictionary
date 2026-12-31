@@ -9,8 +9,8 @@ final class WatchFoundationTests: XCTestCase {
     func testWatchAppMetadataAndBundledResources() {
         let bundle = Bundle.main
         XCTAssertEqual(bundle.bundleIdentifier, "Andskur.ProtoGermanicDictionary.watchkitapp")
-        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, "2.3.1")
-        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "11")
+        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, "2.4.0")
+        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "12")
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "WKApplication") as? Bool, true)
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "WKRunsIndependentlyOfCompanionApp") as? Bool, true)
         XCTAssertEqual(
@@ -24,8 +24,12 @@ final class WatchFoundationTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(wpks.count, 2)
         XCTAssertGreaterThanOrEqual(sigs.count, 2)
         XCTAssertNil(bundle.url(forResource: "photos", withExtension: "json", subdirectory: "Photos"))
+        XCTAssertNil(bundle.url(forResource: "outline", withExtension: "json", subdirectory: "Map"))
+        XCTAssertNil(bundle.url(forResource: "points", withExtension: "json", subdirectory: "Map"))
+        XCTAssertNil(bundle.url(forResource: "facets", withExtension: "json", subdirectory: "Map"))
         if let resURL = bundle.resourceURL {
             XCTAssertFalse(FileManager.default.fileExists(atPath: resURL.appendingPathComponent("Photos").path))
+            XCTAssertFalse(FileManager.default.fileExists(atPath: resURL.appendingPathComponent("Map").path))
         }
     }
 

@@ -6,7 +6,7 @@ What you can do:
 - Search 5,764 words by English meaning, Proto-Germanic headword, or inflected form, or browse A to Z with filters by part of speech.
 - Read full word pages with meanings, Elder Futhark spellings and spelling notes, real runic carvings, complete inflection tables, etymologies, and Wiktionary source links. On iPad and Mac, word pages open in a wide two-column layout beside the word list.
 - Explore descendants as an interactive tree showing full language names and Wiktionary's verbatim Latin spellings beside non-Latin scripts such as runes, Gothic, and Yiddish.
-- Browse and search 278 early runic inscriptions with runes, transliterations, English translations, find places, dates, and links to matching dictionary words. Filter with "With photo" to see finds with a bundled picture.
+- Browse and search 278 early runic inscriptions with runes, transliterations, English translations, find places, dates, and links to matching dictionary words. Switch to Map to see where finds were discovered offline, filter by region, object, material and more, and tap any word page's "Carved on" map to jump straight to its finds. Filter with "With photo" to see finds with a bundled picture.
 - View 152 openly licensed photos and drawings of 106 early Scandinavian inscriptions with list thumbnails, stored offline inside the app on iPhone, iPad, and Mac (not included in the Apple Watch app).
 - Write Proto-Germanic words in Elder Futhark, read runes back with a built-in rune keyboard, and build two-part historical Germanic names.
 - Look up words that alliterate or rhyme with any entry.
@@ -23,3 +23,4 @@ Data sources:
 - Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, CC BY-SA 4.0.
 - Runic inscription data: Based on the Scandinavian Runic-text Database, Uppsala University (ODbL).
 - Inscription photos: National Museum of Denmark, Swedish National Heritage Board, Swedish History Museum, and Wikimedia Commons (Public domain, Public Domain Mark 1.0, CC BY 2.5/4.0, CC BY-SA 2.0/2.5/3.0/4.0).
+- Map outline: Natural Earth (public domain). Find places: Rundata (ODbL 1.0 / DbCL 1.0); towns and sites: Wikidata (CC0). Filter data: derived from Rundata (ODbL 1.0 / DbCL 1.0) and RuneS (CC BY-SA 4.0).

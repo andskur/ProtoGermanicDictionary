@@ -440,7 +440,7 @@ final class BackPositionUITests: XCTestCase {
         let hurna = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "hurną")).firstMatch
         XCTAssertTrue(hurna.waitForExistence(timeout: 10))
         hurna.tap()
-        let saveButton = app.buttons.matching(NSPredicate(format: "label == 'Save' OR label == 'Saved'")).firstMatch
+        let saveButton = app.navigationBars.buttons.matching(NSPredicate(format: "label == 'Save' OR label == 'Saved'")).firstMatch
         XCTAssertTrue(saveButton.waitForExistence(timeout: 8))
         if saveButton.label == "Save" {
             saveButton.tap()

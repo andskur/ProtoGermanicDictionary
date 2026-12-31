@@ -126,5 +126,52 @@ final class AppConfigTests: XCTestCase {
             XCTFail("Expected 2 photos for dr-207")
         }
     }
+
+    @MainActor
+    func testBundledMapDataLoadsExpectedCountsAndHidesRunesGroup() async throws {
+        let config = ProtoGermanicConfig.current
+        XCTAssertEqual(config.mapSubdirectory, "Map")
+        XCTAssertEqual(config.mapOutlineCredit, "Map outline: Natural Earth (public domain)")
+        XCTAssertTrue(config.mapPlacesCredit.contains("Rundata (ODbL 1.0 / DbCL 1.0)"))
+        XCTAssertTrue(config.mapPlacesCredit.contains("Wikidata (CC0)"))
+        XCTAssertTrue(config.mapFacetsCredit.contains("RuneS (CC BY-SA 4.0)"))
+
+        let gp = try XCTUnwrap(
+            MapDataStore.loadGeometryAndPoints(from: .main, subdirectory: config.mapSubdirectory),
+            "Expected bundled outline.json and points.json in Map/"
+        )
+        let facets = try XCTUnwrap(
+            MapDataStore.loadFacets(from: .main, subdirectory: config.mapSubdirectory),
+            "Expected bundled facets.json in Map/"
+        )
+        XCTAssertEqual(facets.entries.count, 278)
+
+        let service = try EngineService.loadFromBundle(config: config)
+        let all = try await service.inscriptions().inscriptions
+        XCTAssertEqual(all.count, 278)
+
+        let suite = "pgd-map-test-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let browser = InscriptionsBrowserState(config: config, defaults: defaults)
+        browser.configure(
+            inscriptions: all,
+            packGeneration: 0,
+            facets: facets,
+            photoIDs: [],
+            points: gp.points,
+            chips: config.inscriptionFilterChips
+        )
+
+        XCTAssertEqual(browser.filteredInscriptions.count, 278)
+        XCTAssertEqual(browser.pointsByID.count, 249)
+        XCTAssertEqual(browser.unmappedInscriptions.count, 29)
+        XCTAssertGreaterThan(browser.spots.count, 100)
+
+        // Only Elder Futhark appears in Proto-Germanic, so the Runes group has <= 1 choice and auto-hides.
+        let nonZeroRunes = browser.facetCounts.runes.filter { $0.value > 0 }
+        XCTAssertLessThanOrEqual(nonZeroRunes.count, 1)
+    }
     #endif
 }

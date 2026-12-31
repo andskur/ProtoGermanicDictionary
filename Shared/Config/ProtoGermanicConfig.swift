@@ -12,6 +12,7 @@ enum ProtoGermanicConfig {
         orthographyNote: "Proto-Germanic in Elder Futhark, a convention based on inscriptions of the 2nd to 5th century.",
         packsSubdirectory: "Packs",
         photosSubdirectory: "Photos",
+        mapSubdirectory: "Map",
         lexiconPackPrefixes: ["wurda-lexicon-"],
         inscriptionsPackPrefixes: ["wurda-inscriptions-"],
         wordIndexResourceName: "word-index",

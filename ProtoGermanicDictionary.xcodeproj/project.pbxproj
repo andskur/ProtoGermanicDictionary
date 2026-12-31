@@ -66,6 +66,7 @@
 		830000000000000000000001 /* PartHTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 840000000000000000000001 /* PartHTests.swift */; };
 		980000000000000000000001 /* AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990000000000000000000001 /* AppUITests.swift */; };
 		980000000000000000000002 /* BackPositionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990000000000000000000002 /* BackPositionUITests.swift */; };
+		980000000000000000000003 /* InscriptionsMapUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990000000000000000000003 /* InscriptionsMapUITests.swift */; };
 
 		/* Frameworks - iOS */
 		AF0000000000000000000015 /* Wurda in Frameworks */ = {isa = PBXBuildFile; productRef = AF000000000000000000000B /* Wurda */; };
@@ -194,6 +195,7 @@
 		840000000000000000000001 /* PartHTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtoGermanicDictionaryTests/PartHTests.swift; sourceTree = SOURCE_ROOT; };
 		990000000000000000000001 /* AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtoGermanicDictionaryUITests/AppUITests.swift; sourceTree = SOURCE_ROOT; };
 		990000000000000000000002 /* BackPositionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtoGermanicDictionaryUITests/BackPositionUITests.swift; sourceTree = SOURCE_ROOT; };
+		990000000000000000000003 /* InscriptionsMapUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtoGermanicDictionaryUITests/InscriptionsMapUITests.swift; sourceTree = SOURCE_ROOT; };
 		AE0000000000000000000901 /* ProtoGermanicConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/Config/ProtoGermanicConfig.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -364,6 +366,7 @@
 			children = (
 				990000000000000000000001 /* AppUITests.swift */,
 				990000000000000000000002 /* BackPositionUITests.swift */,
+				990000000000000000000003 /* InscriptionsMapUITests.swift */,
 			);
 			name = ProtoGermanicDictionaryUITests;
 			sourceTree = "<group>";
@@ -671,7 +674,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nSRC=\"${SRCROOT}/Resources/Packs\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Packs\"\nif [ -d \"${SRC}\" ]; then\n  rm -rf \"${DST}\"\n  mkdir -p \"${DST}\"\n  for f in \"${SRC}\"/*.wpk \"${SRC}\"/*.wpk.minisig \"${SRC}\"/word-index.json; do\n    if [ -f \"$f\" ]; then\n      cp -f \"$f\" \"${DST}/\"\n    fi\n  done\nfi\nPHOTOS_SRC=\"${SRCROOT}/Resources/Photos\"\nPHOTOS_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Photos\"\nif [ -d \"${PHOTOS_SRC}\" ]; then\n  rm -rf \"${PHOTOS_DST}\"\n  mkdir -p \"${PHOTOS_DST}\"\n  cp -R \"${PHOTOS_SRC}/.\" \"${PHOTOS_DST}/\"\nfi\n";
+			shellScript = "set -eu\nSRC=\"${SRCROOT}/Resources/Packs\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Packs\"\nif [ -d \"${SRC}\" ]; then\n  rm -rf \"${DST}\"\n  mkdir -p \"${DST}\"\n  for f in \"${SRC}\"/*.wpk \"${SRC}\"/*.wpk.minisig \"${SRC}\"/word-index.json; do\n    if [ -f \"$f\" ]; then\n      cp -f \"$f\" \"${DST}/\"\n    fi\n  done\nfi\nPHOTOS_SRC=\"${SRCROOT}/Resources/Photos\"\nPHOTOS_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Photos\"\nif [ -d \"${PHOTOS_SRC}\" ]; then\n  rm -rf \"${PHOTOS_DST}\"\n  mkdir -p \"${PHOTOS_DST}\"\n  cp -R \"${PHOTOS_SRC}/.\" \"${PHOTOS_DST}/\"\nfi\nMAP_SRC=\"${SRCROOT}/Resources/Map\"\nMAP_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Map\"\nif [ -d \"${MAP_SRC}\" ]; then\n  rm -rf \"${MAP_DST}\"\n  mkdir -p \"${MAP_DST}\"\n  for f in outline.json points.json facets.json; do\n    if [ -f \"${MAP_SRC}/$f\" ]; then\n      cp -f \"${MAP_SRC}/$f\" \"${MAP_DST}/\"\n    fi\n  done\nfi\n";
 		};
 		AD0000000000000000000024 /* Copy Verified Packs */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -686,7 +689,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nSRC=\"${SRCROOT}/Resources/Packs\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Packs\"\nif [ -d \"${SRC}\" ]; then\n  rm -rf \"${DST}\"\n  mkdir -p \"${DST}\"\n  for f in \"${SRC}\"/*.wpk \"${SRC}\"/*.wpk.minisig \"${SRC}\"/word-index.json; do\n    if [ -f \"$f\" ]; then\n      cp -f \"$f\" \"${DST}/\"\n    fi\n  done\nfi\nPHOTOS_SRC=\"${SRCROOT}/Resources/Photos\"\nPHOTOS_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Photos\"\nif [ -d \"${PHOTOS_SRC}\" ]; then\n  rm -rf \"${PHOTOS_DST}\"\n  mkdir -p \"${PHOTOS_DST}\"\n  cp -R \"${PHOTOS_SRC}/.\" \"${PHOTOS_DST}/\"\nfi\n";
+			shellScript = "set -eu\nSRC=\"${SRCROOT}/Resources/Packs\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Packs\"\nif [ -d \"${SRC}\" ]; then\n  rm -rf \"${DST}\"\n  mkdir -p \"${DST}\"\n  for f in \"${SRC}\"/*.wpk \"${SRC}\"/*.wpk.minisig \"${SRC}\"/word-index.json; do\n    if [ -f \"$f\" ]; then\n      cp -f \"$f\" \"${DST}/\"\n    fi\n  done\nfi\nPHOTOS_SRC=\"${SRCROOT}/Resources/Photos\"\nPHOTOS_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Photos\"\nif [ -d \"${PHOTOS_SRC}\" ]; then\n  rm -rf \"${PHOTOS_DST}\"\n  mkdir -p \"${PHOTOS_DST}\"\n  cp -R \"${PHOTOS_SRC}/.\" \"${PHOTOS_DST}/\"\nfi\nMAP_SRC=\"${SRCROOT}/Resources/Map\"\nMAP_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Map\"\nif [ -d \"${MAP_SRC}\" ]; then\n  rm -rf \"${MAP_DST}\"\n  mkdir -p \"${MAP_DST}\"\n  for f in outline.json points.json facets.json; do\n    if [ -f \"${MAP_SRC}/$f\" ]; then\n      cp -f \"${MAP_SRC}/$f\" \"${MAP_DST}/\"\n    fi\n  done\nfi\n";
 		};
 		AD0000000000000000000034 /* Copy Verified Packs */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -788,6 +791,7 @@
 			files = (
 				980000000000000000000001 /* AppUITests.swift in Sources */,
 				980000000000000000000002 /* BackPositionUITests.swift in Sources */,
+				980000000000000000000003 /* InscriptionsMapUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -864,7 +868,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_PREVIEWS = YES;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -874,7 +878,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -895,7 +899,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_PREVIEWS = YES;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -905,7 +909,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -925,11 +929,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionaryTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -946,11 +950,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionaryTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -966,11 +970,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionaryUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -987,11 +991,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionaryUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1013,7 +1017,7 @@
 				CODE_SIGN_ENTITLEMENTS = Platforms/macOS/ProtoGermanicDictionaryMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
@@ -1024,7 +1028,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionary;
 				PRODUCT_MODULE_NAME = ProtoGermanicDictionaryMac;
 				PRODUCT_NAME = "Proto-Germanic Dictionary";
@@ -1045,7 +1049,7 @@
 				CODE_SIGN_ENTITLEMENTS = Platforms/macOS/ProtoGermanicDictionaryMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
@@ -1056,7 +1060,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionary;
 				PRODUCT_MODULE_NAME = ProtoGermanicDictionaryMac;
 				PRODUCT_NAME = "Proto-Germanic Dictionary";
@@ -1073,11 +1077,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionaryMacTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1093,11 +1097,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionaryMacTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1115,7 +1119,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_PREVIEWS = YES;
 				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
@@ -1125,7 +1129,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionary.watchkitapp;
 				PRODUCT_NAME = ProtoGermanicDictionaryWatch;
 				SDKROOT = watchos;
@@ -1146,7 +1150,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_PREVIEWS = YES;
 				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
@@ -1156,7 +1160,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionary.watchkitapp;
 				PRODUCT_NAME = ProtoGermanicDictionaryWatch;
 				SDKROOT = watchos;
@@ -1175,11 +1179,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionary.watchkitapp.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1197,11 +1201,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Andskur.ProtoGermanicDictionary.watchkitapp.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1305,7 +1309,7 @@
 			repositoryURL = "https://github.com/andskur/wurda-design.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.2.0;
+				version = 0.3.0;
 			};
 		};
 		AF0000000000000000000003 /* XCRemoteSwiftPackageReference "wurda-dictionary-ui" */ = {
@@ -1313,7 +1317,7 @@
 			repositoryURL = "https://github.com/andskur/wurda-dictionary-ui.git";
 			requirement = {
 				kind = exactVersion;
-				version = 2.5.0;
+				version = 2.6.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
