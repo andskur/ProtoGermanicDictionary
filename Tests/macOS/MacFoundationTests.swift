@@ -10,7 +10,7 @@ final class MacFoundationTests: XCTestCase {
         XCTAssertEqual(bundle.bundleIdentifier, "Andskur.ProtoGermanicDictionary")
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "Proto-Germanic Dictionary")
         XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, "2.4.0")
-        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "13")
+        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "14")
         XCTAssertNotNil(bundle.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         XCTAssertNotNil(bundle.url(forResource: "word-index", withExtension: "json", subdirectory: "Packs"))
         XCTAssertNotNil(bundle.url(forResource: "outline", withExtension: "json", subdirectory: "Map"))
