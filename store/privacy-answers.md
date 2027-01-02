@@ -17,4 +17,4 @@
 
 ## Privacy Policy URL
 
-Keep the existing public Privacy Policy URL pointing to `PrivacyPolicy.md` at the root of `andskur/ProtoGermanicDictionary`. It covers version 1.0 (Wiktionary download on first launch), version 2.0 (completely offline), and version 2.1+ (offline with local WatchConnectivity saved-words sync between iPhone and Apple Watch).
+Keep the existing public Privacy Policy URL pointing to `PrivacyPolicy.md` at the root of `wurdanet/ProtoGermanicDictionary`. It covers version 1.0 (Wiktionary download on first launch), version 2.0 (completely offline), and version 2.1+ (offline with local WatchConnectivity saved-words sync between iPhone and Apple Watch).

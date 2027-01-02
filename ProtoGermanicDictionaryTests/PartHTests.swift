@@ -12,13 +12,13 @@ final class PartHTests: XCTestCase {
 
     func testIssueReportURLPrefillsOnlyEntryID() {
         let baseURL = IssueReportURL.build(baseURLString: ProtoGermanicConfig.current.issueReportBaseURLString)
-        XCTAssertEqual(baseURL.absoluteString, "https://github.com/andskur/wurda-lexicon-data/issues/new")
+        XCTAssertEqual(baseURL.absoluteString, "https://github.com/wurdanet/wurda-lexicon-data/issues/new")
 
         let url = IssueReportURL.build(baseURLString: ProtoGermanicConfig.current.issueReportBaseURLString, entryID: "gem-pro:hurną:noun")
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         XCTAssertEqual(components?.scheme, "https")
         XCTAssertEqual(components?.host, "github.com")
-        XCTAssertEqual(components?.path, "/andskur/wurda-lexicon-data/issues/new")
+        XCTAssertEqual(components?.path, "/wurdanet/wurda-lexicon-data/issues/new")
 
         let items = Dictionary(uniqueKeysWithValues: (components?.queryItems ?? []).map { ($0.name, $0.value ?? "") })
         XCTAssertEqual(Set(items.keys), Set(["title", "body"]))
