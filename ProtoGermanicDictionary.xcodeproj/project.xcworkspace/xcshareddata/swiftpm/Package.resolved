@@ -1,10 +1,10 @@
 {
-  "originHash" : "599ac2f72b17850c933de35a84233876daf5d315e5aecb5b86012ef7268745dc",
+  "originHash" : "850822b23ca48f49c883bd5b40be0d8cc7183445b7e927531d37c18dac18bfaa",
   "pins" : [
     {
       "identity" : "wurda-design",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/andskur/wurda-design.git",
+      "location" : "https://github.com/wurdanet/wurda-design.git",
       "state" : {
         "revision" : "aebee24d97350731e3383b7059229516d78d6c46",
         "version" : "0.3.1"
@@ -13,19 +13,19 @@
     {
       "identity" : "wurda-dictionary-ui",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/andskur/wurda-dictionary-ui.git",
+      "location" : "https://github.com/wurdanet/wurda-dictionary-ui.git",
       "state" : {
-        "revision" : "334df8ee73ed933b378db00e634ea42f4b69a964",
-        "version" : "2.6.4"
+        "revision" : "25ddfa7249b845c8ba19673e6b72f813e20eb8e8",
+        "version" : "2.6.5"
       }
     },
     {
       "identity" : "wurda-swift",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/andskur/wurda-swift.git",
+      "location" : "https://github.com/wurdanet/wurda-swift.git",
       "state" : {
-        "revision" : "5f1f65cc0387c87f37410ca8c783f3f85b35fc42",
-        "version" : "0.15.0"
+        "revision" : "e2545a4d21e181269ca4e9b23dfe56c71723e798",
+        "version" : "0.15.1"
       }
     }
   ],

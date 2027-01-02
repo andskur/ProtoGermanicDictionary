@@ -2,7 +2,7 @@
 
 Offline Proto-Germanic dictionary, Elder Futhark rune tools, verse helpers, saved words, word comparison, and draft inscriptions for iPhone, iPad (iOS 17 and later), Mac (macOS 14 and later, Apple silicon and Intel), and Apple Watch (watchOS 27 and later, standalone).
 
-Version 2.1 brings native iPad split views, a native Mac app, and a standalone Apple Watch app inside the same free App Store listing (`Andskur.ProtoGermanicDictionary`). All linguistic rules come from [`wurda-swift`](https://github.com/andskur/wurda-swift) and shared visual tokens and components come from [`wurda-design`](https://github.com/andskur/wurda-design).
+Version 2.1 brings native iPad split views, a native Mac app, and a standalone Apple Watch app inside the same free App Store listing (`Andskur.ProtoGermanicDictionary`). All linguistic rules come from [`wurda-swift`](https://github.com/wurdanet/wurda-swift) and shared visual tokens and components come from [`wurda-design`](https://github.com/wurdanet/wurda-design).
 
 The earlier version 1.0 codebase remains available in git history.
 
@@ -52,7 +52,7 @@ Pull requests and `main` pushes run a sampled alphabet jump pass (`a`, `h`, `s`,
 
 - Dictionary data: English Wiktionary contributors via kaikki.org (wiktextract; Tatu Ylonen, LREC 2022) and Wurda contributors, CC BY-SA 4.0.
 - Inscription data: Based on the Scandinavian Runic-text Database, Uppsala University (ODbL).
-- Inscription photos: 152 openly licensed WebP photos and drawings of 106 early Scandinavian inscriptions (with 106 square WebP thumbnails for inscription lists) bundled offline for iPhone, iPad, and Mac (not included in the Apple Watch app), from [`wurda-inscriptions` (`photos-2026.12.28-2`)](https://github.com/andskur/wurda-inscriptions/releases/tag/photos-2026.12.28-2). Licences: Public domain, Public Domain Mark 1.0, CC BY 2.5/4.0, CC BY-SA 2.0/2.5/3.0/4.0. Sources: National Museum of Denmark, Swedish National Heritage Board, Swedish History Museum, and Wikimedia Commons.
+- Inscription photos: 152 openly licensed WebP photos and drawings of 106 early Scandinavian inscriptions (with 106 square WebP thumbnails for inscription lists) bundled offline for iPhone, iPad, and Mac (not included in the Apple Watch app), from [`wurda-inscriptions` (`photos-2026.12.28-2`)](https://github.com/wurdanet/wurda-inscriptions/releases/tag/photos-2026.12.28-2). Licences: Public domain, Public Domain Mark 1.0, CC BY 2.5/4.0, CC BY-SA 2.0/2.5/3.0/4.0. Sources: National Museum of Denmark, Swedish National Heritage Board, Swedish History Museum, and Wikimedia Commons.
 - Map outline: Natural Earth (public domain). Find places: Rundata (ODbL 1.0 / DbCL 1.0); towns and sites: Wikidata (CC0). Filter data: derived from Rundata (ODbL 1.0 / DbCL 1.0) and RuneS (CC BY-SA 4.0). Bundled offline for iPhone, iPad, and Mac only (not included in the Apple Watch app).
 - Fonts: Wurda Runes (MIT License) for runes, with Noto Sans Runic (SIL OFL 1.1) kept as fallback for signs it lacks; Inter, Source Serif 4, and Noto Sans Gothic (SIL OFL 1.1).
 - Code license: [MIT License](LICENSE).

@@ -1298,15 +1298,15 @@
 /* Begin XCRemoteSwiftPackageReference section */
 		AF0000000000000000000001 /* XCRemoteSwiftPackageReference "wurda-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/andskur/wurda-swift.git";
+			repositoryURL = "https://github.com/wurdanet/wurda-swift.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.15.0;
+				version = 0.15.1;
 			};
 		};
 		AF0000000000000000000002 /* XCRemoteSwiftPackageReference "wurda-design" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/andskur/wurda-design.git";
+			repositoryURL = "https://github.com/wurdanet/wurda-design.git";
 			requirement = {
 				kind = exactVersion;
 				version = 0.3.1;
@@ -1314,10 +1314,10 @@
 		};
 		AF0000000000000000000003 /* XCRemoteSwiftPackageReference "wurda-dictionary-ui" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/andskur/wurda-dictionary-ui.git";
+			repositoryURL = "https://github.com/wurdanet/wurda-dictionary-ui.git";
 			requirement = {
 				kind = exactVersion;
-				version = 2.6.4;
+				version = 2.6.5;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

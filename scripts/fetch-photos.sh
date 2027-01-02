@@ -27,7 +27,7 @@ fi
 
 if [[ ! -d "${TOOL_DIR}" ]]; then
   mkdir -p "$(dirname "${TOOL_DIR}")"
-  git clone --depth 1 --branch "${UI_TAG}" https://github.com/andskur/wurda-dictionary-ui.git "${TOOL_DIR}"
+  git clone --depth 1 --branch "${UI_TAG}" https://github.com/wurdanet/wurda-dictionary-ui.git "${TOOL_DIR}"
 fi
 
 if [[ ! -x "${VENV_DIR}/bin/python" ]]; then
